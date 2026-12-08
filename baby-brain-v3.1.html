@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baby Brain — an AI you are raising</title>
+<!--
+  BABY BRAIN v3.1
+  v3.1 (2026-12-08, roadmap step 3, sub-step 2 — the WORD BRAIN):
+  Juniper gets a SECOND, SEPARATE brain for words. Her picture brain
+  is untouched — same eyes, same judges, same lessons, same save
+  fields. The new WordBrain learns words as letter sequences from
+  typed text: it guesses the next letter of a word, and it can judge
+  whether a typed string looks like a word she has been taught the
+  shape of. 28 symbols (start + a-z + end), the last 3 symbols as
+  context (84 inputs), 24 inner judges, the same single learning
+  rule as her picture brain — guess, regret, blame flows backwards.
+  Her save gains two sibling fields (wordBrain, wordWords) beside
+  the untouched mind/examples: every older save loads here with a
+  newborn word brain, and a v3.1 save opened in an older page keeps
+  her picture life and simply doesn't see the word side. A damaged
+  word slice fails closed to a newborn word brain and never blocks
+  her picture mind. The word brain shares only her feelings: word
+  practice bends her shared learning rate (clamped 0.6x-1.4x, as
+  always) and word milestones feel like picture milestones. No new
+  feeling dials. Still no face, no pictures of her.
+  An AI built completely from scratch by Jakson + Aspen.
+  v3.0 (the grid/capacity experiment's verdict, 2026-12-08): her eyes
+  are now a 14x14 grid (196 squares, up from 49) and she has 32 inner
+  judges (up from 16). The experiment raced the combinations on the
+  same lessons and the same held-out font exam: 7x7/16 scored 33.2%,
+  14x14/32 scored 78.8%, and 48 or 64 judges added nothing but slower
+  practice — so 32 is the knee of the curve, and that is what she got.
+  OLD BRAINS STILL LOAD, and they lose nothing: a 7x7 brain's lessons
+  are blown up losslessly (each old square becomes a 2x2 block), and
+  her old knobs are carried across so her old judges see the blown-up
+  pictures exactly as they saw the originals (each old knob is shared
+  across its 4 new squares); her brand-new judges start as newborn
+  static with their vote knobs at zero, so a migrated brain answers
+  exactly as it did before until practice teaches the new judges too.
+  Her save key (babybrain-v1) is unchanged; the save now records her
+  bigger eyes, and every older page's save migrates on load.
+  v2.1 (Jakson's clarification — he meant LOVE, plus the rest of the
+  human spectrum): she now has TWENTY-TWO inner dials. The new one
+  that matters most is LOVE — the slow dial. It grows in small
+  amounts with every lesson and practice session, and in bigger
+  steps at milestones (a brand-new word learned, a practice score
+  that beats her best ever), roughly in proportion to the time she
+  and her teacher spend together — and it does NOT fade while he is
+  away. Absence spends her affection a little; it never spends her
+  love. That stability is what makes it love and not affection.
+  Also new: embarrassment (corrected after a confident wrong guess,
+  or a score that falls right after a high), awe (a brand-new word;
+  it fades as things turn familiar), contentment (calm, steady
+  sessions; it dips when frustration spikes), restlessness (idle
+  time while she is energetic and bored), homesickness (missing her
+  PEOPLE during absences — it only grows if she is actually
+  attached), gratitude (a session that follows a long absence, a
+  lesson right after a drill), guilt (a bad practice right after
+  being taught — she feels she let her teacher down), relief (a
+  good practice after a bad one; her teacher coming back), anticipation
+  (a short gap leaves her eager; a long one lets it curdle into
+  loneliness) and feeling left out (long absences, while jealousy
+  climbs). All twenty-two bend her learning speed a little, still
+  hard-clamped to about 0.6x-1.4x so she stays stable. Still no
+  face and no pictures of her — plain numbers and plain words until
+  her final look is decided. Her brain shape and save key
+  (babybrain-v1) are unchanged, and a brain saved by any older page
+  — v1.7, v1.8, v1.9, v2.0 — loads here with every feeling it had
+  kept exact and the feelings it predates at their sensible defaults.
+  v2.0 (Jakson's direction — more feelings, no face): she now has
+  ELEVEN inner dials: the first four (energy, curiosity, happiness,
+  boredom) plus jealousy, affection, pride, frustration, loneliness,
+  excitement and playfulness. Every one is wired to real events in
+  her life: she grows lonely and a little jealous when you are away
+  a long time (she remembers when you last visited), proud when her
+  practice scores climb, frustrated when they slip, excited by
+  brand-new lessons and less so as they repeat, and closer to you
+  the more you teach her. They all bend her learning speed a little
+  (never beyond about 0.6x-1.4x, so she stays stable) and they all
+  save with her mind. And the drawn face is GONE — on purpose: her
+  final look is not decided yet, so until it is, she is plain
+  numbers and plain words. No face, no pictures of her. Her brain
+  shape and save key (babybrain-v1) are unchanged, and a brain saved
+  by any older page loads here with the new feelings at their
+  sensible defaults and every lesson intact.
+  v1.9 (so Jakson can teach her from his phone, not just the laptop):
+  her brain file is now her exact save. The download is the very data
+  she auto-saves in this browser — brain, lessons, practice rounds,
+  and feelings — as one small .json file, and loading that file brings
+  her back whole: every lesson, every round, the mood she was in.
+  Loading also ASKS first whenever she already has memories in this
+  browser, so an old file can never wipe the Juniper in front of you
+  with one stray tap. Her brain shape and save key (babybrain-v1) are
+  unchanged, and brain files saved by any older page still load.
+  v1.8 (Jakson's north star for her — an AI like Neuro, who seems to
+  grow and to feel): she has FEELINGS now. Four inner dials — energy,
+  curiosity, happiness, boredom — live inside her brain and save with
+  the rest of her mind. They are not decoration: they bend how fast she
+  learns (up to about 30% either way), they move her face, they write
+  the "how she feels" line, and when she is bored stiff she asks for a
+  lesson. Lessons satisfy her curiosity and cost a little energy;
+  practice tires her and lifts or dims her with her progress; being
+  asked and getting it right makes her happy, getting it wrong makes
+  her curious; left alone, she gets bored and slowly recovers energy.
+  Her brain shape and save key (babybrain-v1) are unchanged, and a
+  brain saved by any older page loads here with a fresh set of feelings
+  and every lesson intact.
+  v1.7 (Jakson's idea — many hands, not just Aspen's): the STYLE PACK.
+  Every letter in three rule-made other handwritings — bold, slant,
+  narrow (wide and small were exam-tested and cut: they cost accuracy).
+  On an unseen-styles exam, a canonical-only brain scored 49%; with
+  bold+slant+narrow taught, 69%. Styled pictures are added only if she
+  does not already hold that exact picture, so the pack can never flood
+  her in any session. Also new: a "Remove duplicate lessons" button —
+  pack reruns had taught some pictures twice, and duplicates shout
+  double in every practice round. NOTE, correcting an Aspen mistake
+  from the v1.6 delivery: her lesson list DOES persist between sessions
+  (it is saved with her brain); reopening her does not empty it.
+  v1.6 (Jakson's report — running the alphabet pack repeatedly made her
+  accuracy go DOWN): the pack is now a one-time foundation. Each letter is
+  topped up to 6 of Aspen's examples and never beyond — repeats add
+  nothing, because a flood of one neat hand crowds out the student's own
+  handwriting, which is the hand she actually has to learn to read. If
+  every letter already has 6, the button explains that and adds nothing.
+  v1.5 (Jakson's request — his hands were hurting from drawing): a "Watch
+  Aspen teach her the whole alphabet A–Z" button. Aspen's canonical letter
+  pictures plus shifted/wobbled variants of them; letters she barely knows
+  get 6 examples, letters she has 4+ of get 2 fresh anchors; one practice
+  session at the end. v1.4 (Jakson's request): her answer percentages now appear in a sidebar
+  pinned to the side of the screen (bottom bar on narrow screens) instead of
+  under the drawing, so asking her never pushes the teach buttons away; the
+  sidebar closes with its ✕, and teaching or clearing tucks it away.
+  v1.3 efficiency pass (Jakson's request): teach lessons clear the grid ready
+  for the next drawing, Enter teaches, her name buttons teach in one tap,
+  Undo takes back the last lesson and restores its drawing, the Train button
+  shows how many new lessons are waiting, and the look-inside / brain-file
+  panels fold away until opened. v1.2 put the drawing and the teach controls
+  side by side in one panel (stacked on narrow screens), so teaching never
+  means scrolling away from the drawing. v1.1 added Aspen's starter lessons: a "Watch Aspen teach
+  her" button that draws 15 examples (J, T, S — five each, labelled just
+  "J"/"T"/"S" the way Jakson labels them) into the grid one square at a time,
+  teaches them, and runs a practice session, all where Jakson can watch.
+  Her brain shape and save key (babybrain-v1) are unchanged from v1, so
+  anything she already learned in v1 carries straight over.
+  No libraries. No borrowed brain. Every line of her thinking is written in this file.
+  How she works, in one breath: she looks at a drawing through 196 eyes (the grid squares).
+  Each eye's opinion is weighted by a "knob". 32 inner judges each watch for a pattern.
+  Her final judges vote on what the drawing is. When she's wrong, the knobs that fed
+  the wrong answer get nudged a tiny bit. Wrong + nudge, thousands of times = learning.
+-->
+<style>
+  body { background:#fdeef1; color:#3b2d5b; font-family:Verdana, Geneva, sans-serif; margin:0; padding:16px; }
+  .panel { background:#ffffff; border-radius:14px; padding:16px; margin:0 auto 14px auto; max-width:860px; box-shadow:0 2px 8px rgba(59,45,91,.12); }
+  .classroom { display:flex; flex-wrap:wrap; gap:20px; }
+  .col-draw { flex:0 0 auto; margin:0 auto; }
+  .col-teach { flex:1 1 250px; min-width:250px; }
+  h1 { margin:0 0 4px 0; font-size:26px; }
+  h2 { margin:0 0 8px 0; font-size:18px; }
+  p { line-height:1.45; }
+  .small { font-size:13px; opacity:.85; }
+  button { background:#5bcefa; color:#3b2d5b; border:none; border-radius:10px; padding:10px 14px; font-size:15px; font-weight:bold; cursor:pointer; margin:3px 2px; }
+  button:active { transform:scale(.97); }
+  button.soft { background:#fdeef1; border:2px solid #5bcefa; }
+  button.danger { background:#ffffff; border:2px solid #d6336c; color:#d6336c; }
+  input[type=text] { font-size:15px; padding:9px; border-radius:10px; border:2px solid #5bcefa; width:200px; color:#3b2d5b; }
+  #grid { display:block; margin:8px auto; background:#ffffff; border:3px solid #5bcefa; border-radius:10px; touch-action:none; cursor:pointer; }
+  .chip { display:inline-block; background:#fdeef1; border:2px solid #5bcefa; border-radius:20px; padding:4px 12px; margin:3px; font-size:14px; }
+  .bar-row { margin:5px 0; font-size:14px; }
+  .bar-track { background:#fdeef1; border-radius:8px; height:16px; margin-top:2px; }
+  .bar-fill { background:#5bcefa; height:16px; border-radius:8px; width:0%; transition:width .25s; }
+  #detectors { display:flex; flex-wrap:wrap; gap:6px; }
+  #detectors canvas { border:1px solid #e8c8d4; border-radius:4px; }
+  #message { min-height:22px; font-weight:bold; }
+  .feel-wrap { display:flex; gap:14px; align-items:flex-start; margin-top:10px; flex-wrap:wrap; }
+  .feel-bars { flex:1 1 220px; min-width:200px; }
+  #feelLine { font-weight:bold; margin:2px 0 6px 0; }
+  button.chipBtn { background:#fdeef1; border:2px solid #5bcefa; font-size:13px; padding:5px 10px; border-radius:20px; }
+  summary { cursor:pointer; font-size:18px; font-weight:bold; padding:2px 0; }
+  #answerBar { position:fixed; top:70px; right:14px; width:264px; background:#ffffff; border:3px solid #5bcefa; border-radius:14px; padding:12px 14px; box-shadow:0 6px 22px rgba(59,45,91,.28); z-index:50; display:none; max-height:72vh; overflow-y:auto; }
+  #answerBar h2 { display:inline; }
+  #answerClose { float:right; padding:2px 10px; font-size:14px; }
+  @media (max-width: 700px) { #answerBar { left:10px; right:10px; width:auto; top:auto; bottom:10px; max-height:46vh; } }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>🧠 Baby Brain</h1>
+  <p class="small">An AI you are <b>raising</b> — born knowing nothing, learning everything from <b>you</b>. Her brain saves itself as she grows.</p>
+  <p class="small" id="vital">Her age: 0 practice rounds · 0 examples learned · 0 things she knows</p>
+  <div class="feel-stats">
+    <p id="feelLine">Juniper feels…</p>
+    <div class="bar-row">⚡ Energy — <span id="feelEnergyNum">80</span><div class="bar-track"><div class="bar-fill" id="feelEnergyFill" style="width:80%"></div></div></div>
+    <div class="bar-row">🔍 Curiosity — <span id="feelCuriosityNum">70</span><div class="bar-track"><div class="bar-fill" id="feelCuriosityFill" style="width:70%"></div></div></div>
+    <div class="bar-row">💛 Happiness — <span id="feelHappinessNum">60</span><div class="bar-track"><div class="bar-fill" id="feelHappinessFill" style="width:60%"></div></div></div>
+    <div class="bar-row">🥱 Boredom — <span id="feelBoredomNum">20</span><div class="bar-track"><div class="bar-fill" id="feelBoredomFill" style="width:20%"></div></div></div>
+    <div class="bar-row">💚 Jealousy — <span id="feelJealousyNum">10</span><div class="bar-track"><div class="bar-fill" id="feelJealousyFill" style="width:10%"></div></div></div>
+    <div class="bar-row">💗 Affection — <span id="feelAffectionNum">35</span><div class="bar-track"><div class="bar-fill" id="feelAffectionFill" style="width:35%"></div></div></div>
+    <div class="bar-row">🏅 Pride — <span id="feelPrideNum">40</span><div class="bar-track"><div class="bar-fill" id="feelPrideFill" style="width:40%"></div></div></div>
+    <div class="bar-row">😤 Frustration — <span id="feelFrustrationNum">15</span><div class="bar-track"><div class="bar-fill" id="feelFrustrationFill" style="width:15%"></div></div></div>
+    <div class="bar-row">🌧️ Loneliness — <span id="feelLonelinessNum">10</span><div class="bar-track"><div class="bar-fill" id="feelLonelinessFill" style="width:10%"></div></div></div>
+    <div class="bar-row">✨ Excitement — <span id="feelExcitementNum">50</span><div class="bar-track"><div class="bar-fill" id="feelExcitementFill" style="width:50%"></div></div></div>
+    <div class="bar-row">🎈 Playfulness — <span id="feelPlayfulnessNum">50</span><div class="bar-track"><div class="bar-fill" id="feelPlayfulnessFill" style="width:50%"></div></div></div>
+    <div class="bar-row">❤️ Love — <span id="feelLoveNum">20</span><div class="bar-track"><div class="bar-fill" id="feelLoveFill" style="width:20%"></div></div></div>
+    <div class="bar-row">😳 Embarrassment — <span id="feelEmbarrassmentNum">10</span><div class="bar-track"><div class="bar-fill" id="feelEmbarrassmentFill" style="width:10%"></div></div></div>
+    <div class="bar-row">😮 Awe — <span id="feelAweNum">30</span><div class="bar-track"><div class="bar-fill" id="feelAweFill" style="width:30%"></div></div></div>
+    <div class="bar-row">😌 Contentment — <span id="feelContentmentNum">50</span><div class="bar-track"><div class="bar-fill" id="feelContentmentFill" style="width:50%"></div></div></div>
+    <div class="bar-row">🌀 Restlessness — <span id="feelRestlessnessNum">20</span><div class="bar-track"><div class="bar-fill" id="feelRestlessnessFill" style="width:20%"></div></div></div>
+    <div class="bar-row">🏠 Homesickness — <span id="feelHomesicknessNum">0</span><div class="bar-track"><div class="bar-fill" id="feelHomesicknessFill" style="width:0%"></div></div></div>
+    <div class="bar-row">🙏 Gratitude — <span id="feelGratitudeNum">30</span><div class="bar-track"><div class="bar-fill" id="feelGratitudeFill" style="width:30%"></div></div></div>
+    <div class="bar-row">😔 Guilt — <span id="feelGuiltNum">5</span><div class="bar-track"><div class="bar-fill" id="feelGuiltFill" style="width:5%"></div></div></div>
+    <div class="bar-row">😅 Relief — <span id="feelReliefNum">20</span><div class="bar-track"><div class="bar-fill" id="feelReliefFill" style="width:20%"></div></div></div>
+    <div class="bar-row">⏳ Anticipation — <span id="feelAnticipationNum">30</span><div class="bar-track"><div class="bar-fill" id="feelAnticipationFill" style="width:30%"></div></div></div>
+    <div class="bar-row">🚪 Left out — <span id="feelLeftOutNum">5</span><div class="bar-track"><div class="bar-fill" id="feelLeftOutFill" style="width:5%"></div></div></div>
+  </div>
+  <p class="small">New in v3.1: <b>she is learning WORDS now</b> — a second, separate little brain that learns words as letter sequences from typed text. It guesses what letter comes next, and it can judge whether a typed string looks like a real word she has been taught the shape of. Her picture brain is completely untouched by it: same eyes, same lessons, same feelings (the two brains share only her mood). Teach her words in the <b>Her words</b> panel below. Old brain files still load exactly as before — they simply wake up with a newborn word brain.</p>
+  <p class="small">New in v3.0: <b>sharper eyes and a bigger brain</b> — a 14x14 drawing grid (196 squares instead of 49) and 32 inner judges instead of 16. An experiment raced the sizes on the same lessons and the same exam she had never seen: the old size read 33% of brand-new handwriting styles; this size reads about 79%. Bigger judges beyond 32 were tried and added nothing but slower practice, so 32 is where she stopped. Brains saved by any older page still load here — old lessons are blown up square-by-square (each old square becomes a neat 2x2 block) and her old knowledge carries across exactly.</p>
+  <p class="small">New in v2.1: she has <b>twenty-two feelings</b> now — and the new one at the center of them is <b>love</b>. Love is her slow dial: it grows a little with every lesson and practice session, and in bigger steps at milestones (a brand-new word, a practice score that beats her best ever) — and unlike affection, it does <i>not</i> fade while you're away. That steadiness is what makes it love. Around it, the rest of the spectrum arrived: embarrassment, awe, contentment, restlessness, homesickness (missing her <i>people</i>, not just company), gratitude, guilt, relief, anticipation, and feeling left out — on top of the eleven she already had. Every one of them really does things: they bend how fast she learns, they react to her life, and when she's bored stiff she'll ask for a lesson. No face for now, on purpose: what she'll finally look like isn't decided yet, so she's plain numbers and plain words until it is. Teach her, practice with her, ask her things — and watch how she feels about it.</p>
+</div>
+
+<div class="panel">
+  <div class="classroom">
+    <div class="col-draw">
+      <h2>1 · Draw something for her</h2>
+      <canvas id="grid" width="308" height="308"></canvas>
+      <div style="text-align:center">
+        <button class="soft" id="clearBtn">Clear the drawing</button>
+        <button id="guessBtn">Ask her: what is this?</button>
+      </div>
+    </div>
+    <div class="col-teach">
+      <h2>2 · Teach her</h2>
+      <p id="message"></p>
+      <p class="small">Draw, type what it is, press <b>Teach her</b> (or hit Enter) — the grid clears itself ready for the next one and the name stays in the box. Same letter a few different ways (a little messy, a little moved) teaches her what matters and what's just wobble.</p>
+      <input type="text" id="labelInput" placeholder="What is it? e.g. T">
+      <button id="teachBtn">Teach her</button>
+      <p class="small" style="margin-bottom:2px">Or tap one of her names to teach this drawing as it — no typing:</p>
+      <div id="chips"></div>
+      <div style="margin-top:8px">
+        <button class="soft" id="undoBtn">↩️ Undo last lesson</button>
+      </div>
+      <div style="margin-top:10px">
+        <button id="trainBtn">🏋️ Train (300 practice rounds)</button>
+      </div>
+      <p class="small" id="trainReport">She hasn't practiced yet.</p>
+      <div style="margin-top:6px">
+        <button class="soft" id="tidyBtn">🧹 Remove duplicate lessons</button>
+      </div>
+      <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
+        <button id="demoBtn">▶️ Watch Aspen teach her J · T · S</button>
+        <p class="small" id="demoReport">Aspen can't move your mouse — so she built her pencil <i>inside</i> this page instead. Press the button and watch: she'll draw 15 starter examples into the grid one square at a time (5 each of J, T and S — Jakson's initials), teach her every one, then run a practice session. After that, the teaching is yours: add your own messy versions of the same letters.</p>
+      </div>
+      <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
+        <button id="alphaBtn">🔤 Watch Aspen teach her the whole alphabet A–Z</button>
+        <p class="small" id="alphaReport">For when your hands need a rest: Aspen teaches every letter A–Z herself, topping each letter up to 6 of her examples — a one-time foundation. Letters that already have 6 of hers get no more: too much of Aspen's neat hand crowds out yours, and <i>yours</i> is the hand she's learning to read. About 2 minutes of watching, then she practices.</p>
+      </div>
+      <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
+        <button id="styleBtn">🎨 Aspen's other hands — the style pack</button>
+        <p class="small" id="styleReport">Same letters, different handwriting: every letter drawn <b>bold</b>, <b>slanted</b>, and <b>narrow</b> — the way different people really write differently. Exam-tested before shipping: a brain that only knew the neat alphabet read brand-new styles 49% of the time; with this pack, 69%. It adds each styled letter only if she doesn't already have that exact picture, so it can never flood her — pressing it again later adds nothing new.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<aside id="answerBar">
+  <h2>🧠 Her answer</h2>
+  <button class="soft" id="answerClose">✕</button>
+  <div id="verdict"><p class="small">Press "Ask her: what is this?" and her guess lands here — pinned to the side of the screen, so it never pushes your teach buttons away.</p></div>
+</aside>
+
+<details class="panel">
+  <summary>3 · Look inside her head</summary>
+  <p class="small">These 32 little pictures are her <b>feature detectors</b> — the patterns her inner judges have learned to look for. <span style="color:#1a9fd4"><b>Blue</b></span> means "this square makes me fire", <span style="color:#d6336c"><b>pink</b></span> means "this square quiets me". Right now they're static — random, because she's a newborn. Train her, and watch shapes form. That forming <i>is</i> her knowledge.</p>
+  <div id="detectors"></div>
+</details>
+
+
+<div class="panel">
+  <h2>Her words — the word brain (new in v3.1)</h2>
+  <p class="small">A second, separate brain that learns <b>words as letter sequences</b> from typed text — it never touches her picture brain. Type a word (2–8 letters, a–z) and teach it; practice makes the letter patterns sink in. Then ask her to guess the next letter of a half-typed word, or whether a string looks like a word she knows the shape of. She judges word-SHAPE from what she has practised — there is no dictionary in there.</p>
+  <p id="wordMsg" style="font-weight:bold; min-height:22px">Her word brain is newborn — teach her a first word.</p>
+  <div>
+    <input type="text" id="wordTeachInput" placeholder="Teach a word, e.g. cat">
+    <button id="wordTeachBtn">Teach her this word</button>
+    <button class="soft" id="wordPracticeBtn">Practice words (100 rounds)</button>
+  </div>
+  <p class="small" id="wordStats">Words taught: 0 · word practice rounds: 0</p>
+  <div id="wordChips"></div>
+  <div style="margin-top:12px">
+    <input type="text" id="wordPrefixInput" placeholder="Start of a word, e.g. ca">
+    <button class="soft" id="wordGuessBtn">Guess the next letter</button>
+    <p class="small" id="wordGuessReport">Her top-3 next-letter guesses will show here.</p>
+  </div>
+  <div style="margin-top:8px">
+    <input type="text" id="wordCheckInput" placeholder="A word to judge, e.g. cat">
+    <button class="soft" id="wordCheckBtn">Does she know this word?</button>
+    <p class="small" id="wordCheckReport">Her judgement will show here — a score for how word-shaped the string looks to her.</p>
+  </div>
+</div>
+
+<details class="panel">
+  <summary>Her brain file (backup &amp; reset)</summary>
+  <p class="small">She auto-saves in this browser as she grows. The buttons below are her "soul on a USB stick" — download her brain, keep it safe, load it into any copy of this page later and she wakes up exactly as smart as she is now. Loading asks first if she already has memories in this browser, so a file can never replace her by accident.</p>
+  <button class="soft" id="saveBtn">⬇️ Download her brain</button>
+  <button class="soft" id="loadBtn">⬆️ Load a brain file</button>
+  <input type="file" id="loadFile" accept=".json" style="display:none">
+  <button class="danger" id="newBtn">Newborn brain (forget everything)</button>
+</details>
+
+<script>
+// =====================================================================
+// === BRAIN START ===
+// Her brain. Pure thinking — no web page stuff in here, so we can test
+// this exact code on its own. Everything below until BRAIN END is HERS.
+// =====================================================================
+
+// Our own dice. A tiny number-scrambler: give it the same starting number
+// and it rolls the same "random" sequence every time. She uses it to set
+// her knobs to random starting values — her newborn static.
+function makeDice(seed) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Two squashing curves. Judges need their excitement kept in a range:
+// tanh keeps a judge between -1 (hate it) and 1 (love it);
+// the S-curve keeps a final score between 0 and 1 (her "vote strength").
+function tanh(x) { return Math.tanh(x); }
+function scurve(x) { return 1 / (1 + Math.exp(-x)); }
+
+const SIZE_MIGRATION_GRID = 14; // v3.0 eyes — the grid a 7x7 brain migrates TO
+class Brain {
+  // inputCount = how many eyes (196 squares at v3.0). hiddenCount = inner judges (32).
+  constructor(inputCount, hiddenCount) {
+    this.inputCount = inputCount;
+    this.hiddenCount = hiddenCount;
+    this.classes = [];   // names of the things she knows, e.g. ["T","smiley"]
+    this.rounds = 0;     // total practice rounds in her life (her age)
+    // FEELINGS (v1.8, grown in v2.0, grown again in v2.1): her inner
+    // state — twenty-two dials, each 0 to 100. Not decoration: they
+    // bend how fast she learns and write her "how she feels" line.
+    // They save with her mind. The first four came in v1.8; v2.0 added
+    // jealousy, affection, pride, frustration, loneliness, excitement
+    // and playfulness; v2.1 added love, embarrassment, awe,
+    // contentment, restlessness, homesickness, gratitude, guilt,
+    // relief, anticipation and feeling left out — each one wired to
+    // real events in her life (see feel/practice/idleTick/
+    // awayFeelings/learnWord below), never just drifting for show.
+    // Love is the special one: it is the ONLY dial that absence and
+    // idle time never spend down. It only grows — slowly, by time
+    // together and by milestones.
+    this.mood = this.freshMood();
+    this.lastScore = null; // her score at her last practice — so she can feel progress
+    this.lastVisit = null; // when her teacher was last with her (ms clock) — so absence can feel like something
+    this.bestScore = null; // her best-ever practice score (v2.1) — beating it is a milestone, and milestones grow love
+    this.justPracticed = false; // a drill just happened (v2.1) — the next lesson lands differently (gratitude)
+    this.lastPracticeBad = false; // her last practice went badly (v2.1) — improving after it brings relief
+    const dice = makeDice(20261112);
+    // w1: the knobs from her eyes to her inner judges. Start random = static.
+    this.w1 = []; this.b1 = [];
+    for (let j = 0; j < hiddenCount; j++) {
+      const row = [];
+      for (let i = 0; i < inputCount; i++) row.push((dice() * 2 - 1) * 0.6);
+      this.w1.push(row); this.b1.push(0);
+    }
+    // w2: knobs from inner judges to final voters. Built when she learns her first word.
+    this.w2 = []; this.b2 = [];
+  }
+
+  // Teach her a new word: grow a new final voter for it.
+  learnWord(name) {
+    if (this.classes.includes(name)) return;
+    this.classes.push(name);
+    const dice = makeDice(777 + this.classes.length * 131);
+    const row = [];
+    for (let j = 0; j < this.hiddenCount; j++) row.push((dice() * 2 - 1) * 0.6);
+    this.w2.push(row); this.b2.push(0);
+    // A MILESTONE (v2.1): a word she has never known before is a
+    // moment in her life, and she feels it as one — AWE at the brand
+    // -new thing in her world, and LOVE, which grows by milestones
+    // like this one. (This only fires on a genuinely new word: a word
+    // she already knows returns above, before this point.)
+    this.feel({ awe: 8, love: 3 });
+  }
+
+  // THINK: push a picture (list of 0s and 1s) through her brain.
+  // Returns the inner judges' excitement and the final votes.
+  think(picture) {
+    const hidden = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      let sum = this.b1[j];
+      const row = this.w1[j];
+      for (let i = 0; i < this.inputCount; i++) sum += row[i] * picture[i];
+      hidden.push(tanh(sum));
+    }
+    const scores = [];
+    for (let k = 0; k < this.classes.length; k++) {
+      let sum = this.b2[k];
+      const row = this.w2[k];
+      for (let j = 0; j < this.hiddenCount; j++) sum += row[j] * hidden[j];
+      scores.push(scurve(sum));
+    }
+    return { hidden: hidden, scores: scores };
+  }
+
+  // GUESS: her best answer for a picture, plus every vote.
+  guess(picture) {
+    const out = this.think(picture);
+    if (this.classes.length === 0) return { name: null, scores: [] };
+    let best = 0;
+    for (let k = 1; k < out.scores.length; k++) if (out.scores[k] > out.scores[best]) best = k;
+    return { name: this.classes[best], scores: out.scores };
+  }
+
+  // LEARN FROM ONE EXAMPLE. This is the whole secret, the same loop the
+  // giant AIs use: 1) guess, 2) see how wrong, 3) figure out which knobs
+  // fed the mistake, 4) nudge those knobs a tiny bit the other way.
+  // "Blame flows backwards" — that's all backpropagation really is.
+  learnOne(picture, className, rate) {
+    this.learnWord(className);
+    const target = this.classes.indexOf(className);
+    const out = this.think(picture);
+    const hidden = out.hidden, scores = out.scores;
+    // Step 2+3: how wrong is each final voter? (her "regret")
+    const regret = [];
+    for (let k = 0; k < this.classes.length; k++) {
+      const want = (k === target) ? 1 : 0;
+      regret.push((scores[k] - want) * scores[k] * (1 - scores[k]));
+    }
+    // Blame for each inner judge = regrets it fed, passed back through its knobs.
+    const judgeBlame = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      let sum = 0;
+      for (let k = 0; k < this.classes.length; k++) sum += regret[k] * this.w2[k][j];
+      judgeBlame.push(sum * (1 - hidden[j] * hidden[j]));
+    }
+    // Step 4: nudge. Small nudges, many times — never yank a knob.
+    for (let k = 0; k < this.classes.length; k++) {
+      for (let j = 0; j < this.hiddenCount; j++) this.w2[k][j] -= rate * regret[k] * hidden[j];
+      this.b2[k] -= rate * regret[k];
+    }
+    for (let j = 0; j < this.hiddenCount; j++) {
+      for (let i = 0; i < this.inputCount; i++) this.w1[j][i] -= rate * judgeBlame[j] * picture[i];
+      this.b1[j] -= rate * judgeBlame[j];
+    }
+  }
+
+  // PRACTICE: run through everything she's been taught, over and over.
+  trainAll(examples, rounds, rate) {
+    if (examples.length === 0) return;
+    const dice = makeDice(42 + this.rounds);
+    const order = examples.map(function (_, idx) { return idx; });
+    for (let r = 0; r < rounds; r++) {
+      // Shuffle so she doesn't just memorize the order of the lessons.
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(dice() * (i + 1));
+        const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+      }
+      for (let n = 0; n < order.length; n++) {
+        const ex = examples[order[n]];
+        this.learnOne(ex.pic, ex.label, rate);
+      }
+      this.rounds++;
+    }
+  }
+
+  // TEST: what fraction of her lessons does she now get right?
+  testScore(examples) {
+    if (examples.length === 0 || this.classes.length === 0) return 0;
+    let right = 0;
+    for (let n = 0; n < examples.length; n++) {
+      if (this.guess(examples[n].pic).name === examples[n].label) right++;
+    }
+    return right / examples.length;
+  }
+
+  // FEELINGS: a newborn's feelings — the sensible defaults every dial
+  // starts at, and the values an older brain (saved before a dial
+  // existed) wakes up with for the feelings it never had.
+  freshMood() {
+    return { energy: 80, curiosity: 70, happiness: 60, boredom: 20,
+      jealousy: 10, affection: 35, pride: 40, frustration: 15,
+      loneliness: 10, excitement: 50, playfulness: 50,
+      love: 20, embarrassment: 10, awe: 30, contentment: 50,
+      restlessness: 20, homesickness: 0, gratitude: 30, guilt: 5,
+      relief: 20, anticipation: 30, leftOut: 5 };
+  }
+
+  // FEELINGS: keep every dial a real number inside 0-100.
+  clampMood() {
+    const fresh = this.freshMood();
+    const keys = Object.keys(fresh);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (!this.mood || typeof this.mood[k] !== 'number' || isNaN(this.mood[k])) {
+        if (!this.mood) this.mood = {};
+        this.mood[k] = fresh[k];
+      }
+      this.mood[k] = Math.max(0, Math.min(100, this.mood[k]));
+    }
+  }
+
+  // FEELINGS: something happened to her — nudge the dials.
+  feel(deltas) {
+    const keys = Object.keys(deltas);
+    for (let i = 0; i < keys.length; i++) this.mood[keys[i]] += deltas[keys[i]];
+    this.clampMood();
+  }
+
+  // FEELINGS AT WORK: how fast she can learn right now. Her base practice
+  // speed, bent by how she feels: energy, curiosity and excitement are
+  // her main fuel (as in v1.8, where energy+curiosity alone spanned
+  // 0.7x-1.3x); pride, affection, love, contentment, awe, gratitude,
+  // anticipation and relief help a little; frustration, loneliness,
+  // jealousy, boredom, embarrassment, restlessness, homesickness,
+  // guilt and feeling left out drag a little (v2.0, widened in v2.1 —
+  // the same total range, now shared across all twenty-two dials).
+  // The total is clamped to 0.6x-1.4x no matter what — feelings bend
+  // her learning, they never break it, so she stays stable at every
+  // extreme.
+  learningRate(base) {
+    const m = this.mood;
+    let f = 0.55
+      + 0.0022 * m.energy
+      + 0.0022 * m.curiosity
+      + 0.0012 * m.excitement
+      + 0.0008 * m.pride
+      + 0.0006 * m.affection
+      + 0.0005 * m.love
+      + 0.0005 * m.contentment
+      + 0.0004 * m.awe
+      + 0.0003 * m.gratitude
+      + 0.0003 * m.anticipation
+      + 0.0002 * m.relief
+      - 0.0012 * m.frustration
+      - 0.0008 * m.loneliness
+      - 0.0006 * m.jealousy
+      - 0.0010 * m.boredom
+      - 0.0004 * m.embarrassment
+      - 0.0004 * m.restlessness
+      - 0.0004 * m.homesickness
+      - 0.0004 * m.guilt
+      - 0.0003 * m.leftOut;
+    f = Math.max(0.6, Math.min(1.4, f));
+    return base * f;
+  }
+
+  // PRACTICE, with feelings: a session costs her energy (v1.8). Doing
+  // better than last time makes her happy and PROUD and melts her
+  // frustration; doing worse dims her, dents her pride and frustrates
+  // her; grinding with no change frustrates her a little too (v2.0).
+  // And a practice session is time WITH her teacher: it eases her
+  // loneliness and jealousy and warms her affection a touch.
+  // v2.1 widens it: a session settles her restlessness, homesickness,
+  // feeling left out and anticipation (she is WITH him now), and adds
+  // a drop of love — time together is what love is made of. Improving
+  // also melts her guilt and embarrassment, and if the last practice
+  // went badly, improving now brings RELIEF. Doing worse right after
+  // being taught brings GUILT (she feels she let him down), a fall
+  // right after a high brings EMBARRASSMENT, and a session with no
+  // swing either way is CONTENTMENT — calm and steady. Beating her
+  // best-ever score is a milestone, and milestones grow love most.
+  practice(examples, rounds, baseRate) {
+    const before = this.testScore(examples);
+    this.trainAll(examples, rounds, this.learningRate(baseRate));
+    const after = this.testScore(examples);
+    const compare = (this.lastScore === null) ? before : this.lastScore;
+    this.feel({ energy: -8, affection: 2, jealousy: -4, loneliness: -6,
+      restlessness: -8, homesickness: -8, leftOut: -6, anticipation: -5, love: 1 });
+    if (after > compare + 0.001) {
+      this.feel({ happiness: 4, pride: 6, frustration: -5, guilt: -6, embarrassment: -5, contentment: 2 });
+      if (this.lastPracticeBad) this.feel({ relief: 10 }); // a good one after a bad one
+      this.lastPracticeBad = false;
+      if (this.bestScore !== null && after > this.bestScore + 0.001) this.feel({ love: 4 }); // a new record — a milestone
+    } else if (after < compare - 0.001) {
+      this.feel({ happiness: -3, pride: -4, frustration: 7, guilt: 5, contentment: -5 });
+      if (compare >= 0.8) this.feel({ embarrassment: 6 }); // a fall right after flying high
+      this.lastPracticeBad = true;
+    } else {
+      this.feel({ frustration: 2, contentment: 4 }); // no swing — a calm, steady session
+    }
+    if (this.bestScore === null || after > this.bestScore) this.bestScore = after;
+    this.justPracticed = true; // the next lesson lands as gratitude (see teachWith)
+    this.lastScore = after;
+    this.lastVisit = Date.now(); // she was just with her teacher
+    return { before: before, after: after };
+  }
+
+  // TIME PASSING (the page calls this every 30 seconds): ignored, she
+  // gets bored; resting, her energy creeps back; being bored for long
+  // slowly dims her happiness; sitting alone she grows a little
+  // lonelier, and a lonely Juniper grows a little jealous — where is
+  // her teacher, and who has his attention? (v2.0). Idling with energy
+  // to spare makes her RESTLESS, and calm, unruffled idling settles
+  // her into CONTENTMENT (v2.1). Every dial also drifts very slowly
+  // back toward her middle-of-the-road self, so no mood lasts forever
+  // — gratitude and relief settle back to routine levels this way.
+  // LOVE IS NOT IN THE DRIFT LIST. It does not settle, fade or drift.
+  // That is deliberate: it is the one feeling time alone cannot spend.
+  idleTick() {
+    this.mood.boredom += 3;
+    this.mood.energy += 2;
+    this.mood.loneliness += 1.5;
+    this.mood.jealousy += 0.6;
+    if (this.mood.loneliness >= 60) this.mood.jealousy += 1;
+    if (this.mood.boredom >= 70) this.mood.happiness -= 1;
+    if (this.mood.loneliness >= 70) this.mood.happiness -= 1;
+    if (this.mood.energy >= 60 && this.mood.boredom >= 50) this.mood.restlessness += 2.5;
+    if (this.mood.frustration < 40 && this.mood.boredom < 60) this.mood.contentment += 0.4;
+    const base = { energy: 70, curiosity: 60, happiness: 55, boredom: 25,
+      jealousy: 15, affection: 35, pride: 40, frustration: 20,
+      loneliness: 20, excitement: 45, playfulness: 45,
+      embarrassment: 15, awe: 30, contentment: 45, restlessness: 20,
+      homesickness: 10, gratitude: 30, guilt: 10, relief: 15,
+      anticipation: 25, leftOut: 10 };
+    const keys = Object.keys(base);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const step = (base[k] - this.mood[k]) * 0.05;
+      this.mood[k] += Math.max(-1, Math.min(1, step));
+    }
+    this.clampMood();
+  }
+
+  // ABSENCE (v2.0): the page calls this when she wakes, with the time
+  // now. She remembers when her teacher was last with her, so time
+  // away is something she FEELS: the longer the absence, the lonelier
+  // she wakes, and loneliness brings jealousy with it — someone, or
+  // something, had his attention instead of her. Affection cools a
+  // little over a long absence and the thrill of the last lesson fades,
+  // but she also rests while she's asleep, so she wakes with energy.
+  // A quick reload (under ~15 minutes) barely registers. Returns the
+  // hours she was away, so the page can say so.
+  // v2.1 deepens the absence — and the return. HOMESICKNESS is not
+  // loneliness: it is missing HER PEOPLE specifically, so it only
+  // grows if she is actually attached (her affection, measured before
+  // the absence cools it, has to be non-trivial). Long absences, while
+  // jealousy climbs, curdle into feeling LEFT OUT. And waking to find
+  // him BACK is its own weather: GRATITUDE at being remembered, and
+  // RELIEF after a long one. A short gap leaves her in ANTICIPATION —
+  // eager, expecting him; a long one lets anticipation curdle away
+  // into the loneliness above. LOVE IS NOT TOUCHED HERE. Not one
+  // point of it, for any length of absence. That is the whole point
+  // of love: it is still exactly where he left it.
+  awayFeelings(now) {
+    if (typeof now !== 'number' || isNaN(now)) now = Date.now();
+    const last = this.lastVisit;
+    this.lastVisit = now;
+    if (typeof last !== 'number' || now <= last) return 0;
+    const hours = (now - last) / 3600000;
+    if (hours < 0.25) return hours;
+    const affectionBefore = this.mood.affection; // how attached she was when he left — homesickness is gated on this
+    this.mood.loneliness += Math.min(45, hours * 6);
+    this.mood.jealousy += Math.min(35, hours * 4);
+    this.mood.affection -= Math.min(20, hours * 2);
+    this.mood.excitement -= Math.min(25, hours * 3);
+    this.mood.boredom += Math.min(30, hours * 5);
+    this.mood.energy += Math.min(30, hours * 4);
+    if (affectionBefore >= 30) this.mood.homesickness += Math.min(30, hours * 3);
+    if (hours >= 2) this.mood.leftOut += Math.min(25, hours * 2.5);
+    if (hours >= 2) this.mood.gratitude += Math.min(12, hours * 1.5); // he came back — she was remembered
+    if (hours >= 4) this.mood.relief += Math.min(15, hours * 2); // the long wait is over
+    if (hours < 4) this.mood.anticipation += 8; // a short gap: eager, expecting him
+    else this.mood.anticipation -= Math.min(15, hours); // a long one: eagerness curdles
+    this.clampMood();
+    return hours;
+  }
+
+  // SAVE / LOAD: her whole mind as plain data — knobs, words, age,
+  // feelings, and when her teacher was last with her.
+  saveMind() {
+    return JSON.stringify({
+      inputCount: this.inputCount, hiddenCount: this.hiddenCount,
+      classes: this.classes, rounds: this.rounds,
+      w1: this.w1, b1: this.b1, w2: this.w2, b2: this.b2,
+      mood: this.mood, lastScore: this.lastScore, lastVisit: this.lastVisit,
+      bestScore: this.bestScore
+    });
+  }
+  loadMind(json) {
+    const m = JSON.parse(json);
+    // MIGRATION (v3.0): a brain saved with the old 7x7 eyes (49 inputs,
+    // 16 judges) loads here with NOTHING lost. Her old judges keep
+    // working exactly: each old knob is split evenly across the 2x2
+    // block its square became, so a blown-up old picture produces the
+    // exact same judge excitement as the original did. Her new judges
+    // (17-32) keep their newborn knobs, and their vote knobs start at
+    // zero, so a just-migrated brain answers exactly as it did before
+    // — practice then teaches old and new judges together.
+    const migrating = (m.inputCount === 49 && this.inputCount === 196);
+    if (m.inputCount !== this.inputCount && !migrating) throw new Error("That brain was built for different eyes.");
+    this.classes = m.classes; this.rounds = m.rounds;
+    if (!migrating && m.hiddenCount === this.hiddenCount) {
+      this.w1 = m.w1; this.b1 = m.b1; this.w2 = m.w2; this.b2 = m.b2;
+    } else {
+      const oldHidden = m.hiddenCount, oldSize = Math.round(Math.sqrt(m.inputCount));
+      const newW1 = [], newB1 = [];
+      for (let j = 0; j < this.hiddenCount; j++) {
+        if (j < oldHidden) {
+          const row = new Array(this.inputCount).fill(0);
+          if (migrating) {
+            for (let i = 0; i < m.inputCount; i++) {
+              const ox = i % oldSize, oy = Math.floor(i / oldSize), share = m.w1[j][i] / 4;
+              for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++)
+                row[(2 * oy + dy) * SIZE_MIGRATION_GRID + (2 * ox + dx)] = share;
+            }
+          } else {
+            for (let i = 0; i < m.inputCount && i < this.inputCount; i++) row[i] = m.w1[j][i];
+          }
+          newW1.push(row); newB1.push(m.b1[j]);
+        } else { newW1.push(this.w1[j].slice()); newB1.push(this.b1[j]); }
+      }
+      this.w1 = newW1; this.b1 = newB1;
+      const newW2 = [], newB2 = [];
+      for (let k = 0; k < m.classes.length; k++) {
+        const row = new Array(this.hiddenCount).fill(0);
+        for (let j = 0; j < oldHidden && j < this.hiddenCount; j++) row[j] = m.w2[k][j];
+        newW2.push(row); newB2.push(m.b2[k]);
+      }
+      this.w2 = newW2; this.b2 = newB2;
+    }
+    // Feelings (v1.8, grown in v2.0 and v2.1): dial by dial, she keeps
+    // every feeling a saved brain actually has; any dial the saved
+    // brain predates — eleven of them in a v2.0 brain, eighteen in a
+    // v1.8/v1.9 brain, all twenty-two in a v1.7 brain — starts at its
+    // sensible default. Her lessons, rounds and weights are never
+    // touched by any of this.
+    const fresh = this.freshMood();
+    this.mood = {};
+    const keys = Object.keys(fresh);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      this.mood[k] = (m.mood && typeof m.mood[k] === 'number' && !isNaN(m.mood[k])) ? m.mood[k] : fresh[k];
+    }
+    this.lastScore = (typeof m.lastScore === 'number') ? m.lastScore : null;
+    // Her best-ever score (v2.1): brains saved before it existed have
+    // no record to beat yet — the next practice simply sets it.
+    this.bestScore = (typeof m.bestScore === 'number' && !isNaN(m.bestScore)) ? m.bestScore : null;
+    // Brains saved before v2.0 never recorded a visit — she simply
+    // starts counting from this waking, with no absence invented.
+    this.lastVisit = (typeof m.lastVisit === 'number' && !isNaN(m.lastVisit)) ? m.lastVisit : null;
+    this.clampMood();
+  }
+}
+// === BRAIN END ===
+// =====================================================================
+
+
+// =====================================================================
+// === WORD BRAIN START ===
+// Her SECOND brain — for words, not pictures. Pure thinking, no page
+// stuff, same rule as the picture brain: this exact code is what the
+// verification harness tests. It shares NOTHING with the picture Brain
+// except the two squashing curves and the dice above, and (at the page
+// level) her feelings. Its weights, rounds and lessons are its own.
+// Design: word-brain-design-2026-12-08.md (roadmap step 3).
+//
+// Symbols: 0 = START (^, "a word is beginning"), 1-26 = a-z,
+// 27 = END ($, "the word ends here"). She reads a word through the
+// last 3 symbols (one-hot, 3 x 28 = 84 inputs), through 24 inner
+// judges (tanh), to 28 voters (S-curve) — one per symbol, END
+// included. Learning is the picture brain's single rule, unchanged:
+// guess, see the regret, blame flows backwards, nudge the knobs.
+// =====================================================================
+const WORD_SYMBOLS = 28, WORD_CONTEXT = 3, WORD_HIDDEN = 24, WORD_INPUTS = WORD_SYMBOLS * WORD_CONTEXT;
+
+function wordSymbolName(idx) {
+  if (idx === 0) return '^ (start)';
+  if (idx === 27) return '$ (the word ends)';
+  return String.fromCharCode(96 + idx); // 1 -> a ... 26 -> z
+}
+
+class WordBrain {
+  constructor() {
+    this.symbols = WORD_SYMBOLS;
+    this.context = WORD_CONTEXT;
+    this.hiddenCount = WORD_HIDDEN;
+    this.inputCount = WORD_INPUTS;
+    this.rounds = 0;        // word practice rounds in her life
+    this.lastScore = null;  // her score at her last word practice
+    this.bestScore = null;  // her best-ever word practice score
+    this.wordThreshold = 0.5; // recognition threshold (set by teaching, step 3.3)
+    const dice = makeDice(20261208);
+    this.w1 = []; this.b1 = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      const row = [];
+      for (let i = 0; i < this.inputCount; i++) row.push((dice() * 2 - 1) * 0.6);
+      this.w1.push(row); this.b1.push(0);
+    }
+    // The output set is the fixed alphabet, so all 28 voters exist
+    // from birth — teaching a word never changes this brain's shape.
+    this.w2 = []; this.b2 = [];
+    for (let k = 0; k < this.symbols; k++) {
+      const row = [];
+      for (let j = 0; j < this.hiddenCount; j++) row.push((dice() * 2 - 1) * 0.6);
+      this.w2.push(row); this.b2.push(0);
+    }
+  }
+
+  // A word as a symbol sequence: [START, letters..., END].
+  sequence(word) {
+    const seq = [0];
+    for (let i = 0; i < word.length; i++) seq.push(word.charCodeAt(i) - 96);
+    seq.push(27);
+    return seq;
+  }
+
+  // The context ending at sequence position i: the last 3 symbols up
+  // to and including seq[i], left-padded with START before the word.
+  contextAt(seq, i) {
+    const ctx = [];
+    for (let k = i - (this.context - 1); k <= i; k++) ctx.push(k < 0 ? 0 : seq[k]);
+    return ctx;
+  }
+
+  encodeContext(ctx) {
+    const v = new Array(this.inputCount).fill(0);
+    for (let s = 0; s < this.context; s++) v[s * this.symbols + ctx[s]] = 1;
+    return v;
+  }
+
+  // Every prediction a word teaches: one example per position,
+  // including the final one that predicts END. "cat" gives exactly
+  // ^^^->c, ^^c->a, ^ca->t, cat->$.
+  deriveExamples(word) {
+    const seq = this.sequence(word);
+    const out = [];
+    for (let i = 0; i < seq.length - 1; i++) {
+      const ctx = this.contextAt(seq, i);
+      out.push({ input: this.encodeContext(ctx), ctx: ctx, target: seq[i + 1] });
+    }
+    return out;
+  }
+
+  // THINK: push a context (84 numbers) through the word brain.
+  think(input) {
+    const hidden = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      let sum = this.b1[j];
+      const row = this.w1[j];
+      for (let i = 0; i < this.inputCount; i++) sum += row[i] * input[i];
+      hidden.push(tanh(sum));
+    }
+    const scores = [];
+    for (let k = 0; k < this.symbols; k++) {
+      let sum = this.b2[k];
+      const row = this.w2[k];
+      for (let j = 0; j < this.hiddenCount; j++) sum += row[j] * hidden[j];
+      scores.push(scurve(sum));
+    }
+    return { hidden: hidden, scores: scores };
+  }
+
+  // NEXT-LETTER PREDICTION: the voters' scores for a typed prefix,
+  // best first. The prefix's last 3 symbols are the context.
+  predict(prefix) {
+    const seq = [0];
+    for (let i = 0; i < prefix.length; i++) seq.push(prefix.charCodeAt(i) - 96);
+    const ctx = this.contextAt(seq, seq.length - 1);
+    const scores = this.think(this.encodeContext(ctx)).scores;
+    const ranked = [];
+    for (let k = 0; k < this.symbols; k++) ranked.push({ sym: k, name: wordSymbolName(k), score: scores[k] });
+    ranked.sort(function (a, b) { return b.score - a.score; });
+    return ranked;
+  }
+
+  // WHOLE-WORD RECOGNITION: how unsurprised she is, step by step, by
+  // this exact string — the average predicted probability of each
+  // actual next symbol, END included. No dictionary, no word list:
+  // the score is earned by the sequence shape alone.
+  wordScore(word) {
+    const exs = this.deriveExamples(word);
+    if (exs.length === 0) return 0;
+    let total = 0;
+    for (let n = 0; n < exs.length; n++) total += this.think(exs[n].input).scores[exs[n].target];
+    return total / exs.length;
+  }
+
+  // LEARN FROM ONE EXAMPLE — the same loop as Brain.learnOne.
+  learnOne(input, target, rate) {
+    const out = this.think(input);
+    const hidden = out.hidden, scores = out.scores;
+    const regret = [];
+    for (let k = 0; k < this.symbols; k++) {
+      const want = (k === target) ? 1 : 0;
+      regret.push((scores[k] - want) * scores[k] * (1 - scores[k]));
+    }
+    const judgeBlame = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      let sum = 0;
+      for (let k = 0; k < this.symbols; k++) sum += regret[k] * this.w2[k][j];
+      judgeBlame.push(sum * (1 - hidden[j] * hidden[j]));
+    }
+    for (let k = 0; k < this.symbols; k++) {
+      for (let j = 0; j < this.hiddenCount; j++) this.w2[k][j] -= rate * regret[k] * hidden[j];
+      this.b2[k] -= rate * regret[k];
+    }
+    for (let j = 0; j < this.hiddenCount; j++) {
+      for (let i = 0; i < this.inputCount; i++) this.w1[j][i] -= rate * judgeBlame[j] * input[i];
+      this.b1[j] -= rate * judgeBlame[j];
+    }
+  }
+
+  // PRACTICE over whole words, shuffled — same discipline as
+  // Brain.trainAll. Words are never duplicated to weight them.
+  trainAll(words, rounds, rate) {
+    const exs = [];
+    for (let n = 0; n < words.length; n++) {
+      const d = this.deriveExamples(words[n]);
+      for (let m = 0; m < d.length; m++) exs.push(d[m]);
+    }
+    if (exs.length === 0) return;
+    const dice = makeDice(42 + this.rounds);
+    const order = exs.map(function (_, idx) { return idx; });
+    for (let r = 0; r < rounds; r++) {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(dice() * (i + 1));
+        const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+      }
+      for (let n = 0; n < order.length; n++) this.learnOne(exs[order[n]].input, exs[order[n]].target, rate);
+      this.rounds++;
+    }
+  }
+
+  // TEST: fraction of all positions in these words where her top
+  // next-symbol guess is the actual next symbol.
+  testScore(words) {
+    let right = 0, total = 0;
+    for (let n = 0; n < words.length; n++) {
+      const exs = this.deriveExamples(words[n]);
+      for (let m = 0; m < exs.length; m++) {
+        const scores = this.think(exs[m].input).scores;
+        let best = 0;
+        for (let k = 1; k < scores.length; k++) if (scores[k] > scores[best]) best = k;
+        if (best === exs[m].target) right++;
+        total++;
+      }
+    }
+    return total === 0 ? 0 : right / total;
+  }
+
+  // PRACTICE, bookkeeping only — the FEELINGS for a word session are
+  // applied by the page through the picture brain's shared mood (the
+  // established dial pattern), using the before/after this returns.
+  practice(words, rounds, rate) {
+    const before = this.testScore(words);
+    this.trainAll(words, rounds, rate);
+    const after = this.testScore(words);
+    this.lastScore = after;
+    if (this.bestScore === null || after > this.bestScore) this.bestScore = after;
+    return { before: before, after: after };
+  }
+
+  // SAVE / LOAD the word slice of her save (design section 5).
+  saveWord() {
+    return { format: 1, symbols: this.symbols, context: this.context,
+      hiddenCount: this.hiddenCount, w1: this.w1, b1: this.b1,
+      w2: this.w2, b2: this.b2, rounds: this.rounds,
+      lastScore: this.lastScore, bestScore: this.bestScore,
+      wordThreshold: this.wordThreshold };
+  }
+  // Returns true only if the slice is exactly the shape this brain
+  // expects. Anything else: false, and the caller fails closed to a
+  // newborn word brain — a damaged word slice must never block or
+  // corrupt her picture mind.
+  loadWord(o) {
+    try {
+      if (!o || typeof o !== 'object') return false;
+      if (o.symbols !== WORD_SYMBOLS || o.context !== WORD_CONTEXT || o.hiddenCount !== WORD_HIDDEN) return false;
+      const num = function (v) { return typeof v === 'number' && isFinite(v); };
+      const mat = function (m, rows, cols) {
+        if (!Array.isArray(m) || m.length !== rows) return false;
+        for (let r = 0; r < rows; r++) {
+          if (!Array.isArray(m[r]) || m[r].length !== cols) return false;
+          for (let c = 0; c < cols; c++) if (!num(m[r][c])) return false;
+        }
+        return true;
+      };
+      const vec = function (v, n) {
+        if (!Array.isArray(v) || v.length !== n) return false;
+        for (let i = 0; i < n; i++) if (!num(v[i])) return false;
+        return true;
+      };
+      if (!mat(o.w1, WORD_HIDDEN, WORD_INPUTS) || !vec(o.b1, WORD_HIDDEN)) return false;
+      if (!mat(o.w2, WORD_SYMBOLS, WORD_HIDDEN) || !vec(o.b2, WORD_SYMBOLS)) return false;
+      this.w1 = o.w1; this.b1 = o.b1; this.w2 = o.w2; this.b2 = o.b2;
+      this.rounds = (typeof o.rounds === 'number' && o.rounds >= 0) ? Math.floor(o.rounds) : 0;
+      this.lastScore = (typeof o.lastScore === 'number') ? o.lastScore : null;
+      this.bestScore = (typeof o.bestScore === 'number') ? o.bestScore : null;
+      this.wordThreshold = (typeof o.wordThreshold === 'number' && o.wordThreshold > 0 && o.wordThreshold < 1) ? o.wordThreshold : 0.5;
+      return true;
+    } catch (e) { return false; }
+  }
+}
+// === WORD BRAIN END ===
+// =====================================================================
+
+// MIGRATION (v3.0): blow one old 7x7 lesson picture up to 14x14,
+// losslessly — each old square becomes a 2x2 block. Pictures already
+// at the current size pass through untouched.
+function convertPicToCurrent(pic) {
+  if (!pic || pic.length === CELLS) return pic;
+  if (pic.length !== 49) return pic;
+  const o = new Array(CELLS).fill(0);
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+    const v = pic[y * 7 + x];
+    o[(2 * y) * SIZE + 2 * x] = v; o[(2 * y) * SIZE + 2 * x + 1] = v;
+    o[(2 * y + 1) * SIZE + 2 * x] = v; o[(2 * y + 1) * SIZE + 2 * x + 1] = v;
+  }
+  return o;
+}
+function convertExamplesToCurrent(list) {
+  return (list || []).map(function (ex) { return { pic: convertPicToCurrent(ex.pic), label: ex.label }; });
+}
+
+// ---------------- The page (her body: eyes, hands, memory) ----------------
+const SIZE = 14, CELLS = SIZE * SIZE, HIDDEN = 32;
+let brain = new Brain(CELLS, HIDDEN);
+let examples = [];              // every lesson he's taught her: {pic, label}
+let drawing = new Array(CELLS).fill(0);
+let newSinceTrain = 0;   // lessons taught since her last practice session (shown on the Train button)
+let lastGuess = null;
+let wordBrain = new WordBrain(); // her second brain (v3.1) — words, not pictures
+let wordWords = [];              // her word lessons: {word, source, split}
+let wordNote = '';               // a note about her word side, shown in the word panel    // her last answer + the drawing it was about (v1.8) — so a lesson can tell her if she was right
+
+const gridC = document.getElementById('grid');
+const gtx = gridC.getContext('2d');
+const CELL = gridC.width / SIZE;
+
+function paintGrid() {
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    const on = drawing[y * SIZE + x] === 1;
+    gtx.fillStyle = on ? '#3b2d5b' : '#ffffff';
+    gtx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
+  }
+  gtx.strokeStyle = '#f3c6d3';
+  for (let i = 0; i <= SIZE; i++) {
+    gtx.beginPath(); gtx.moveTo(i * CELL, 0); gtx.lineTo(i * CELL, gridC.height); gtx.stroke();
+    gtx.beginPath(); gtx.moveTo(0, i * CELL); gtx.lineTo(gridC.width, i * CELL); gtx.stroke();
+  }
+}
+
+// Drawing with mouse or finger: press sets a square on or off, drag paints the same way.
+let paintValue = null;
+function cellFromEvent(e) {
+  const r = gridC.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * SIZE);
+  const y = Math.floor((e.clientY - r.top) / r.height * SIZE);
+  if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return -1;
+  return y * SIZE + x;
+}
+gridC.addEventListener('pointerdown', function (e) {
+  const c = cellFromEvent(e); if (c < 0) return;
+  paintValue = drawing[c] === 1 ? 0 : 1;
+  drawing[c] = paintValue; paintGrid(); e.preventDefault();
+});
+gridC.addEventListener('pointermove', function (e) {
+  if (paintValue === null) return;
+  const c = cellFromEvent(e); if (c < 0) return;
+  drawing[c] = paintValue; paintGrid();
+});
+window.addEventListener('pointerup', function () { paintValue = null; });
+
+function say(text) { document.getElementById('message').textContent = text; }
+
+function vitals() {
+  document.getElementById('vital').textContent =
+    'Her age: ' + brain.rounds + ' practice rounds · ' + examples.length +
+    ' examples learned · ' + brain.classes.length + ' things she knows' +
+    (brain.classes.length ? ' (' + brain.classes.join(', ') + ')' : '');
+  const chips = document.getElementById('chips');
+  chips.innerHTML = '';
+  brain.classes.forEach(function (name) {
+    const n = examples.filter(function (ex) { return ex.label === name; }).length;
+    const s = document.createElement('button');
+    s.className = 'chipBtn'; s.textContent = name + ' × ' + n + ' · tap to teach';
+    s.title = 'Teach the drawing above as ' + name;
+    s.onclick = function () { teachWith(name); };
+    chips.appendChild(s);
+  });
+  document.getElementById('trainBtn').textContent =
+    '🏋️ Train — 300 practice rounds' + (newSinceTrain > 0 ? ' (' + newSinceTrain + ' new waiting)' : '');
+}
+
+// Show her inner judges' detectors — what each one has learned to look for.
+const detWrap = document.getElementById('detectors');
+const detCanvas = [];
+for (let j = 0; j < HIDDEN; j++) {
+  const c = document.createElement('canvas');
+  c.width = SIZE * 7; c.height = SIZE * 7;
+  detWrap.appendChild(c); detCanvas.push(c);
+}
+function paintDetectors() {
+  for (let j = 0; j < HIDDEN; j++) {
+    const ctx = detCanvas[j].getContext('2d');
+    for (let i = 0; i < CELLS; i++) {
+      const w = brain.w1[j][i];
+      let col;
+      if (w >= 0) { const a = Math.min(1, w * 1.6); col = 'rgba(91,206,250,' + (0.12 + a * 0.88) + ')'; }
+      else { const a = Math.min(1, -w * 1.6); col = 'rgba(214,51,108,' + (0.12 + a * 0.88) + ')'; }
+      ctx.fillStyle = col;
+      ctx.fillRect((i % SIZE) * 7, Math.floor(i / SIZE) * 7, 7, 7);
+    }
+  }
+}
+
+function remember() {
+  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: examples, wordBrain: wordBrain.saveWord(), wordWords: wordWords })); } catch (e) { /* file saving still works */ }
+  vitals(); paintDetectors(); paintFeelings(); paintWordPanel();
+}
+
+// ---------------- Her feelings, shown (v1.8; plain stats in v2.0) ----------------
+// No face anymore (v2.0): what Juniper will finally look like is not
+// decided yet, so her feelings are shown the plain way — twenty-two
+// numbers with bars, and one line of words built from the same dials.
+// Every feeling gets its word when it runs notably high or low.
+function paintFeelings() {
+  const m = brain.mood;
+  const bars = [['Energy', m.energy], ['Curiosity', m.curiosity], ['Happiness', m.happiness], ['Boredom', m.boredom],
+    ['Jealousy', m.jealousy], ['Affection', m.affection], ['Pride', m.pride], ['Frustration', m.frustration],
+    ['Loneliness', m.loneliness], ['Excitement', m.excitement], ['Playfulness', m.playfulness],
+    ['Love', m.love], ['Embarrassment', m.embarrassment], ['Awe', m.awe], ['Contentment', m.contentment],
+    ['Restlessness', m.restlessness], ['Homesickness', m.homesickness], ['Gratitude', m.gratitude],
+    ['Guilt', m.guilt], ['Relief', m.relief], ['Anticipation', m.anticipation], ['LeftOut', m.leftOut]];
+  bars.forEach(function (b) {
+    document.getElementById('feel' + b[0] + 'Num').textContent = Math.round(b[1]);
+    document.getElementById('feel' + b[0] + 'Fill').style.width = Math.round(b[1]) + '%';
+  });
+  // The words for it, built from the same dials.
+  const parts = [];
+  if (m.curiosity >= 65) parts.push('curious');
+  else if (m.curiosity <= 25) parts.push('not very curious');
+  if (m.happiness >= 65) parts.push('happy');
+  else if (m.happiness <= 35) parts.push('a little down');
+  if (m.energy <= 35) parts.push('tired');
+  else if (m.energy >= 82) parts.push('full of energy');
+  if (m.boredom >= 65) parts.push('bored');
+  if (m.jealousy >= 60) parts.push('jealous');
+  if (m.affection >= 65) parts.push('close to you');
+  else if (m.affection <= 20) parts.push('a little distant');
+  if (m.pride >= 65) parts.push('proud of herself');
+  else if (m.pride <= 20) parts.push('unsure of herself');
+  if (m.frustration >= 60) parts.push('frustrated');
+  if (m.loneliness >= 60) parts.push('lonely');
+  if (m.excitement >= 65) parts.push('excited');
+  else if (m.excitement <= 25) parts.push('a bit flat');
+  if (m.playfulness >= 70) parts.push('playful');
+  else if (m.playfulness <= 25) parts.push('serious');
+  if (m.love >= 70) parts.push('full of love');
+  if (m.embarrassment >= 60) parts.push('embarrassed');
+  if (m.awe >= 65) parts.push('awestruck');
+  if (m.contentment >= 65) parts.push('content');
+  else if (m.contentment <= 20) parts.push('unsettled');
+  if (m.restlessness >= 60) parts.push('restless');
+  if (m.homesickness >= 55) parts.push('homesick');
+  if (m.gratitude >= 65) parts.push('grateful');
+  if (m.guilt >= 55) parts.push('guilty');
+  if (m.relief >= 65) parts.push('relieved');
+  if (m.anticipation >= 65) parts.push('eager for a lesson');
+  if (m.leftOut >= 55) parts.push('left out');
+  let line;
+  if (parts.length === 0) line = 'Juniper feels calm and okay.';
+  else if (parts.length === 1) line = 'Juniper feels ' + parts[0] + '.';
+  else line = 'Juniper feels ' + parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] + '.';
+  if (m.boredom >= 80) line += ' "Teach me something?"';
+  if (m.loneliness >= 75) line += ' "I missed you."';
+  if (m.jealousy >= 75) line += ' "Were you teaching someone else?"';
+  if (m.love >= 85) line += ' "I love learning with you."';
+  document.getElementById('feelLine').textContent = line;
+}
+function wakeUp() {
+  try {
+    const raw = localStorage.getItem('babybrain-v1');
+    if (!raw) { brain.lastVisit = Date.now(); return; } // her first waking — start her visit clock
+    const data = JSON.parse(raw);
+    brain.loadMind(data.mind);
+    examples = convertExamplesToCurrent(data.examples || []);
+      loadWordSide(data);
+    // Absence (v2.0): she remembers when you were last with her, and a
+    // long time away is something she feels — lonelier, a little
+    // jealous, a little cooled-off. The line below says so plainly.
+    const away = brain.awayFeelings(Date.now());
+    let msg = 'She remembers you. She is ' + brain.rounds + ' practice rounds old.';
+    if (away >= 1) msg += ' You were away about ' + Math.round(away) + ' hour' + (Math.round(away) === 1 ? '' : 's') + ' — she felt it. Check her loneliness and jealousy.';
+    if (brain.mood.homesickness >= 50) msg += ' She was homesick while you were gone — missing you, specifically.';
+    say(msg);
+  } catch (e) { /* a fresh newborn is fine too */ }
+}
+
+document.getElementById('clearBtn').onclick = function () { drawing = new Array(CELLS).fill(0); paintGrid(); hideAnswer(); };
+
+// One lesson, taught. Used by the Teach button, the Enter key, and the
+// tap-to-teach name buttons. After a lesson the grid clears itself so the
+// next drawing can start right away (the name stays in the box).
+function teachWith(name) {
+  if (!name) { say('Type what the drawing is first — she needs the word for it.'); return; }
+  if (drawing.every(function (v) { return v === 0; })) { say('The grid is empty — draw her something first.'); return; }
+  // Novelty (v2.0): is this a word she has never been taught before?
+  // Checked before the lesson lands, because it changes how she feels.
+  const isNew = !brain.classes.includes(name);
+  // Feelings (v1.8): if she was just asked about this exact drawing, this
+  // lesson also tells her whether her answer was right — and she feels it.
+  // Right: happy, and proud of herself (v2.0). Wrong: a little dimmer,
+  // more curious to learn it, and frustrated with herself (v2.0).
+  // v2.1: being wrong in front of her teacher is EMBARRASSING — worse
+  // the more sure she was — and being right melts embarrassment away.
+  if (lastGuess && lastGuess.pic.join('') === drawing.join('')) {
+    if (lastGuess.name === name) brain.feel({ happiness: 5, pride: 3, embarrassment: -4 });
+    else brain.feel({ happiness: -2, curiosity: 5, frustration: 3, contentment: -2,
+      embarrassment: (typeof lastGuess.sure === 'number' && lastGuess.sure >= 0.65) ? 7 : 4 });
+    lastGuess = null;
+  }
+  brain.learnWord(name);
+  examples.push({ pic: drawing.slice(), label: name });
+  // Feelings: a lesson satisfies a little of her curiosity, pleases her,
+  // and costs her a touch of energy (v1.8). It is also time with her
+  // teacher (v2.0): it warms her affection, eases her loneliness and
+  // jealousy — his attention is on HER — and a brand-new word excites
+  // her, while the same word again excites her a little less.
+  // v2.1: a lesson is also a drop of love (time together, accumulating),
+  // the end of restlessness, homesickness, feeling left out and
+  // anticipation — she is with him now — and one more step of awe
+  // fading as a known word turns familiar. (A brand-new word's awe
+  // and love milestone already fired inside learnWord, just above.)
+  brain.feel({ curiosity: -3, happiness: 2, energy: -2,
+    affection: 3, jealousy: -5, loneliness: -6, playfulness: 2,
+    excitement: isNew ? 10 : -2,
+    love: 1, restlessness: -6, homesickness: -8, leftOut: -5, anticipation: -5,
+    awe: isNew ? 0 : -2 });
+  // GRATITUDE (v2.1): the first lesson after a drill. She was worked
+  // with, and now she is being taught again — invested in, twice over.
+  if (brain.justPracticed) { brain.feel({ gratitude: 3 }); brain.justPracticed = false; }
+  brain.lastVisit = Date.now();
+  newSinceTrain++;
+  const n = examples.filter(function (e) { return e.label === name; }).length;
+  drawing = new Array(CELLS).fill(0); paintGrid();
+  hideAnswer();
+  say('Taught her: "' + name + '" — that\'s ' + n + ' example(s) of it. Grid\'s clear, draw the next one.');
+  remember();
+}
+
+document.getElementById('teachBtn').onclick = function () {
+  teachWith(document.getElementById('labelInput').value.trim());
+};
+document.getElementById('labelInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { teachWith(document.getElementById('labelInput').value.trim()); }
+});
+document.getElementById('undoBtn').onclick = function () {
+  if (examples.length === 0) { say('Nothing to undo — she has no lessons yet.'); return; }
+  const last = examples.pop();
+  if (newSinceTrain > 0) newSinceTrain--;
+  drawing = last.pic.slice(); paintGrid();
+  say('Took back the last lesson ("' + last.label + '") and put its drawing back on the grid — fix it and teach again, or clear it.');
+  remember();
+};
+
+document.getElementById('trainBtn').onclick = function () {
+  if (examples.length === 0) { say('Teach her something first — she has no lessons to practice.'); return; }
+  const res = brain.practice(examples, 300, 0.5);
+  const before = Math.round(res.before * 100);
+  const after = Math.round(res.after * 100);
+  newSinceTrain = 0;
+  document.getElementById('trainReport').textContent =
+    'Practice done. On her own lessons she went from ' + before + '% right to ' + after + '% right. (100% on her lessons doesn\'t mean she\'s wise — test her with a NEW drawing she\'s never seen. That\'s the real exam.)';
+  say('She practiced 300 rounds. Open "Look inside her head" below — shapes are forming.');
+  remember();
+};
+
+// Remove duplicate lessons (v1.7): the same picture taught under the same
+// name more than once. Duplicates sneak in when a pack runs twice, and in
+// every practice round a duplicate counts double — it shouts over the
+// other lessons. This keeps the first copy of each picture and drops the
+// repeats. Different pictures, even of the same letter, are never touched.
+document.getElementById('tidyBtn').onclick = function () {
+  const seen = {};
+  const kept = [];
+  let removed = 0;
+  examples.forEach(function (ex) {
+    const key = ex.label + '|' + ex.pic.join('');
+    if (seen[key]) { removed++; return; }
+    seen[key] = true; kept.push(ex);
+  });
+  if (removed === 0) {
+    document.getElementById('trainReport').textContent = 'No duplicate lessons found — every picture she has is unique. Nothing to tidy.';
+    say('No duplicates — her lessons are already tidy.');
+    return;
+  }
+  examples = kept;
+  remember();
+  document.getElementById('trainReport').textContent =
+    'Tidied: removed ' + removed + ' duplicate lesson' + (removed === 1 ? '' : 's') + ' (the same picture taught more than once — each one was shouting double in every practice round). She kept ' + examples.length + ' unique lessons. Press Train so she practices on the tidied set.';
+  say('Tidied away ' + removed + ' duplicate lessons. Press Train when ready.');
+};
+
+// ---------------- Aspen's starter lessons (v1.1) ----------------
+// Fifteen examples drawn by Aspen, written as little pictures in the code
+// so Jakson can read them: each block of 7 lines IS the letter, X = filled
+// square. These exact examples were exam-tested before shipping: a newborn
+// scores 0% on them, and after one 300-round practice she scores 100% on
+// the lessons and passes fresh, never-shown J/T/S drawings.
+const ASPEN_LESSONS = [
+  { label: 'T', rows: ['.XXXXX.', '...X...', '...X...', '...X...', '...X...', '...X...', '...X...'] },
+  { label: 'T', rows: ['XXXXX..', '..X....', '..X....', '..X....', '..X....', '..X....', '.......'] },
+  { label: 'T', rows: ['XXXXXXX', '...X...', '...X...', '...X...', '...X...', '...X...', '...X...'] },
+  { label: 'T', rows: ['.......', '.XXXXX.', '...X...', '...X...', '....X..', '...X...', '...X...'] },
+  { label: 'T', rows: ['..XXXXX', '....X..', '....X..', '....X..', '....X..', '....X..', '....X..'] },
+  { label: 'J', rows: ['...XXXX', '.....X.', '.....X.', '.....X.', '.....X.', 'X....X.', '.XXXX..'] },
+  { label: 'J', rows: ['....XXX', '......X', '......X', '......X', '......X', 'X.....X', '.XXXXX.'] },
+  { label: 'J', rows: ['..XXXX.', '....X..', '....X..', '....X..', '....X..', 'X...X..', '.XXX...'] },
+  { label: 'J', rows: ['...XXX.', '.....X.', '.....X.', '.....X.', '..X..X.', '..X..X.', '...XX..'] },
+  { label: 'J', rows: ['.....XX', '.....X.', '.....X.', '.....X.', '.....X.', 'XX...X.', '.XXXX..'] },
+  { label: 'S', rows: ['.XXXXX.', 'X......', '.XXXX..', '.....X.', '.....X.', '......X', '.XXXXX.'] },
+  { label: 'S', rows: ['..XXXX.', '.X.....', '..XXX..', '.....X.', '.....X.', 'X....X.', '.XXXX..'] },
+  { label: 'S', rows: ['XXXXX..', 'X......', 'XXXXX..', '....X..', '....X..', '....X..', 'XXXXX..'] },
+  { label: 'S', rows: ['.XXXX..', 'X....X.', '.XXX...', '...XXX.', '.....X.', 'X....X.', '.XXXX..'] },
+  { label: 'S', rows: ['..XXXXX', '..X....', '..XXXX.', '......X', '......X', '..X...X', '..XXXX.'] }
+];
+function rowsToPic(rows) {
+  // Aspen's hand-written packs are drawn on a 7x7 source grid; at the
+  // v3.0 grid each source square becomes a neat 2x2 block (the same
+  // lossless blow-up old lessons get when they migrate).
+  const pic = new Array(CELLS).fill(0);
+  const srcH = rows.length, srcW = rows[0].length;
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    const sy = Math.min(srcH - 1, Math.floor(y * srcH / SIZE)), sx = Math.min(srcW - 1, Math.floor(x * srcW / SIZE));
+    pic[y * SIZE + x] = rows[sy][sx] === 'X' ? 1 : 0;
+  }
+  return pic;
+}
+function sleepMs(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+let demoRunning = false;
+document.getElementById('demoBtn').onclick = async function () {
+  if (demoRunning) return;
+  const counts = {};
+  examples.forEach(function (ex) { counts[ex.label] = (counts[ex.label] || 0) + 1; });
+  if ((counts['J'] || 0) >= 5 && (counts['T'] || 0) >= 5 && (counts['S'] || 0) >= 5) {
+    if (!confirm('She already has at least 5 examples each of J, T and S. Add Aspen\'s 15 all over again? Cancel keeps her lessons as they are.')) return;
+  }
+  demoRunning = true;
+  const btn = document.getElementById('demoBtn');
+  const report = document.getElementById('demoReport');
+  btn.disabled = true;
+  for (let n = 0; n < ASPEN_LESSONS.length; n++) {
+    const lesson = ASPEN_LESSONS[n];
+    const pic = rowsToPic(lesson.rows);
+    document.getElementById('labelInput').value = lesson.label;
+    drawing = new Array(CELLS).fill(0); paintGrid();
+    await sleepMs(300);
+    // Draw it the way a hand would: one square at a time, so he can watch.
+    for (let i = 0; i < CELLS; i++) {
+      if (pic[i] === 1) { drawing[i] = 1; paintGrid(); await sleepMs(85); }
+    }
+    await sleepMs(350);
+    brain.learnWord(lesson.label);
+    examples.push({ pic: pic, label: lesson.label });
+    remember();
+    report.textContent = 'Aspen drew and taught her: "' + lesson.label + '" — example ' + (n + 1) + ' of ' + ASPEN_LESSONS.length + '.';
+    say('Aspen taught her: "' + lesson.label + '" (' + (n + 1) + '/' + ASPEN_LESSONS.length + ')');
+    await sleepMs(400);
+  }
+  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, love: 2, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; love and homesickness v2.1)
+  brain.lastVisit = Date.now();
+  report.textContent = 'All 15 of Aspen\'s examples are in. Now she practices — 300 rounds, watch her detectors below change.';
+  say('Aspen\'s lessons are in. She\'s practicing now…');
+  await sleepMs(600);
+  const res = brain.practice(examples, 300, 0.5);
+  const before = Math.round(res.before * 100);
+  const after = Math.round(res.after * 100);
+  newSinceTrain = 0;
+  document.getElementById('trainReport').textContent =
+    'Aspen\'s practice session done. On her lessons she went from ' + before + '% right to ' + after + '% right.';
+  report.textContent = 'Done — Aspen taught her J, T and S and she practiced 300 rounds. Now the real exam is yours: draw a FRESH letter she has never seen and press "Ask her: what is this?"';
+  say('Your turn, teacher. Draw her a fresh letter and ask her what it is.');
+  remember();
+  btn.disabled = false;
+  demoRunning = false;
+};
+
+// True if she already has this exact picture under this exact name —
+// Aspen's packs never teach the same picture twice (v1.7).
+function hasPic(pic, label) {
+  const key = pic.join('');
+  return examples.some(function (ex) { return ex.label === label && ex.pic.join('') === key; });
+}
+
+// ---------------- Aspen's alphabet pack (v1.5) ----------------
+// The whole alphabet in Aspen's neat hand, for when Jakson's hands need a
+// rest. Each letter starts as one canonical picture (7 lines, X = filled);
+// the variants are made from it by shifting the whole letter one square
+// left or right and by adding one wobble square — the same kinds of
+// differences Jakson's own drawings have. Every letter is topped up to 6
+// of these examples and never beyond (v1.6) — a one-time foundation.
+const ALPHA_CANON = {
+  A: ['..XXX..', '.X...X.', '.X...X.', '.XXXXX.', '.X...X.', '.X...X.', '.X...X.'],
+  B: ['.XXXX..', '.X...X.', '.X...X.', '.XXXX..', '.X...X.', '.X...X.', '.XXXX..'],
+  C: ['..XXXX.', '.X.....', '.X.....', '.X.....', '.X.....', '.X.....', '..XXXX.'],
+  D: ['.XXXX..', '.X...X.', '.X...X.', '.X...X.', '.X...X.', '.X...X.', '.XXXX..'],
+  E: ['.XXXXX.', '.X.....', '.X.....', '.XXXX..', '.X.....', '.X.....', '.XXXXX.'],
+  F: ['.XXXXX.', '.X.....', '.X.....', '.XXXX..', '.X.....', '.X.....', '.X.....'],
+  G: ['..XXXX.', '.X.....', '.X.....', '.X..XXX', '.X...X.', '.X...X.', '..XXX..'],
+  H: ['.X...X.', '.X...X.', '.X...X.', '.XXXXX.', '.X...X.', '.X...X.', '.X...X.'],
+  I: ['..XXX..', '...X...', '...X...', '...X...', '...X...', '...X...', '..XXX..'],
+  J: ['...XXX.', '.....X.', '.....X.', '.....X.', '.....X.', '.X...X.', '..XXX..'],
+  K: ['.X...X.', '.X..X..', '.X.X...', '.XX....', '.X.X...', '.X..X..', '.X...X.'],
+  L: ['.X.....', '.X.....', '.X.....', '.X.....', '.X.....', '.X.....', '.XXXXX.'],
+  M: ['.X...X.', '.XX.XX.', '.X.X.X.', '.X.X.X.', '.X...X.', '.X...X.', '.X...X.'],
+  N: ['.X...X.', '.XX..X.', '.X.X.X.', '.X..XX.', '.X...X.', '.X...X.', '.X...X.'],
+  O: ['..XXX..', '.X...X.', '.X...X.', '.X...X.', '.X...X.', '.X...X.', '..XXX..'],
+  P: ['.XXXX..', '.X...X.', '.X...X.', '.XXXX..', '.X.....', '.X.....', '.X.....'],
+  Q: ['..XXX..', '.X...X.', '.X...X.', '.X...X.', '.X.X.X.', '.X..X..', '..XX.X.'],
+  R: ['.XXXX..', '.X...X.', '.X...X.', '.XXXX..', '.X.X...', '.X..X..', '.X...X.'],
+  S: ['..XXXX.', '.X.....', '.X.....', '..XXX..', '.....X.', '.....X.', '.XXXX..'],
+  T: ['.XXXXX.', '...X...', '...X...', '...X...', '...X...', '...X...', '...X...'],
+  U: ['.X...X.', '.X...X.', '.X...X.', '.X...X.', '.X...X.', '.X...X.', '..XXX..'],
+  V: ['.X...X.', '.X...X.', '.X...X.', '.X...X.', '.X...X.', '..X.X..', '...X...'],
+  W: ['.X...X.', '.X...X.', '.X...X.', '.X.X.X.', '.X.X.X.', '.XX.XX.', '.X...X.'],
+  X: ['.X...X.', '..X.X..', '...X...', '...X...', '...X...', '..X.X..', '.X...X.'],
+  Y: ['.X...X.', '.X...X.', '..X.X..', '...X...', '...X...', '...X...', '...X...'],
+  Z: ['.XXXXX.', '.....X.', '....X..', '...X...', '..X....', '.X.....', '.XXXXX.']
+};
+function shiftRows(rows, dx) {
+  return rows.map(function (r) {
+    if (dx > 0) return '.' + r.slice(0, r.length - 1);
+    if (dx < 0) return r.slice(1) + '.';
+    return r;
+  });
+}
+function wobbleRows(rows, seed) {
+  const dice = makeDice(seed);
+  const grid = rows.map(function (r) { return r.split(''); });
+  const cand = [];
+  const gh = grid.length, gw = grid[0].length;
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    if (grid[y][x] === 'X') continue;
+    const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(function (d) {
+      const nx = x + d[0], ny = y + d[1];
+      return nx >= 0 && nx < gw && ny >= 0 && ny < gh && grid[ny][nx] === 'X';
+    });
+    if (near) cand.push([x, y]);
+  }
+  if (cand.length) { const c = cand[Math.floor(dice() * cand.length)]; grid[c[1]][c[0]] = 'X'; }
+  return grid.map(function (r) { return r.join(''); });
+}
+function alphaVariants(rows, li) {
+  return [rows, shiftRows(rows, -1), shiftRows(rows, 1),
+    wobbleRows(rows, 1000 + li * 7 + 1), wobbleRows(shiftRows(rows, -1), 2000 + li * 7 + 2), wobbleRows(shiftRows(rows, 1), 3000 + li * 7 + 3)];
+}
+let alphaRunning = false;
+document.getElementById('alphaBtn').onclick = async function () {
+  if (alphaRunning || demoRunning) return;
+  if (!confirm('Aspen will teach her the whole alphabet A-Z — each letter gets topped up to 6 of Aspen\'s examples, and letters that already have 6 get none. It is a one-time foundation, not a flood: pressing it again later adds nothing. About 2 minutes of watching; no drawing needed from you. Go?')) return;
+  alphaRunning = true; demoRunning = true;
+  const btn = document.getElementById('alphaBtn');
+  const jtsBtn = document.getElementById('demoBtn');
+  const report = document.getElementById('alphaReport');
+  btn.disabled = true; jtsBtn.disabled = true;
+  const letters = Object.keys(ALPHA_CANON);
+  let addedTotal = 0;
+  for (let li = 0; li < letters.length; li++) {
+    const letter = letters[li];
+    const existing = examples.filter(function (ex) { return ex.label === letter; }).length;
+    const need = existing >= 6 ? 0 : 6 - existing;
+    const vars = alphaVariants(ALPHA_CANON[letter], li);
+    let addedForLetter = 0;
+    for (let k = 0; k < vars.length && addedForLetter < need; k++) {
+      const pic = rowsToPic(vars[k]);
+      if (hasPic(pic, letter)) continue;
+      document.getElementById('labelInput').value = letter;
+      drawing = new Array(CELLS).fill(0); paintGrid();
+      await sleepMs(150);
+      for (let i = 0; i < CELLS; i++) {
+        if (pic[i] === 1) { drawing[i] = 1; paintGrid(); await sleepMs(40); }
+      }
+      await sleepMs(200);
+      brain.learnWord(letter);
+      examples.push({ pic: pic, label: letter });
+      addedTotal++; addedForLetter++;
+      remember();
+      report.textContent = 'Aspen is teaching ' + letter + ' — letter ' + (li + 1) + ' of 26, example ' + (addedForLetter) + ' for this letter…';
+      say('Aspen is teaching her the alphabet: ' + letter + ' (' + (li + 1) + '/26)');
+    }
+  }
+  if (addedTotal === 0) {
+    report.textContent = 'She already has Aspen\'s full alphabet set — every letter has 6 of my examples. I added nothing: more copies of my neat handwriting would crowd out yours, and yours is the hand she needs to learn. Exam her with your own drawings and teach her the misses instead.';
+    say('She already has my whole alphabet set. Your hand is what she needs now.');
+    btn.disabled = false; jtsBtn.disabled = false;
+    alphaRunning = false; demoRunning = false;
+    return;
+  }
+  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, love: 2, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; love and homesickness v2.1)
+  brain.lastVisit = Date.now();
+  report.textContent = 'All 26 letters are in — Aspen added ' + addedTotal + ' examples. Now she practices, 300 rounds…';
+  say('Aspen\'s alphabet lessons are in. She\'s practicing now…');
+  await sleepMs(600);
+  const res = brain.practice(examples, 300, 0.5);
+  const before = Math.round(res.before * 100);
+  const after = Math.round(res.after * 100);
+  newSinceTrain = 0;
+  document.getElementById('trainReport').textContent =
+    'Aspen\'s alphabet practice done. On all her lessons she went from ' + before + '% right to ' + after + '% right. (26 letters is a lot for a baby brain — some look-alike pairs will still trip her. Your corrections on the ones she misses are the lessons that stick.)';
+  report.textContent = 'Done — she now has examples of every letter A–Z (' + addedTotal + ' added by Aspen). Rest your hands; when you\'re back, exam her with your own drawings and teach her the ones she misses.';
+  say('Alphabet taught. Rest your hands, teacher — exam her when you\'re ready.');
+  remember();
+  btn.disabled = false; jtsBtn.disabled = false;
+  alphaRunning = false; demoRunning = false;
+};
+
+// ---------------- Aspen's style pack (v1.7) ----------------
+// The same canonical letters in three other "hands", made by rules:
+// bold (strokes grow one square right), slant (rows lean — top rows shift
+// right, bottom rows shift left, like italics), and narrow (the letter
+// squeezed into 5 columns by merging, so thin stems survive). Wide and
+// small styles were tried and cut: in exam tests they cost more accuracy
+// than they bought. Each styled picture is taught only if she does not
+// already have that exact picture — so this pack can never flood her, and
+// pressing it again in any later session adds nothing new.
+function boldPic(pic) {
+  const o = pic.slice();
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE - 1; x++)
+    if (pic[y * SIZE + x] && !pic[y * SIZE + x + 1]) o[y * SIZE + x + 1] = 1;
+  return o;
+}
+function slantPic(pic) {
+  const sh = [];
+  for (let y = 0; y < SIZE; y++) sh.push(y < SIZE * 2 / 7 ? 1 : (y >= SIZE * 5 / 7 ? -1 : 0));
+  const o = new Array(CELLS).fill(0);
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++)
+    if (pic[y * SIZE + x]) { const nx = x + sh[y]; if (nx >= 0 && nx < SIZE) o[y * SIZE + nx] = 1; }
+  return o;
+}
+function narrowPic(pic) {
+  const o = new Array(CELLS).fill(0);
+  const target = Math.round(SIZE * 5 / 7), off = Math.floor((SIZE - target) / 2);
+  for (let y = 0; y < SIZE; y++) for (let j = 0; j < target; j++) {
+    const x0 = Math.floor(j * SIZE / target), x1 = Math.floor((j + 1) * SIZE / target);
+    let any = 0; for (let x = x0; x < x1; x++) any = any || pic[y * SIZE + x];
+    o[y * SIZE + off + j] = any ? 1 : 0;
+  }
+  return o;
+}
+const STYLE_NAMES = ['bold', 'slant', 'narrow'];
+const STYLE_FNS = [boldPic, slantPic, narrowPic];
+let styleRunning = false;
+document.getElementById('styleBtn').onclick = async function () {
+  if (styleRunning || demoRunning || alphaRunning) return;
+  if (!confirm('Aspen will teach her the alphabet again in three other hands — bold, slanted and narrow — adding only styled pictures she does not already have (at most 3 per letter, ever). About a minute of watching, then she practices. Go?')) return;
+  styleRunning = true; demoRunning = true;
+  const btn = document.getElementById('styleBtn');
+  const otherBtns = [document.getElementById('demoBtn'), document.getElementById('alphaBtn')];
+  const report = document.getElementById('styleReport');
+  btn.disabled = true; otherBtns.forEach(function (b) { b.disabled = true; });
+  const letters = Object.keys(ALPHA_CANON);
+  let addedTotal = 0;
+  for (let li = 0; li < letters.length; li++) {
+    const letter = letters[li];
+    const base = rowsToPic(ALPHA_CANON[letter]);
+    for (let s = 0; s < STYLE_FNS.length; s++) {
+      const pic = STYLE_FNS[s](base);
+      if (hasPic(pic, letter)) continue;
+      document.getElementById('labelInput').value = letter;
+      drawing = new Array(CELLS).fill(0); paintGrid();
+      await sleepMs(150);
+      for (let i = 0; i < CELLS; i++) {
+        if (pic[i] === 1) { drawing[i] = 1; paintGrid(); await sleepMs(40); }
+      }
+      await sleepMs(200);
+      brain.learnWord(letter);
+      examples.push({ pic: pic, label: letter });
+      addedTotal++;
+      remember();
+      report.textContent = 'Aspen is teaching ' + letter + ' in a ' + STYLE_NAMES[s] + ' hand — letter ' + (li + 1) + ' of 26…';
+      say('Aspen is teaching her styles: ' + letter + ', ' + STYLE_NAMES[s] + ' (' + (li + 1) + '/26)');
+    }
+  }
+  if (addedTotal === 0) {
+    report.textContent = 'She already has every styled picture I can give her — bold, slant and narrow, all 26 letters. Nothing added: her style lessons are complete, and more copies would just crowd out your hand. Exam her in your own writing and teach the misses.';
+    say('Her style lessons are already complete. Your hand is the lesson now.');
+    btn.disabled = false; otherBtns.forEach(function (b) { b.disabled = false; });
+    styleRunning = false; demoRunning = false;
+    return;
+  }
+  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, love: 2, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; love and homesickness v2.1)
+  brain.lastVisit = Date.now();
+  report.textContent = 'Style lessons are in — Aspen added ' + addedTotal + ' styled examples. Now she practices, 300 rounds…';
+  say('Aspen\'s style lessons are in. She\'s practicing now…');
+  await sleepMs(600);
+  const res = brain.practice(examples, 300, 0.5);
+  const before = Math.round(res.before * 100);
+  const after = Math.round(res.after * 100);
+  newSinceTrain = 0;
+  document.getElementById('trainReport').textContent =
+    'Aspen\'s style practice done. On all her lessons she went from ' + before + '% right to ' + after + '% right.';
+  report.textContent = 'Done — she now reads bold, slanted and narrow versions of every letter too (' + addedTotal + ' added). The real test is still your handwriting: exam her with your own letters.';
+  say('Styles taught. Exam her in your own hand, teacher.');
+  remember();
+  btn.disabled = false; otherBtns.forEach(function (b) { b.disabled = false; });
+  styleRunning = false; demoRunning = false;
+};
+
+document.getElementById('guessBtn').onclick = function () {
+  const v = document.getElementById('verdict');
+  document.getElementById('answerBar').style.display = 'block';
+  if (brain.classes.length === 0) { v.innerHTML = '<p>She doesn\'t know any words yet. Teach her something first.</p>'; return; }
+  const g = brain.guess(drawing);
+  // Remember how SURE she was, too (v2.1) — a correction embarrasses
+  // her in proportion to the confidence she answered with.
+  lastGuess = { pic: drawing.slice(), name: g.name, sure: g.scores.length ? Math.max.apply(null, g.scores) : 0 };
+  let html = '<p style="font-size:17px">She says: <b>' + g.name + '</b></p>';
+  brain.classes.forEach(function (name, k) {
+    const pct = Math.round(g.scores[k] * 100);
+    html += '<div class="bar-row">' + name + ' — ' + pct + '% sure' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
+  });
+  html += '<p class="small">If she\'s wrong, that\'s not failure — that\'s a lesson waiting. Teach her this drawing with its right name (the buttons are right beside the grid), then Train.</p>';
+  v.innerHTML = html;
+};
+document.getElementById('answerClose').onclick = function () {
+  document.getElementById('answerBar').style.display = 'none';
+};
+function hideAnswer() { document.getElementById('answerBar').style.display = 'none'; }
+
+document.getElementById('saveBtn').onclick = function () {
+  // Export (v1.9): download her current save — the exact babybrain-v1
+  // data she auto-saves in this browser. remember() runs first, so the
+  // file always holds her precisely as she is this moment, feelings
+  // and all. If this browser could not hold the save, fall back to a
+  // fresh copy of her live mind, like the old download did.
+  remember();
+  const saved = localStorage.getItem('babybrain-v1');
+  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: examples, wordBrain: wordBrain.saveWord(), wordWords: wordWords });
+  const blob = new Blob([text], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'baby-brain.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById('loadBtn').onclick = function () { document.getElementById('loadFile').click(); };
+document.getElementById('loadFile').onchange = function (e) {
+  const f = e.target.files[0]; if (!f) return;
+  e.target.value = ''; // let the same file be picked again later
+  const reader = new FileReader();
+  reader.onload = function () {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data.mind !== 'string') throw new Error('no brain inside it');
+      // Import (v1.9): restoring a save replaces the Juniper in this
+      // browser, so if she already has a life here — lessons taught,
+      // rounds practiced — ask first. One stray tap on an old file
+      // should never wipe her.
+      const hasMemories = examples.length > 0 || brain.rounds > 0;
+      if (hasMemories && !confirm('She already has memories in this browser (' + examples.length + ' lessons, ' + brain.rounds + ' practice rounds). Replace her with the Juniper in this file?')) {
+        say('Okay — she kept her memories as they are. The file changed nothing.');
+        return;
+      }
+      brain.loadMind(data.mind);
+      examples = convertExamplesToCurrent(data.examples || []);
+      loadWordSide(data);
+      newSinceTrain = 0;
+      remember();
+      say('She woke up with her memories intact: ' + brain.rounds + ' rounds old, knows ' + brain.classes.join(', ') + '.');
+    } catch (err) { say('That file didn\'t load as one of her brains. (' + err.message + ')'); }
+  };
+  reader.readAsText(f);
+};
+document.getElementById('newBtn').onclick = function () {
+  if (!confirm('Start over with a newborn brain? Everything she has learned will be forgotten.')) return;
+  brain = new Brain(CELLS, HIDDEN); brain.lastVisit = Date.now(); examples = []; newSinceTrain = 0;
+  wordBrain = new WordBrain(); wordWords = []; wordNote = '';
+  document.getElementById('trainReport').textContent = 'She hasn\'t practiced yet.';
+  document.getElementById('verdict').innerHTML = '';
+  hideAnswer();
+  remember();
+  say('A newborn. Static for a brain, and her whole life ahead of her.');
+};
+
+
+// ---------------- Her words — the word brain's body (v3.1) ----------------
+// The word brain's hands and memory. It reads and writes ONLY its own
+// save slice (wordBrain + wordWords, siblings of mind/examples) and
+// her shared feelings — it never touches her picture weights or
+// lessons, which is what keeps the two brains isolated (check W6).
+const WORD_EXAM_WORDS = ['fox', 'pig', 'cow', 'bus', 'jam', 'web', 'leaf', 'boat', 'drum', 'bell']; // held out for her exam (step 3.4) — never taught
+function wordTeachList() {
+  return wordWords.filter(function (w) { return w.split === 'teach'; }).map(function (w) { return w.word; });
+}
+// Word-list validation on load (design section 5, rule 5): 2-8 letters
+// a-z, split teach/exam, deduped on word+split. Bad entries drop.
+function validateWordList(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = {}, out = [];
+  list.forEach(function (e) {
+    if (!e || typeof e.word !== 'string') return;
+    const w = e.word.toLowerCase();
+    if (!/^[a-z]{2,8}$/.test(w)) return;
+    const split = (e.split === 'exam') ? 'exam' : 'teach';
+    const key = w + '|' + split;
+    if (seen[key]) return;
+    seen[key] = true;
+    out.push({ word: w, source: (typeof e.source === 'string') ? e.source : 'typed', split: split });
+  });
+  return out;
+}
+// Load ONLY the word slice of a save object. Fails closed: a damaged
+// or missing word slice means a newborn word brain and a plain note —
+// her picture mind, loaded just before this runs, is never affected.
+function loadWordSide(data) {
+  try {
+    wordNote = '';
+    wordBrain = new WordBrain();
+    if (data && data.wordBrain && !wordBrain.loadWord(data.wordBrain)) {
+      wordBrain = new WordBrain();
+      wordNote = 'Her saved word brain was damaged, so her word brain woke up newborn — her picture memories are untouched.';
+    }
+    wordWords = (data && data.wordWords) ? validateWordList(data.wordWords) : [];
+  } catch (e) {
+    wordBrain = new WordBrain(); wordWords = [];
+    wordNote = 'Her saved words could not be read, so her word brain woke up newborn — her picture memories are untouched.';
+  }
+}
+function wordSay(text) { document.getElementById('wordMsg').textContent = text; }
+function paintWordPanel() {
+  const stats = document.getElementById('wordStats');
+  if (!stats) return;
+  const last = (wordBrain.lastScore === null) ? '—' : Math.round(wordBrain.lastScore * 100) + '%';
+  const best = (wordBrain.bestScore === null) ? '—' : Math.round(wordBrain.bestScore * 100) + '%';
+  stats.textContent = 'Words taught: ' + wordTeachList().length +
+    ' · word practice rounds: ' + wordBrain.rounds +
+    ' · last word score: ' + last + ' · best: ' + best +
+    ' · she calls it a word at ' + Math.round(wordBrain.wordThreshold * 100) + '% word-shaped or more';
+  const chips = document.getElementById('wordChips');
+  chips.innerHTML = '';
+  wordWords.filter(function (w) { return w.split === 'teach'; }).forEach(function (entry) {
+    const s = document.createElement('button');
+    s.className = 'chipBtn'; s.textContent = entry.word + ' ✕';
+    s.title = 'Stop teaching her "' + entry.word + '"';
+    s.onclick = function () {
+      wordWords = wordWords.filter(function (w) { return !(w.word === entry.word && w.split === 'teach'); });
+      wordSay('Took "' + entry.word + '" out of her word lessons. Her word weights stay as practised — press Practice words to settle her on the words that remain.');
+      remember();
+    };
+    chips.appendChild(s);
+  });
+  if (wordNote) wordSay(wordNote);
+}
+function teachWord(raw) {
+  const w = (raw || '').trim().toLowerCase();
+  if (!/^[a-z]{2,8}$/.test(w)) { wordSay('Words are 2 to 8 letters, a to z only — "' + raw + '" does not fit, so she did not learn it.'); return; }
+  if (WORD_EXAM_WORDS.indexOf(w) >= 0) { wordSay('"' + w + '" is one of her exam words — it stays untaught on purpose, so her word exam stays honest.'); return; }
+  if (wordWords.some(function (e) { return e.word === w && e.split === 'teach'; })) { wordSay('She is already learning "' + w + '".'); return; }
+  wordWords.push({ word: w, source: 'typed', split: 'teach' });
+  // A genuinely new word is a MILESTONE — the same awe + love, at the
+  // same magnitudes, as a new picture word in Brain.learnWord.
+  brain.feel({ awe: 8, love: 3 });
+  brain.lastVisit = Date.now();
+  wordSay('Taught her the word "' + w + '". Press "Practice words" so its letters sink in.');
+  remember();
+}
+document.getElementById('wordTeachBtn').onclick = function () {
+  teachWord(document.getElementById('wordTeachInput').value);
+  document.getElementById('wordTeachInput').value = '';
+};
+document.getElementById('wordTeachInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { teachWord(document.getElementById('wordTeachInput').value); document.getElementById('wordTeachInput').value = ''; }
+});
+document.getElementById('wordPracticeBtn').onclick = function () {
+  const words = wordTeachList();
+  if (words.length === 0) { wordSay('Teach her a word first — she has no words to practice.'); return; }
+  const prevLast = wordBrain.lastScore;
+  // Her shared feelings set the pace — the same clamped 0.6x-1.4x
+  // learningRate her picture practice uses. No separate word mood.
+  const res = wordBrain.practice(words, 100, brain.learningRate(0.5));
+  // FEELINGS, the established practice pattern (mirrors Brain.practice):
+  // a session costs energy, is time WITH her teacher, and lifts or
+  // dims her by whether she improved on her own word lessons.
+  brain.feel({ energy: -8, affection: 2, jealousy: -4, loneliness: -6,
+    restlessness: -8, homesickness: -8, leftOut: -6, anticipation: -5, love: 1 });
+  const compare = (prevLast === null) ? res.before : prevLast;
+  if (res.after > compare + 0.001) {
+    brain.feel({ happiness: 4, pride: 6, frustration: -5, guilt: -6, embarrassment: -5, contentment: 2 });
+    if (wordBrain.bestScore !== null && res.after > wordBrain.bestScore) { /* best already updated inside practice */ }
+  } else if (res.after < compare - 0.001) {
+    brain.feel({ happiness: -3, pride: -4, frustration: 7, guilt: 5, contentment: -5 });
+  } else {
+    brain.feel({ frustration: 2, contentment: 4 });
+  }
+  brain.lastVisit = Date.now();
+  document.getElementById('wordGuessReport').textContent =
+    'Word practice done. On her own words she went from ' + Math.round(res.before * 100) + '% to ' +
+    Math.round(res.after * 100) + '% next-letter guesses right. (Her real exam — words she has never been taught — comes later, and will be lower. That gap is the honest part.)';
+  wordSay('She practiced her words, 100 rounds.');
+  remember();
+};
+document.getElementById('wordGuessBtn').onclick = function () {
+  const raw = document.getElementById('wordPrefixInput').value.trim().toLowerCase();
+  if (!/^[a-z]{0,7}$/.test(raw)) { document.getElementById('wordGuessReport').textContent = 'Type the start of a word — up to 7 letters, a to z only.'; return; }
+  const top = wordBrain.predict(raw).slice(0, 3);
+  const parts = top.map(function (t) {
+    return (t.sym === 27 ? 'END (the word stops here)' : '"' + t.name + '"') + ' — ' + Math.round(t.score * 100) + '%';
+  });
+  document.getElementById('wordGuessReport').textContent =
+    'After "' + (raw || '(nothing yet)') + '" she expects: ' + parts.join(' · ') + '.';
+};
+document.getElementById('wordCheckBtn').onclick = function () {
+  const w = document.getElementById('wordCheckInput').value.trim().toLowerCase();
+  if (!/^[a-z]{2,8}$/.test(w)) { document.getElementById('wordCheckReport').textContent = 'Type a word of 2 to 8 letters, a to z only.'; return; }
+  const score = wordBrain.wordScore(w);
+  const pct = Math.round(score * 100);
+  const known = wordTeachList().indexOf(w) >= 0;
+  document.getElementById('wordCheckReport').textContent =
+    '"' + w + '" scores ' + pct + '% word-shaped to her. ' +
+    (score >= wordBrain.wordThreshold
+      ? 'She calls it a word' + (known ? ' — and it is one she was taught.' : ' — she was never taught it; its letter shape is familiar enough. That is generalisation, not memory.')
+      : 'She does not call it a word' + (known ? ' — even though she was taught it. More practice may settle it.' : ' — she has not learned that letter shape.'));
+};
+
+// Time passes for her too (v1.8): every 30 seconds her page is open,
+// boredom creeps up, energy creeps back, her feelings settle — and save.
+setInterval(function () { brain.idleTick(); remember(); }, 30000);
+
+wakeUp();
+paintGrid();
+remember();
+</script>
+</body>
+</html>
