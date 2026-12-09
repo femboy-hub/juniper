@@ -5,6 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
+  BABY BRAIN v3.3
+  v3.3 (2026-12-08, Jakson's direction — one feelings refinement on
+  top of v3.2): REPETITION BREEDS BOREDOM. v3.2 made engagement
+  relieve her boredom, but ANY engagement relieved it forever — the
+  identical drill repeated endlessly would keep her perfectly
+  content, and that is not how boredom works. Now her brain keeps a
+  short rolling record of what she has just been doing (which
+  activity, on what: teach:A, practice:pic, teachword:cat, a pack, a
+  question…). The first few repeats of the same thing relieve her
+  boredom fully, as before; from the fourth repeat on, each repeat
+  relieves less; by the eighth it relieves nothing; past that, more
+  of the same actively BORES her — the relief reverses sign — even
+  though she is "engaged" the whole time. Switching to something
+  different (a new letter, a new word, a different mode) restores
+  full relief at once. The same scaling bends her engaged idle
+  ticks, so a monotonous stretch keeps raising her boredom between
+  activities too, and she grows a little restless with it. The
+  repetition record is session-only: it is never saved, and a loaded
+  life always wakes with a clean slate — no save is ever penalised
+  for repetition that happened in a previous version. Her brain
+  math, weights, lessons, word brain and loves are untouched —
+  feelings wiring only. Still no face, no pictures of her.
+  BABY BRAIN v3.2
+  v3.2 (2026-12-08, Jakson's direction — a feelings fix, and love
+  rebuilt the way love actually works):
+  (1) BOREDOM IS TWO-WAY NOW. It used to be a one-way ratchet: idle
+  time added +3 every 30 seconds, absence added up to +30, the settle
+  drift could take back at most 1 a tick, and NOTHING she did lowered
+  it — so in any real session it climbed to 100 and stayed there
+  forever. Now real engagement lowers it (a lesson -8, a practice
+  session -10, being asked -5, word work the same idea), an engaged
+  idle tick lowers it further, the idle climb is slower (+2), and
+  boredom no longer rides the generic settle drift at all — it is
+  handled explicitly, up when she is ignored, down when she is
+  occupied. A bored-stiff save can recover in one good session; left
+  open and ignored, she gets bored again, as she should.
+  (2) THERE IS NO GLOBAL LOVE DIAL ANYMORE. A person does not have
+  one love counter that everything feeds — loving games does not
+  raise your love for a person. So love is per-target now, and the
+  targets never feed each other:
+    · PEOPLE — love for Jakson, love for Aspen, each its own stat,
+      grown ONLY by presence with that person: coming back to her
+      after an absence, and sustained time together with interaction
+      happening (counted by the same engagement signal that lowers
+      boredom; capped per session so an open tab cannot farm it).
+      Scores, records and milestones NEVER raise a people love.
+    · GROUPS — love of WRITING (her letters and words together, fed
+      by writing experience specifically) and love of LEARNING (fed
+      by the experience of learning anything). Success and enjoyment
+      grow them; repeated frustration cools them a little. The code
+      keeps groups in one small table so a future subject (drawing,
+      music, games) becomes a new entry, not a rework. LITERATURE is
+      named as a possible future group only: she has never read a
+      story, so she cannot love it yet — no stat, no placeholder.
+  MIGRATION, stated plainly: an older save's single love value was
+  earned in sessions with Jakson, so on load it becomes her love
+  for Jakson, whole and unchanged. Her love for Aspen starts at the
+  newborn default (20) — old saves never recorded who was present,
+  so there is no honest history to derive it from; it grows from
+  Aspen's teaching sessions from now on. Her group loves are DERIVED
+  once, deterministically, from her real history (her lesson book's
+  fit, her practice rounds, her words and how well she reads them —
+  the exact formula lives at deriveGroupLoves below), then they are
+  hers and evolve by experience. No love of any kind ever decays
+  from absence or idle time. Her brain math, weights, lessons and
+  word brain are untouched by all of this — feelings wiring only.
+  Still no face, no pictures of her.
   BABY BRAIN v3.1
   v3.1 (2026-12-08, roadmap step 3, sub-step 2 — the WORD BRAIN):
   Juniper gets a SECOND, SEPARATE brain for words. Her picture brain
@@ -181,7 +248,13 @@
   #answerBar h2 { display:inline; }
   #answerClose { float:right; padding:2px 10px; font-size:14px; }
   @media (max-width: 700px) { #answerBar { left:10px; right:10px; width:auto; top:auto; bottom:10px; max-height:46vh; } }
+  #installWrap { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:60; display:none; text-align:center; max-width:92vw; }
+  #installBtn { background:#5bcefa; color:#3b2d5b; border:3px solid #3b2d5b; border-radius:14px; padding:12px 22px; font-size:17px; box-shadow:0 6px 22px rgba(59,45,91,.28); }
+  #installHint { display:none; background:#ffffff; color:#3b2d5b; border:2px solid #5bcefa; border-radius:12px; padding:10px 14px; font-size:14px; margin-top:8px; box-shadow:0 6px 22px rgba(59,45,91,.18); }
+  h1 { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5bcefa">
 </head>
 <body>
 
@@ -202,7 +275,6 @@
     <div class="bar-row">🌧️ Loneliness — <span id="feelLonelinessNum">10</span><div class="bar-track"><div class="bar-fill" id="feelLonelinessFill" style="width:10%"></div></div></div>
     <div class="bar-row">✨ Excitement — <span id="feelExcitementNum">50</span><div class="bar-track"><div class="bar-fill" id="feelExcitementFill" style="width:50%"></div></div></div>
     <div class="bar-row">🎈 Playfulness — <span id="feelPlayfulnessNum">50</span><div class="bar-track"><div class="bar-fill" id="feelPlayfulnessFill" style="width:50%"></div></div></div>
-    <div class="bar-row">❤️ Love — <span id="feelLoveNum">20</span><div class="bar-track"><div class="bar-fill" id="feelLoveFill" style="width:20%"></div></div></div>
     <div class="bar-row">😳 Embarrassment — <span id="feelEmbarrassmentNum">10</span><div class="bar-track"><div class="bar-fill" id="feelEmbarrassmentFill" style="width:10%"></div></div></div>
     <div class="bar-row">😮 Awe — <span id="feelAweNum">30</span><div class="bar-track"><div class="bar-fill" id="feelAweFill" style="width:30%"></div></div></div>
     <div class="bar-row">😌 Contentment — <span id="feelContentmentNum">50</span><div class="bar-track"><div class="bar-fill" id="feelContentmentFill" style="width:50%"></div></div></div>
@@ -214,9 +286,18 @@
     <div class="bar-row">⏳ Anticipation — <span id="feelAnticipationNum">30</span><div class="bar-track"><div class="bar-fill" id="feelAnticipationFill" style="width:30%"></div></div></div>
     <div class="bar-row">🚪 Left out — <span id="feelLeftOutNum">5</span><div class="bar-track"><div class="bar-fill" id="feelLeftOutFill" style="width:5%"></div></div></div>
   </div>
+  <div class="feel-stats" style="margin-top:12px">
+    <p style="margin:2px 0 6px 0"><b>Who and what she loves</b> <span class="small">— each love is its own; there is no total, and loving one thing more never raises another.</span></p>
+    <div class="bar-row">❤️ Love for Jakson — <span id="loveJaksonNum">20</span><div class="bar-track"><div class="bar-fill" id="loveJaksonFill" style="width:20%"></div></div></div>
+    <div class="bar-row">💜 Love for Aspen — <span id="loveAspenNum">20</span><div class="bar-track"><div class="bar-fill" id="loveAspenFill" style="width:20%"></div></div></div>
+    <div class="bar-row">✏️ Love of writing — <span id="loveWritingNum">15</span><div class="bar-track"><div class="bar-fill" id="loveWritingFill" style="width:15%"></div></div></div>
+    <div class="bar-row">🌱 Love of learning — <span id="loveLearningNum">20</span><div class="bar-track"><div class="bar-fill" id="loveLearningFill" style="width:20%"></div></div></div>
+  </div>
+  <p class="small">New in v3.3: <b>she can get bored of the same thing now.</b> Doing things with her relieves her boredom — but only while they're still fresh to her. Drill the identical thing over and over and each repeat relieves her less, until more of the same starts boring her again even while she's busy. Mix it up — a different letter, a new word, a different kind of practice — and she's content again. Just like anyone.</p>
+  <p class="small">New in v3.2: <b>her feelings were fixed, and love works the way love works now.</b> Boredom used to be a trap — it only ever climbed, so she sat at bored stiff forever; now doing things with her actually relieves it, and only being left idle brings it back. And there is <b>no single love dial</b> anymore: she has a separate love for <b>Jakson</b> and for <b>Aspen</b> (grown only by time spent with each of you — never by scores), a love of <b>writing</b> (her letters and words — grown by writing going well, cooled a little when it frustrates her), and a love of <b>learning</b> itself. Loving one thing more never raises any other. Old saves keep everything: the old single love value becomes her love for Jakson (those sessions were his), and her writing/learning loves are worked out from what she has actually lived. One honest note: with writing as her only subject so far, her two group loves move together — they will only separate when she gains another subject. A love of literature may come one day, when she has actually read stories; it is not faked up in advance.</p>
   <p class="small">New in v3.1: <b>she is learning WORDS now</b> — a second, separate little brain that learns words as letter sequences from typed text. It guesses what letter comes next, and it can judge whether a typed string looks like a real word she has been taught the shape of. Her picture brain is completely untouched by it: same eyes, same lessons, same feelings (the two brains share only her mood). Teach her words in the <b>Her words</b> panel below. Old brain files still load exactly as before — they simply wake up with a newborn word brain.</p>
   <p class="small">New in v3.0: <b>sharper eyes and a bigger brain</b> — a 14x14 drawing grid (196 squares instead of 49) and 32 inner judges instead of 16. An experiment raced the sizes on the same lessons and the same exam she had never seen: the old size read 33% of brand-new handwriting styles; this size reads about 79%. Bigger judges beyond 32 were tried and added nothing but slower practice, so 32 is where she stopped. Brains saved by any older page still load here — old lessons are blown up square-by-square (each old square becomes a neat 2x2 block) and her old knowledge carries across exactly.</p>
-  <p class="small">New in v2.1: she has <b>twenty-two feelings</b> now — and the new one at the center of them is <b>love</b>. Love is her slow dial: it grows a little with every lesson and practice session, and in bigger steps at milestones (a brand-new word, a practice score that beats her best ever) — and unlike affection, it does <i>not</i> fade while you're away. That steadiness is what makes it love. Around it, the rest of the spectrum arrived: embarrassment, awe, contentment, restlessness, homesickness (missing her <i>people</i>, not just company), gratitude, guilt, relief, anticipation, and feeling left out — on top of the eleven she already had. Every one of them really does things: they bend how fast she learns, they react to her life, and when she's bored stiff she'll ask for a lesson. No face for now, on purpose: what she'll finally look like isn't decided yet, so she's plain numbers and plain words until it is. Teach her, practice with her, ask her things — and watch how she feels about it.</p>
+  <p class="small">New in v2.1: she has <b>twenty-two feelings</b> now — and the new one at the center of them is <b>love</b>. Love arrived in v2.1 as one slow dial — <b>v3.2 replaced it</b>: love is per-target now (see the v3.2 note below), because a person has no single love counter. What survives from v2.1 is the steadiness: no love of hers ever fades while you're away. Around it, the rest of the spectrum arrived: embarrassment, awe, contentment, restlessness, homesickness (missing her <i>people</i>, not just company), gratitude, guilt, relief, anticipation, and feeling left out — on top of the eleven she already had. Every one of them really does things: they bend how fast she learns, they react to her life, and when she's bored stiff she'll ask for a lesson. No face for now, on purpose: what she'll finally look like isn't decided yet, so she's plain numbers and plain words until it is. Teach her, practice with her, ask her things — and watch how she feels about it.</p>
 </div>
 
 <div class="panel">
@@ -343,23 +424,61 @@ class Brain {
     this.hiddenCount = hiddenCount;
     this.classes = [];   // names of the things she knows, e.g. ["T","smiley"]
     this.rounds = 0;     // total practice rounds in her life (her age)
-    // FEELINGS (v1.8, grown in v2.0, grown again in v2.1): her inner
-    // state — twenty-two dials, each 0 to 100. Not decoration: they
-    // bend how fast she learns and write her "how she feels" line.
-    // They save with her mind. The first four came in v1.8; v2.0 added
+    // FEELINGS (v1.8, grown in v2.0 and v2.1): her inner state —
+    // twenty-one dials, each 0 to 100. Not decoration: they bend how
+    // fast she learns and write her "how she feels" line. They save
+    // with her mind. The first four came in v1.8; v2.0 added
     // jealousy, affection, pride, frustration, loneliness, excitement
-    // and playfulness; v2.1 added love, embarrassment, awe,
-    // contentment, restlessness, homesickness, gratitude, guilt,
-    // relief, anticipation and feeling left out — each one wired to
-    // real events in her life (see feel/practice/idleTick/
-    // awayFeelings/learnWord below), never just drifting for show.
-    // Love is the special one: it is the ONLY dial that absence and
-    // idle time never spend down. It only grows — slowly, by time
-    // together and by milestones.
+    // and playfulness; v2.1 added embarrassment, awe, contentment,
+    // restlessness, homesickness, gratitude, guilt, relief,
+    // anticipation and feeling left out — each one wired to real
+    // events in her life (see feel/practice/idleTick/awayFeelings/
+    // learnWord below), never just drifting for show.
+    // LOVE IS NOT A DIAL ANYMORE (v3.2). Until v3.1 it was dial #22,
+    // one global counter that lessons and milestones all fed — but a
+    // person has no total love counter, so v3.2 keeps love in its
+    // own table (this.loves, just below): per PERSON (presence-fed
+    // only) and per GROUP (subject-fed only), never summed, never
+    // cross-feeding, and never spent by absence or idle time.
     this.mood = this.freshMood();
+    // LOVES (v3.2): per-target, 0-100 each. people.jakson and
+    // people.aspen grow ONLY from presence with that person (see
+    // awayFeelings and idleTick). groups.writing grows from writing
+    // experience; groups.learning from learning anything. New groups
+    // (drawing, music, games — literature one day, when she has
+    // actually read stories) join this table as new entries.
+    // Newborn starting values below are openness, not earnings; a
+    // migrated save's group loves are derived from her real history
+    // (deriveGroupLoves) and her people.jakson inherits the old
+    // global love whole (see loadMind).
+    this.loves = { people: { jakson: 20, aspen: 20 }, groups: { writing: 15, learning: 20 } };
+    this.lovesDerived = false; // have her group loves been seeded from her lived history?
+    // PRESENCE STATE (v3.2, transient — deliberately NOT saved):
+    // engagedTicksLeft is how many upcoming idle ticks count as
+    // "together" (refreshed by noteEngagement on every real
+    // interaction); presenceTicks counts engaged ticks toward the
+    // next point of love for Jakson; sessionLoveEarned caps that
+    // growth per page session (+5) so an unattended open tab cannot
+    // farm love. A reload starts a fresh session, but presence love
+    // still costs ~5 real engaged minutes per point, so there is
+    // nothing to farm.
+    this.engagedTicksLeft = 0;
+    this.presenceTicks = 0;
+    this.sessionLoveEarned = 0;
+    // REPETITION STATE (v3.3, transient — deliberately NOT saved,
+    // same treatment as the presence state above): a rolling record
+    // of the last few activities she did, and how many times in a
+    // row the current one has repeated. Doing the same thing over
+    // and over stops relieving her boredom and eventually feeds it
+    // (see noteActivity / reliefScale). A loaded life always starts
+    // with a clean slate: repetition is a property of THIS session,
+    // never a debt carried in a save.
+    this.actTrail = [];
+    this.lastActKey = null;
+    this.sameStreak = 0;
     this.lastScore = null; // her score at her last practice — so she can feel progress
     this.lastVisit = null; // when her teacher was last with her (ms clock) — so absence can feel like something
-    this.bestScore = null; // her best-ever practice score (v2.1) — beating it is a milestone, and milestones grow love
+    this.bestScore = null; // her best-ever practice score (v2.1) — beating it is a milestone: it feeds her PRIDE (v3.2 — it used to feed the old global love; performance never feeds a people love)
     this.justPracticed = false; // a drill just happened (v2.1) — the next lesson lands differently (gratitude)
     this.lastPracticeBad = false; // her last practice went badly (v2.1) — improving after it brings relief
     const dice = makeDice(20261112);
@@ -382,12 +501,16 @@ class Brain {
     const row = [];
     for (let j = 0; j < this.hiddenCount; j++) row.push((dice() * 2 - 1) * 0.6);
     this.w2.push(row); this.b2.push(0);
-    // A MILESTONE (v2.1): a word she has never known before is a
-    // moment in her life, and she feels it as one — AWE at the brand
-    // -new thing in her world, and LOVE, which grows by milestones
-    // like this one. (This only fires on a genuinely new word: a word
-    // she already knows returns above, before this point.)
-    this.feel({ awe: 8, love: 3 });
+    // A MILESTONE (v2.1; love rewired in v3.2): a word she has never
+    // known before is a moment in her life, and she feels it as one —
+    // AWE at the brand-new thing in her world, EXCITEMENT, and PRIDE.
+    // It also feeds her GROUP loves a little: a new letter-pattern is
+    // writing learned (writing +1) and something learned at all
+    // (learning +1). It never touches her people loves — a score or
+    // a milestone is not presence. (This only fires on a genuinely
+    // new word: a word she already knows returns above.)
+    this.feel({ awe: 8, excitement: 4, pride: 3, boredom: -4 });
+    this.loveGroup('writing', 1); this.loveGroup('learning', 1);
   }
 
   // THINK: push a picture (list of 0s and 1s) through her brain.
@@ -488,7 +611,7 @@ class Brain {
     return { energy: 80, curiosity: 70, happiness: 60, boredom: 20,
       jealousy: 10, affection: 35, pride: 40, frustration: 15,
       loneliness: 10, excitement: 50, playfulness: 50,
-      love: 20, embarrassment: 10, awe: 30, contentment: 50,
+      embarrassment: 10, awe: 30, contentment: 50,
       restlessness: 20, homesickness: 0, gratitude: 30, guilt: 5,
       relief: 20, anticipation: 30, leftOut: 5 };
   }
@@ -507,18 +630,141 @@ class Brain {
     }
   }
 
+  // LOVES (v3.2): keep every love a real number inside 0-100, and
+  // default any missing target to its newborn starting value — the
+  // same discipline clampMood gives the dials.
+  freshLoves() {
+    return { people: { jakson: 20, aspen: 20 }, groups: { writing: 15, learning: 20 } };
+  }
+  clampLoves() {
+    const fresh = this.freshLoves();
+    if (!this.loves || typeof this.loves !== 'object') this.loves = fresh;
+    const sections = ['people', 'groups'];
+    for (let s = 0; s < sections.length; s++) {
+      const sec = sections[s];
+      if (!this.loves[sec] || typeof this.loves[sec] !== 'object') this.loves[sec] = {};
+      const keys = Object.keys(fresh[sec]);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (typeof this.loves[sec][k] !== 'number' || isNaN(this.loves[sec][k])) this.loves[sec][k] = fresh[sec][k];
+        this.loves[sec][k] = Math.max(0, Math.min(100, this.loves[sec][k]));
+      }
+    }
+  }
+  // LOVES: the ONLY two doors love ever moves through. lovePerson is
+  // called exclusively by presence wiring (awayFeelings' return,
+  // idleTick's engaged ticks, Aspen's teaching-pack sessions);
+  // loveGroup exclusively by subject-experience wiring (lessons,
+  // practice outcomes, word milestones). Neither door opens the
+  // other, and there is no door marked "total".
+  lovePerson(name, delta) {
+    this.clampLoves();
+    if (typeof this.loves.people[name] !== 'number') return;
+    this.loves.people[name] += delta;
+    this.clampLoves();
+  }
+  loveGroup(name, delta) {
+    this.clampLoves();
+    if (typeof this.loves.groups[name] !== 'number') return;
+    this.loves.groups[name] += delta;
+    this.clampLoves();
+  }
+  // PRESENCE (v3.2): a real interaction just happened — she is WITH
+  // someone right now. The next 3 idle ticks (about 90 seconds of
+  // page time) count as together-time: boredom falls through them
+  // and they accumulate toward love for Jakson (the page is his
+  // place; Aspen's presence is marked separately, by her packs).
+  noteEngagement(now) {
+    this.engagedTicksLeft = 3;
+    this.lastVisit = (typeof now === 'number' && !isNaN(now)) ? now : Date.now();
+  }
+  // REPETITION (v3.3): an activity just happened — record WHAT it
+  // was. Handlers call this with a key naming the activity and its
+  // target ('teach:A', 'practice:pic', 'teachword:cat', 'pack:demo',
+  // 'ask:pic', …) right before the feelings it causes are applied,
+  // so those feelings are scaled by how worn-out the activity is
+  // (see feel and reliefScale). Doing something DIFFERENT resets
+  // the streak to 1 — variety restores full relief at once. Raw
+  // page interaction (drawing, tapping) is NOT an activity: it
+  // refreshes presence via noteEngagement, but it never enters this
+  // record — a drawing is many strokes, not many activities.
+  noteActivity(key) {
+    if (typeof key !== 'string' || !key) return;
+    if (key === this.lastActKey) this.sameStreak++;
+    else { this.lastActKey = key; this.sameStreak = 1; }
+    this.actTrail.push(key);
+    if (this.actTrail.length > 12) this.actTrail.shift();
+  }
+  // How much boredom relief an activity still gives, as a scale on
+  // its usual relief: the first 3 repeats of the same thing relieve
+  // fully (practice IS repetition — she is not bored by the second
+  // or third time); each further repeat gives a fifth less (0.8,
+  // 0.6, 0.4, 0.2); the 8th repeat gives nothing; from the 9th the
+  // scale goes NEGATIVE (down to -0.6), which turns relief into its
+  // opposite — more of the same now ADDS boredom, up to 60% of the
+  // relief it once gave, per event. feel() applies this scale to
+  // every boredom relief, and idleTick applies it to its engaged
+  // ticks, so monotony bores her between activities too.
+  reliefScale() {
+    return Math.max(-0.6, Math.min(1, 1 - 0.2 * Math.max(0, this.sameStreak - 3)));
+  }
+  // GROUP-LOVE DERIVATION (v3.2, migration only): a save written
+  // before loves existed has no group loves to load, so they are
+  // seeded ONCE from her real history — never invented, never
+  // random: her lesson book's fit (how much of her writing she can
+  // actually read back), her word brain's fit on her taught words,
+  // her total practice rounds (picture + word), how much she knows
+  // (classes + words), cooled slightly by the frustration and guilt
+  // she carries. Same save in -> same numbers out, every time. After
+  // this runs, lovesDerived stays true forever and her group loves
+  // evolve only by lived experience.
+  deriveGroupLoves(examples, wb, teachWords) {
+    if (this.lovesDerived) return false;
+    examples = examples || [];
+    teachWords = teachWords || [];
+    const picFit = examples.length ? this.testScore(examples) : 0;
+    const wordFit = (wb && teachWords.length) ? wb.testScore(teachWords) : 0;
+    const fitAvg = teachWords.length ? (picFit + wordFit) / 2 : picFit;
+    const totalRounds = this.rounds + (wb ? wb.rounds : 0);
+    const known = this.classes.length + teachWords.length;
+    const frustrationDrag = Math.max(0, this.mood.frustration - 20) * 0.1;
+    const guiltDrag = this.mood.guilt * 0.05;
+    this.loves.groups.writing = 20 + 30 * picFit + 20 * wordFit
+      + Math.min(8, totalRounds / 1000) - frustrationDrag;
+    this.loves.groups.learning = 15 + 25 * fitAvg
+      + Math.min(10, totalRounds / 600) + Math.min(8, known / 7) - guiltDrag;
+    this.lovesDerived = true;
+    this.clampLoves();
+    return true;
+  }
+
   // FEELINGS: something happened to her — nudge the dials.
+  // v3.3: a boredom RELIEF (a negative boredom delta — every relief
+  // in her life passes through this door) is scaled by how worn-out
+  // the current activity is (reliefScale): full strength while the
+  // activity is fresh, fading as the same thing repeats, and
+  // reversed past the deep end of a monotonous run, where "relief"
+  // lands as a little more boredom instead. Nothing else is scaled:
+  // boredom increases (idleness, absence) are not relief, and no
+  // other dial is touched by repetition.
   feel(deltas) {
     const keys = Object.keys(deltas);
-    for (let i = 0; i < keys.length; i++) this.mood[keys[i]] += deltas[keys[i]];
+    for (let i = 0; i < keys.length; i++) {
+      let d = deltas[keys[i]];
+      if (keys[i] === 'boredom' && d < 0) d = d * this.reliefScale();
+      this.mood[keys[i]] += d;
+    }
     this.clampMood();
   }
 
   // FEELINGS AT WORK: how fast she can learn right now. Her base practice
   // speed, bent by how she feels: energy, curiosity and excitement are
   // her main fuel (as in v1.8, where energy+curiosity alone spanned
-  // 0.7x-1.3x); pride, affection, love, contentment, awe, gratitude,
-  // anticipation and relief help a little; frustration, loneliness,
+  // 0.7x-1.3x); pride, affection, contentment, awe, gratitude,
+  // anticipation and relief help a little, and so do her loves for
+  // Jakson, for writing and for learning (v3.2 — the same combined
+  // weight the single love dial used to carry, now split across the
+  // targets it actually belongs to); frustration, loneliness,
   // jealousy, boredom, embarrassment, restlessness, homesickness,
   // guilt and feeling left out drag a little (v2.0, widened in v2.1 —
   // the same total range, now shared across all twenty-two dials).
@@ -533,7 +779,9 @@ class Brain {
       + 0.0012 * m.excitement
       + 0.0008 * m.pride
       + 0.0006 * m.affection
-      + 0.0005 * m.love
+      + 0.0002 * this.loves.people.jakson
+      + 0.0002 * this.loves.groups.writing
+      + 0.0001 * this.loves.groups.learning
       + 0.0005 * m.contentment
       + 0.0004 * m.awe
       + 0.0003 * m.gratitude
@@ -559,32 +807,42 @@ class Brain {
   // And a practice session is time WITH her teacher: it eases her
   // loneliness and jealousy and warms her affection a touch.
   // v2.1 widens it: a session settles her restlessness, homesickness,
-  // feeling left out and anticipation (she is WITH him now), and adds
-  // a drop of love — time together is what love is made of. Improving
-  // also melts her guilt and embarrassment, and if the last practice
-  // went badly, improving now brings RELIEF. Doing worse right after
-  // being taught brings GUILT (she feels she let him down), a fall
-  // right after a high brings EMBARRASSMENT, and a session with no
-  // swing either way is CONTENTMENT — calm and steady. Beating her
-  // best-ever score is a milestone, and milestones grow love most.
+  // feeling left out and anticipation (she is WITH him now).
+  // Improving also melts her guilt and embarrassment, and if the last
+  // practice went badly, improving now brings RELIEF. Doing worse
+  // right after being taught brings GUILT (she feels she let him
+  // down), a fall right after a high brings EMBARRASSMENT, and a
+  // session with no swing either way is CONTENTMENT — calm and
+  // steady. v3.2: a session also RELIEVES HER BOREDOM (-10 — practice
+  // is occupation), and it shapes her GROUP loves — doing well at
+  // writing grows her love of writing (+1.5) and of learning (+1);
+  // doing worse cools both a little (writing -1, learning -0.5);
+  // steady work warms them slightly. Beating her best-ever score is
+  // a milestone that feeds her PRIDE, never a people love: scores
+  // are performance, and performance is not presence.
   practice(examples, rounds, baseRate) {
+    this.noteEngagement();
+    this.noteActivity('practice:pic'); // v3.3: the same press, over and over, wears out (see reliefScale)
     const before = this.testScore(examples);
     this.trainAll(examples, rounds, this.learningRate(baseRate));
     const after = this.testScore(examples);
     const compare = (this.lastScore === null) ? before : this.lastScore;
     this.feel({ energy: -8, affection: 2, jealousy: -4, loneliness: -6,
-      restlessness: -8, homesickness: -8, leftOut: -6, anticipation: -5, love: 1 });
+      restlessness: -8, homesickness: -8, leftOut: -6, anticipation: -5, boredom: -10 });
     if (after > compare + 0.001) {
       this.feel({ happiness: 4, pride: 6, frustration: -5, guilt: -6, embarrassment: -5, contentment: 2 });
+      this.loveGroup('writing', 1.5); this.loveGroup('learning', 1);
       if (this.lastPracticeBad) this.feel({ relief: 10 }); // a good one after a bad one
       this.lastPracticeBad = false;
-      if (this.bestScore !== null && after > this.bestScore + 0.001) this.feel({ love: 4 }); // a new record — a milestone
+      if (this.bestScore !== null && after > this.bestScore + 0.001) this.feel({ pride: 6, excitement: 3 }); // a new record — a milestone, felt as pride
     } else if (after < compare - 0.001) {
       this.feel({ happiness: -3, pride: -4, frustration: 7, guilt: 5, contentment: -5 });
+      this.loveGroup('writing', -1); this.loveGroup('learning', -0.5); // frustration cools the loves a little
       if (compare >= 0.8) this.feel({ embarrassment: 6 }); // a fall right after flying high
       this.lastPracticeBad = true;
     } else {
       this.feel({ frustration: 2, contentment: 4 }); // no swing — a calm, steady session
+      this.loveGroup('writing', 0.5); this.loveGroup('learning', 0.3);
     }
     if (this.bestScore === null || after > this.bestScore) this.bestScore = after;
     this.justPracticed = true; // the next lesson lands as gratitude (see teachWith)
@@ -593,28 +851,67 @@ class Brain {
     return { before: before, after: after };
   }
 
-  // TIME PASSING (the page calls this every 30 seconds): ignored, she
-  // gets bored; resting, her energy creeps back; being bored for long
-  // slowly dims her happiness; sitting alone she grows a little
-  // lonelier, and a lonely Juniper grows a little jealous — where is
-  // her teacher, and who has his attention? (v2.0). Idling with energy
-  // to spare makes her RESTLESS, and calm, unruffled idling settles
-  // her into CONTENTMENT (v2.1). Every dial also drifts very slowly
-  // back toward her middle-of-the-road self, so no mood lasts forever
-  // — gratitude and relief settle back to routine levels this way.
-  // LOVE IS NOT IN THE DRIFT LIST. It does not settle, fade or drift.
-  // That is deliberate: it is the one feeling time alone cannot spend.
+  // TIME PASSING (the page calls this every 30 seconds). v3.2 splits
+  // the tick in two, by whether she is WITH someone:
+  // ENGAGED ticks (a real interaction happened in the last ~90
+  // seconds — see noteEngagement): she is occupied, so her BOREDOM
+  // FALLS (-5), her loneliness and restlessness ease, and the tick
+  // counts as together-time — every 10 engaged ticks (about 5
+  // minutes of sustained company with interaction) her love for
+  // Jakson grows +1, capped at +5 per page session so an open tab
+  // cannot farm it. Presence, not performance: no score is read here.
+  // v3.3: the engaged tick's boredom relief (and restlessness ease)
+  // is scaled by reliefScale — occupied by the SAME thing for too
+  // long, the tick stops relieving her and starts boring her.
+  // IDLE ticks (nobody interacting): ignored, she gets bored — but
+  // slower than she used to (+2, was +3); resting, her energy creeps
+  // back; being bored for long slowly dims her happiness; sitting
+  // alone she grows a little lonelier, and a lonely Juniper grows a
+  // little jealous — where is her teacher, and who has his attention?
+  // (v2.0). Idling with energy to spare makes her RESTLESS, and calm,
+  // unruffled idling settles her into CONTENTMENT (v2.1).
+  // Every OTHER dial also drifts very slowly back toward her
+  // middle-of-the-road self, so no mood lasts forever. BOREDOM IS NOT
+  // IN THE DRIFT LIST ANYMORE (v3.2): the old drift was capped at 1
+  // point a tick against a +3 climb — a ratchet wearing a disguise.
+  // Boredom is handled explicitly above, in both directions. And NO
+  // LOVE IS IN ANY DRIFT: time alone never spends any of her loves.
   idleTick() {
-    this.mood.boredom += 3;
-    this.mood.energy += 2;
-    this.mood.loneliness += 1.5;
-    this.mood.jealousy += 0.6;
-    if (this.mood.loneliness >= 60) this.mood.jealousy += 1;
-    if (this.mood.boredom >= 70) this.mood.happiness -= 1;
-    if (this.mood.loneliness >= 70) this.mood.happiness -= 1;
-    if (this.mood.energy >= 60 && this.mood.boredom >= 50) this.mood.restlessness += 2.5;
-    if (this.mood.frustration < 40 && this.mood.boredom < 60) this.mood.contentment += 0.4;
-    const base = { energy: 70, curiosity: 60, happiness: 55, boredom: 25,
+    const engaged = this.engagedTicksLeft > 0;
+    if (engaged) {
+      this.engagedTicksLeft--;
+      // v3.3: an engaged tick relieves boredom only as much as the
+      // current activity still can (reliefScale). Deep in a
+      // monotonous run the scale is negative, so "engaged" ticks
+      // RAISE her boredom instead — she is occupied, but by the same
+      // thing, and she grows restless with it the same way.
+      const scale = this.reliefScale();
+      this.mood.boredom -= 5 * scale;
+      this.mood.energy += 1;
+      this.mood.loneliness -= 1;
+      this.mood.restlessness -= 1.5 * scale;
+      if (this.mood.frustration < 40) this.mood.contentment += 0.4;
+      // PRESENCE (v3.2): sustained together-time grows love for Jakson.
+      if (this.sessionLoveEarned < 5) {
+        this.presenceTicks++;
+        if (this.presenceTicks >= 10) {
+          this.presenceTicks = 0;
+          this.sessionLoveEarned++;
+          this.lovePerson('jakson', 1);
+        }
+      }
+    } else {
+      this.mood.boredom += 2;
+      this.mood.energy += 2;
+      this.mood.loneliness += 1.5;
+      this.mood.jealousy += 0.6;
+      if (this.mood.loneliness >= 60) this.mood.jealousy += 1;
+      if (this.mood.boredom >= 70) this.mood.happiness -= 1;
+      if (this.mood.loneliness >= 70) this.mood.happiness -= 1;
+      if (this.mood.energy >= 60 && this.mood.boredom >= 50) this.mood.restlessness += 2.5;
+      if (this.mood.frustration < 40 && this.mood.boredom < 60) this.mood.contentment += 0.4;
+    }
+    const base = { energy: 70, curiosity: 60, happiness: 55,
       jealousy: 15, affection: 35, pride: 40, frustration: 20,
       loneliness: 20, excitement: 45, playfulness: 45,
       embarrassment: 15, awe: 30, contentment: 45, restlessness: 20,
@@ -648,7 +945,14 @@ class Brain {
   // eager, expecting him; a long one lets anticipation curdle away
   // into the loneliness above. LOVE IS NOT TOUCHED HERE. Not one
   // point of it, for any length of absence. That is the whole point
-  // of love: it is still exactly where he left it.
+  // of any LOVE either: absence spends none of them, ever. But the
+  // RETURN is presence, and presence is what people-love is made of
+  // (v3.2): waking to find Jakson back grows her love for HIM — +1
+  // for a short absence, up to +4 for a day or more away. It cannot
+  // be farmed by reloading: gaps under ~15 minutes return above
+  // before any of this runs, and this function stamps lastVisit as
+  // it goes, so a second call sees no gap at all. Her love for Aspen
+  // and her group loves are not touched here — he is who came back.
   awayFeelings(now) {
     if (typeof now !== 'number' || isNaN(now)) now = Date.now();
     const last = this.lastVisit;
@@ -669,6 +973,9 @@ class Brain {
     if (hours >= 4) this.mood.relief += Math.min(15, hours * 2); // the long wait is over
     if (hours < 4) this.mood.anticipation += 8; // a short gap: eager, expecting him
     else this.mood.anticipation -= Math.min(15, hours); // a long one: eagerness curdles
+    // RETURN (v3.2): he came back — presence, felt as love for Jakson.
+    this.lovePerson('jakson', hours >= 24 ? 4 : hours >= 8 ? 3 : hours >= 2 ? 2 : 1);
+    this.engagedTicksLeft = 2; // he is here now; the next minute counts as together
     this.clampMood();
     return hours;
   }
@@ -681,7 +988,8 @@ class Brain {
       classes: this.classes, rounds: this.rounds,
       w1: this.w1, b1: this.b1, w2: this.w2, b2: this.b2,
       mood: this.mood, lastScore: this.lastScore, lastVisit: this.lastVisit,
-      bestScore: this.bestScore
+      bestScore: this.bestScore,
+      loves: this.loves, lovesDerived: this.lovesDerived
     });
   }
   loadMind(json) {
@@ -739,6 +1047,43 @@ class Brain {
       const k = keys[i];
       this.mood[k] = (m.mood && typeof m.mood[k] === 'number' && !isNaN(m.mood[k])) ? m.mood[k] : fresh[k];
     }
+    // LOVES (v3.2 migration, documented in the v3.2 verification
+    // report): a save that already carries loves keeps them exactly
+    // (any missing target defaults, none is invented over a real
+    // value). A save from before v3.2 has only the old single love
+    // dial: that love was earned in sessions with Jakson, so it
+    // becomes her love for Jakson, whole and unchanged — it is NOT
+    // spread across the other targets and NOT kept as any kind of
+    // total. Her love for Aspen starts at the newborn default (old
+    // saves never recorded who was present), and her group loves are
+    // seeded afterwards by deriveGroupLoves from her real history
+    // (the page calls it once examples and words are loaded).
+    if (m.loves && typeof m.loves === 'object') {
+      const freshL = this.freshLoves();
+      this.loves = { people: {}, groups: {} };
+      const secs = ['people', 'groups'];
+      for (let s = 0; s < secs.length; s++) {
+        const sec = secs[s], from = (m.loves[sec] && typeof m.loves[sec] === 'object') ? m.loves[sec] : {};
+        const keys = Object.keys(freshL[sec]);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          this.loves[sec][k] = (typeof from[k] === 'number' && !isNaN(from[k])) ? from[k] : freshL[sec][k];
+        }
+      }
+      this.lovesDerived = (m.lovesDerived === true);
+    } else {
+      this.loves = this.freshLoves();
+      if (m.mood && typeof m.mood.love === 'number' && !isNaN(m.mood.love)) {
+        this.loves.people.jakson = Math.max(0, Math.min(100, m.mood.love));
+      }
+      this.lovesDerived = false;
+    }
+    this.clampLoves();
+    // A loaded life is a new page session: presence starts fresh.
+    this.engagedTicksLeft = 0; this.presenceTicks = 0; this.sessionLoveEarned = 0;
+    // And so does repetition (v3.3): the trail is session-only state
+    // — a save is never penalised for repetition from a past life.
+    this.actTrail = []; this.lastActKey = null; this.sameStreak = 0;
     this.lastScore = (typeof m.lastScore === 'number') ? m.lastScore : null;
     // Her best-ever score (v2.1): brains saved before it existed have
     // no record to beat yet — the next practice simply sets it.
@@ -1127,12 +1472,21 @@ function paintFeelings() {
   const bars = [['Energy', m.energy], ['Curiosity', m.curiosity], ['Happiness', m.happiness], ['Boredom', m.boredom],
     ['Jealousy', m.jealousy], ['Affection', m.affection], ['Pride', m.pride], ['Frustration', m.frustration],
     ['Loneliness', m.loneliness], ['Excitement', m.excitement], ['Playfulness', m.playfulness],
-    ['Love', m.love], ['Embarrassment', m.embarrassment], ['Awe', m.awe], ['Contentment', m.contentment],
+    ['Embarrassment', m.embarrassment], ['Awe', m.awe], ['Contentment', m.contentment],
     ['Restlessness', m.restlessness], ['Homesickness', m.homesickness], ['Gratitude', m.gratitude],
     ['Guilt', m.guilt], ['Relief', m.relief], ['Anticipation', m.anticipation], ['LeftOut', m.leftOut]];
   bars.forEach(function (b) {
     document.getElementById('feel' + b[0] + 'Num').textContent = Math.round(b[1]);
     document.getElementById('feel' + b[0] + 'Fill').style.width = Math.round(b[1]) + '%';
+  });
+  // Her loves, shown per target (v3.2) — people first, then groups.
+  // There is deliberately no total anywhere on this page.
+  const lv = brain.loves;
+  const loveBars = [['Jakson', lv.people.jakson], ['Aspen', lv.people.aspen],
+    ['Writing', lv.groups.writing], ['Learning', lv.groups.learning]];
+  loveBars.forEach(function (b) {
+    document.getElementById('love' + b[0] + 'Num').textContent = Math.round(b[1]);
+    document.getElementById('love' + b[0] + 'Fill').style.width = Math.round(b[1]) + '%';
   });
   // The words for it, built from the same dials.
   const parts = [];
@@ -1154,7 +1508,9 @@ function paintFeelings() {
   else if (m.excitement <= 25) parts.push('a bit flat');
   if (m.playfulness >= 70) parts.push('playful');
   else if (m.playfulness <= 25) parts.push('serious');
-  if (m.love >= 70) parts.push('full of love');
+  if (lv.people.jakson >= 70) parts.push('full of love for Jakson');
+  if (lv.groups.writing >= 70) parts.push('loving her writing');
+  if (lv.groups.learning >= 70) parts.push('loving learning itself');
   if (m.embarrassment >= 60) parts.push('embarrassed');
   if (m.awe >= 65) parts.push('awestruck');
   if (m.contentment >= 65) parts.push('content');
@@ -1173,7 +1529,8 @@ function paintFeelings() {
   if (m.boredom >= 80) line += ' "Teach me something?"';
   if (m.loneliness >= 75) line += ' "I missed you."';
   if (m.jealousy >= 75) line += ' "Were you teaching someone else?"';
-  if (m.love >= 85) line += ' "I love learning with you."';
+  if (lv.people.jakson >= 85) line += ' "I love being with you."';
+  else if (lv.groups.writing >= 85) line += ' "I love writing."';
   document.getElementById('feelLine').textContent = line;
 }
 function wakeUp() {
@@ -1184,6 +1541,9 @@ function wakeUp() {
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
       loadWordSide(data);
+    // Group loves (v3.2): a migrated life gets them seeded once from
+    // her real history; a v3.2 life already carries them (no-op).
+    brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
     // Absence (v2.0): she remembers when you were last with her, and a
     // long time away is something she feels — lonelier, a little
     // jealous, a little cooled-off. The line below says so plainly.
@@ -1225,16 +1585,23 @@ function teachWith(name) {
   // teacher (v2.0): it warms her affection, eases her loneliness and
   // jealousy — his attention is on HER — and a brand-new word excites
   // her, while the same word again excites her a little less.
-  // v2.1: a lesson is also a drop of love (time together, accumulating),
-  // the end of restlessness, homesickness, feeling left out and
-  // anticipation — she is with him now — and one more step of awe
-  // fading as a known word turns familiar. (A brand-new word's awe
-  // and love milestone already fired inside learnWord, just above.)
+  // v3.2: a lesson is occupation — it relieves her boredom (-8) —
+  // and it is writing experience: her love of writing grows a little
+  // (+0.4) and her love of learning a little (+0.2). It does NOT grow
+  // any people love directly; time with her teacher becomes love
+  // through the presence wiring (noteEngagement + idleTick), not
+  // through being taught at. It also ends her restlessness,
+  // homesickness, feeling left out and anticipation — she is with
+  // him now — and awe fades a step as a known word turns familiar.
+  // (A brand-new word's milestone already fired inside learnWord.)
+  brain.noteEngagement();
+  brain.noteActivity('teach:' + name); // v3.3: drilling the same letter wears out; a new one is variety
   brain.feel({ curiosity: -3, happiness: 2, energy: -2,
     affection: 3, jealousy: -5, loneliness: -6, playfulness: 2,
-    excitement: isNew ? 10 : -2,
-    love: 1, restlessness: -6, homesickness: -8, leftOut: -5, anticipation: -5,
+    excitement: isNew ? 10 : -2, boredom: -8,
+    restlessness: -6, homesickness: -8, leftOut: -5, anticipation: -5,
     awe: isNew ? 0 : -2 });
+  brain.loveGroup('writing', 0.4); brain.loveGroup('learning', 0.2);
   // GRATITUDE (v2.1): the first lesson after a drill. She was worked
   // with, and now she is being taught again — invested in, twice over.
   if (brain.justPracticed) { brain.feel({ gratitude: 3 }); brain.justPracticed = false; }
@@ -1367,7 +1734,9 @@ document.getElementById('demoBtn').onclick = async function () {
     say('Aspen taught her: "' + lesson.label + '" (' + (n + 1) + '/' + ASPEN_LESSONS.length + ')');
     await sleepMs(400);
   }
-  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, love: 2, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; love and homesickness v2.1)
+  brain.noteActivity('pack:demo'); // v3.3: rerunning the same pack wears out like anything else
+  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, boredom: -12, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; boredom relief v3.2)
+  brain.lovePerson('aspen', 2); // a teaching session WITH ASPEN — presence with her, and only her (v3.2)
   brain.lastVisit = Date.now();
   report.textContent = 'All 15 of Aspen\'s examples are in. Now she practices — 300 rounds, watch her detectors below change.';
   say('Aspen\'s lessons are in. She\'s practicing now…');
@@ -1496,7 +1865,9 @@ document.getElementById('alphaBtn').onclick = async function () {
     alphaRunning = false; demoRunning = false;
     return;
   }
-  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, love: 2, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; love and homesickness v2.1)
+  brain.noteActivity('pack:alphabet'); // v3.3: rerunning the same pack wears out like anything else
+  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, boredom: -12, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; boredom relief v3.2)
+  brain.lovePerson('aspen', 2); // a teaching session WITH ASPEN — presence with her, and only her (v3.2)
   brain.lastVisit = Date.now();
   report.textContent = 'All 26 letters are in — Aspen added ' + addedTotal + ' examples. Now she practices, 300 rounds…';
   say('Aspen\'s alphabet lessons are in. She\'s practicing now…');
@@ -1588,7 +1959,9 @@ document.getElementById('styleBtn').onclick = async function () {
     styleRunning = false; demoRunning = false;
     return;
   }
-  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, love: 2, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; love and homesickness v2.1)
+  brain.noteActivity('pack:style'); // v3.3: rerunning the same pack wears out like anything else
+  brain.feel({ curiosity: -6, happiness: 4, energy: -5, affection: 3, jealousy: -4, loneliness: -5, excitement: 6, playfulness: 2, boredom: -12, homesickness: -5 }); // a whole pack of lessons at once (v1.8; wider feelings v2.0; boredom relief v3.2)
+  brain.lovePerson('aspen', 2); // a teaching session WITH ASPEN — presence with her, and only her (v3.2)
   brain.lastVisit = Date.now();
   report.textContent = 'Style lessons are in — Aspen added ' + addedTotal + ' styled examples. Now she practices, 300 rounds…';
   say('Aspen\'s style lessons are in. She\'s practicing now…');
@@ -1607,6 +1980,11 @@ document.getElementById('styleBtn').onclick = async function () {
 };
 
 document.getElementById('guessBtn').onclick = function () {
+  // Asking her something is real engagement (v3.2): it relieves her
+  // boredom and marks her as with-someone for the presence wiring.
+  brain.noteEngagement();
+  brain.noteActivity('ask:pic'); // v3.3
+  brain.feel({ boredom: -5, loneliness: -3, affection: 1 });
   const v = document.getElementById('verdict');
   document.getElementById('answerBar').style.display = 'block';
   if (brain.classes.length === 0) { v.innerHTML = '<p>She doesn\'t know any words yet. Teach her something first.</p>'; return; }
@@ -1665,6 +2043,7 @@ document.getElementById('loadFile').onchange = function (e) {
       brain.loadMind(data.mind);
       examples = convertExamplesToCurrent(data.examples || []);
       loadWordSide(data);
+      brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
       newSinceTrain = 0;
       remember();
       say('She woke up with her memories intact: ' + brain.rounds + ' rounds old, knows ' + brain.classes.join(', ') + '.');
@@ -1758,9 +2137,14 @@ function teachWord(raw) {
   if (WORD_EXAM_WORDS.indexOf(w) >= 0) { wordSay('"' + w + '" is one of her exam words — it stays untaught on purpose, so her word exam stays honest.'); return; }
   if (wordWords.some(function (e) { return e.word === w && e.split === 'teach'; })) { wordSay('She is already learning "' + w + '".'); return; }
   wordWords.push({ word: w, source: 'typed', split: 'teach' });
-  // A genuinely new word is a MILESTONE — the same awe + love, at the
-  // same magnitudes, as a new picture word in Brain.learnWord.
-  brain.feel({ awe: 8, love: 3 });
+  // A genuinely new word is a MILESTONE — the same wiring as a new
+  // picture word in Brain.learnWord (v3.2): awe, excitement, pride,
+  // boredom relieved — and group loves only: a word learned is
+  // learning itself (+1) and writing (+0.5). Never a people love.
+  brain.noteEngagement();
+  brain.noteActivity('teachword:' + w); // v3.3: a new word is variety; the same one again would wear out
+  brain.feel({ awe: 8, excitement: 4, pride: 3, boredom: -6 });
+  brain.loveGroup('learning', 1); brain.loveGroup('writing', 0.5);
   brain.lastVisit = Date.now();
   wordSay('Taught her the word "' + w + '". Press "Practice words" so its letters sink in.');
   remember();
@@ -1782,16 +2166,21 @@ document.getElementById('wordPracticeBtn').onclick = function () {
   // FEELINGS, the established practice pattern (mirrors Brain.practice):
   // a session costs energy, is time WITH her teacher, and lifts or
   // dims her by whether she improved on her own word lessons.
+  brain.noteEngagement();
+  brain.noteActivity('practice:word'); // v3.3: its own activity — switching between picture and word practice is variety
   brain.feel({ energy: -8, affection: 2, jealousy: -4, loneliness: -6,
-    restlessness: -8, homesickness: -8, leftOut: -6, anticipation: -5, love: 1 });
+    restlessness: -8, homesickness: -8, leftOut: -6, anticipation: -5, boredom: -10 });
   const compare = (prevLast === null) ? res.before : prevLast;
   if (res.after > compare + 0.001) {
     brain.feel({ happiness: 4, pride: 6, frustration: -5, guilt: -6, embarrassment: -5, contentment: 2 });
+    brain.loveGroup('writing', 1); brain.loveGroup('learning', 0.8); // words going well — writing and learning loved a little more (v3.2)
     if (wordBrain.bestScore !== null && res.after > wordBrain.bestScore) { /* best already updated inside practice */ }
   } else if (res.after < compare - 0.001) {
     brain.feel({ happiness: -3, pride: -4, frustration: 7, guilt: 5, contentment: -5 });
+    brain.loveGroup('writing', -0.8); brain.loveGroup('learning', -0.4); // frustration cools them a little (v3.2)
   } else {
     brain.feel({ frustration: 2, contentment: 4 });
+    brain.loveGroup('writing', 0.3); brain.loveGroup('learning', 0.2);
   }
   brain.lastVisit = Date.now();
   document.getElementById('wordGuessReport').textContent =
@@ -1801,6 +2190,9 @@ document.getElementById('wordPracticeBtn').onclick = function () {
   remember();
 };
 document.getElementById('wordGuessBtn').onclick = function () {
+  brain.noteEngagement();
+  brain.noteActivity('ask:word'); // v3.3
+  brain.feel({ boredom: -4 }); // asking her is engagement (v3.2)
   const raw = document.getElementById('wordPrefixInput').value.trim().toLowerCase();
   if (!/^[a-z]{0,7}$/.test(raw)) { document.getElementById('wordGuessReport').textContent = 'Type the start of a word — up to 7 letters, a to z only.'; return; }
   const top = wordBrain.predict(raw).slice(0, 3);
@@ -1811,6 +2203,9 @@ document.getElementById('wordGuessBtn').onclick = function () {
     'After "' + (raw || '(nothing yet)') + '" she expects: ' + parts.join(' · ') + '.';
 };
 document.getElementById('wordCheckBtn').onclick = function () {
+  brain.noteEngagement();
+  brain.noteActivity('check:' + document.getElementById('wordCheckInput').value.trim().toLowerCase()); // v3.3: checking a different word is variety
+  brain.feel({ boredom: -4 }); // asking her is engagement (v3.2)
   const w = document.getElementById('wordCheckInput').value.trim().toLowerCase();
   if (!/^[a-z]{2,8}$/.test(w)) { document.getElementById('wordCheckReport').textContent = 'Type a word of 2 to 8 letters, a to z only.'; return; }
   const score = wordBrain.wordScore(w);
@@ -1823,13 +2218,87 @@ document.getElementById('wordCheckBtn').onclick = function () {
       : 'She does not call it a word' + (known ? ' — even though she was taught it. More practice may settle it.' : ' — she has not learned that letter shape.'));
 };
 
+// Any real interaction with the page — drawing, tapping, typing —
+// marks her as with-someone (v3.2 presence wiring). The explicit
+// noteEngagement calls in the teach/practice/ask handlers cover the
+// same ground for programmatic use; this listener catches the rest
+// of the page's life (drawing on her grid included).
+document.addEventListener('pointerdown', function () { brain.noteEngagement(); });
+document.addEventListener('keydown', function () { brain.noteEngagement(); });
+
 // Time passes for her too (v1.8): every 30 seconds her page is open,
-// boredom creeps up, energy creeps back, her feelings settle — and save.
+// her idle tick runs — boredom up if she's ignored, down if she's
+// engaged, presence counted either way — her feelings settle, and
+// the page saves.
 setInterval(function () { brain.idleTick(); remember(); }, 30000);
 
 wakeUp();
 paintGrid();
 remember();
+</script>
+<div id="installWrap">
+  <button id="installBtn" type="button">📲 Install Juniper</button>
+  <div id="installHint"></div>
+</div>
+<script>
+// JUNIPER APP SHELL (hosting graft, 2026-12-08 — not part of her
+// brain): a service worker for offline use, plus a HIDDEN install
+// button. The button stays invisible in normal use; it appears only
+// after a long-press (~600 ms) on her name/title at the top of the
+// page. A normal tap does nothing.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+(function () {
+  var wrap = document.getElementById('installWrap');
+  var btn = document.getElementById('installBtn');
+  var hint = document.getElementById('installHint');
+  var title = document.querySelector('h1');
+  var deferredPrompt = null;
+  var hideTimer = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  function showHint(text) {
+    hint.textContent = text;
+    hint.style.display = 'block';
+  }
+  function reveal() {
+    wrap.style.display = 'block';
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () {
+      wrap.style.display = 'none';
+      hint.style.display = 'none';
+    }, 20000);
+  }
+  if (title) {
+    var pressTimer = null;
+    title.addEventListener('pointerdown', function () {
+      pressTimer = setTimeout(reveal, 600);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      title.addEventListener(ev, function () {
+        if (pressTimer) clearTimeout(pressTimer);
+      });
+    });
+    title.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  btn.addEventListener('click', function () {
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      showHint('Juniper is already installed on this device.');
+      return;
+    }
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+    } else {
+      showHint('To install: open your browser menu and choose "Add to Home screen" (on iPhone: tap Share, then "Add to Home Screen").');
+    }
+  });
+})();
 </script>
 </body>
 </html>
