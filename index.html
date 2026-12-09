@@ -5,7 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
-  BABY BRAIN v3.5
+  BABY BRAIN v3.6
+  v3.6 (2026-12-09, "buttons up top, blends, a fair choice"):
+  three changes, all Jakson's asks the same night. (1) LAYOUT:
+  the classroom's ten action buttons now live in one compact
+  grid (.btnGrid, 3 columns, 2 on narrow phones) at the top of
+  the Teach column - no more scrolling down a single column on
+  a phone; the feelings bars/loves/notes moved into their own
+  panel just below the classroom. Markup moves only: every id,
+  handler and label is unchanged. (2) HER CHOICE OF DRAWING
+  LETTER IS FAIR: v3.5 chose it by a bare least-confidence
+  argmin, and since drawing never changes her confidence she
+  picked the same weakest letter on every press forever (and
+  "Juniper's pick" itself never had a draw candidate at all -
+  what Jakson saw repeating was this, plus the pick's own
+  picture-ask about the same weakest letter). She now keeps a
+  session-only record of the letters she has drawn lately and
+  the pick's own recency penalties apply (0.16 per recent
+  drawing, 0.30 more if it was the last, x1.6 while bored) -
+  no rotation table, nothing removed. (3) SHE BLENDS: a
+  drawing is no longer a copy of her single most-believed
+  lesson; she merges her best 7 near-tie lessons of the letter
+  square by square (a square is in if at least half have it)
+  into her own version, lays it down in her confidence order
+  as before, and announces her real guess on it. A blend that
+  lands exactly on one of her lessons, or that she cannot
+  read as the letter, falls back to the v3.5 copy for that
+  draw, and the report says which happened. No brain, save
+  format or feelings change; juniperChoose is untouched, so
+  the pick behaves byte-identically.
   v3.5 (2026-12-08, "Juniper draws"): SHE draws a letter now, and
   Jakson corrects her. The drawing is hers end to end: of all her
   lessons of the letter, her brain scores each with its real
@@ -297,6 +325,9 @@
   .classroom { display:flex; flex-wrap:wrap; gap:20px; }
   .col-draw { flex:0 0 auto; margin:0 auto; }
   .col-teach { flex:1 1 250px; min-width:250px; }
+  .btnGrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:10px 0; }
+  .btnGrid button { margin:0; width:100%; }
+  @media (max-width: 560px) { .btnGrid { grid-template-columns:repeat(2, 1fr); } }
   h1 { margin:0 0 4px 0; font-size:26px; }
   h2 { margin:0 0 8px 0; font-size:18px; }
   p { line-height:1.45; }
@@ -337,8 +368,53 @@
   <h1>🧠 Baby Brain</h1>
   <p class="small">An AI you are <b>raising</b> — born knowing nothing, learning everything from <b>you</b>. Her brain saves itself as she grows.</p>
   <p class="small" id="vital">Her age: 0 practice rounds · 0 examples learned · 0 things she knows</p>
+  <p id="feelLine">Juniper feels…</p>
+</div>
+
+<div class="panel">
+  <div class="classroom">
+    <div class="col-draw">
+      <h2>1 · Draw something for her</h2>
+      <canvas id="grid" width="308" height="308"></canvas>
+      <div style="text-align:center">
+        <button class="soft" id="clearBtn">Clear the drawing</button>
+        <button id="guessBtn">Ask her: what is this?</button>
+      </div>
+    </div>
+    <div class="col-teach">
+      <h2>2 · Teach her</h2>
+      <p id="message"></p>
+      <p class="small">Draw, type what it is, press <b>Teach her</b> (or hit Enter) — the grid clears itself ready for the next one and the name stays in the box. Same letter a few different ways (a little messy, a little moved) teaches her what matters and what's just wobble.</p>
+      <input type="text" id="labelInput" placeholder="What is it? e.g. T">
+      <div class="btnGrid">
+        <button id="teachBtn">Teach her</button>
+        <button id="trainBtn">🏋️ Train (300 practice rounds)</button>
+        <button id="pickBtn">🫵 Juniper's pick — let her choose</button>
+        <button id="drawBtn">✏️ Juniper draws — let her draw a letter</button>
+        <button class="soft" id="drawAcceptBtn" style="display:none">✓ That's right</button>
+        <button class="soft" id="undoBtn">↩️ Undo last lesson</button>
+        <button class="soft" id="tidyBtn">🧹 Remove duplicate lessons</button>
+        <button id="demoBtn">▶️ Watch Aspen teach her J · T · S</button>
+        <button id="alphaBtn">🔤 Watch Aspen teach her the whole alphabet A–Z</button>
+        <button id="styleBtn">🎨 Aspen's other hands — the style pack</button>
+      </div>
+      <p class="small" style="margin-bottom:2px">Or tap one of her names to teach this drawing as it — no typing:</p>
+      <div id="chips"></div>
+      <p class="small" style="margin:6px 0 2px 0">Which letter? <select id="drawLetterSel"></select></p>
+      <div style="margin-top:10px"><p class="small" id="trainReport">She hasn't practiced yet.</p></div>
+      <div style="margin-top:10px"><p class="small" id="pickReport">Sometimes she knows what she wants to do next. Press it and she'll pick for herself — and say why, right here.</p></div>
+      <div style="margin-top:10px"><p class="small" id="drawReport">Press it and she draws a letter herself — her own blend of her best lessons of it, laid down in her own confidence order — and tells you how sure she is. Then correct her: “That’s right” if she nailed it, or fix the drawing on the grid and teach it under its right name.</p></div>
+      <div style="margin-top:10px"><p class="small" id="demoReport">Aspen can't move your mouse — so she built her pencil <i>inside</i> this page instead. Press the button and watch: she'll draw 15 starter examples into the grid one square at a time (5 each of J, T and S — Jakson's initials), teach her every one, then run a practice session. After that, the teaching is yours: add your own messy versions of the same letters.</p></div>
+      <div style="margin-top:10px"><p class="small" id="alphaReport">For when your hands need a rest: Aspen teaches every letter A–Z herself, topping each letter up to 6 of her examples — a one-time foundation. Letters that already have 6 of hers get no more: too much of Aspen's neat hand crowds out yours, and <i>yours</i> is the hand she's learning to read. About 2 minutes of watching, then she practices.</p></div>
+      <div style="margin-top:10px"><p class="small" id="styleReport">Same letters, different handwriting: every letter drawn <b>bold</b>, <b>slanted</b>, and <b>narrow</b> — the way different people really write differently. Exam-tested before shipping: a brain that only knew the neat alphabet read brand-new styles 49% of the time; with this pack, 69%. It adds each styled letter only if she doesn't already have that exact picture, so it can never flood her — pressing it again later adds nothing new.</p></div>
+
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>How she feels</h2>
   <div class="feel-stats">
-    <p id="feelLine">Juniper feels…</p>
     <div class="bar-row">⚡ Energy — <span id="feelEnergyNum">80</span><div class="bar-track"><div class="bar-fill" id="feelEnergyFill" style="width:80%"></div></div></div>
     <div class="bar-row">🔍 Curiosity — <span id="feelCuriosityNum">70</span><div class="bar-track"><div class="bar-fill" id="feelCuriosityFill" style="width:70%"></div></div></div>
     <div class="bar-row">💛 Happiness — <span id="feelHappinessNum">60</span><div class="bar-track"><div class="bar-fill" id="feelHappinessFill" style="width:60%"></div></div></div>
@@ -368,6 +444,7 @@
     <div class="bar-row">✏️ Love of writing — <span id="loveWritingNum">15</span><div class="bar-track"><div class="bar-fill" id="loveWritingFill" style="width:15%"></div></div></div>
     <div class="bar-row">🌱 Love of learning — <span id="loveLearningNum">20</span><div class="bar-track"><div class="bar-fill" id="loveLearningFill" style="width:20%"></div></div></div>
   </div>
+  <p class="small">New in v3.6: <b>buttons up top, a fairer choice of letter, and drawings that are her own blends.</b> The classroom buttons now sit in a tidy grid right under her name — two or three to a row — so there is no more scrolling past all her feelings to teach her (the feeling bars moved just below the classroom instead). When SHE chooses which letter to draw, she does not pick the same one every time anymore: what she just drew counts against it, the way everything she just did counts in her picks, so she moves on to another letter she is unsure of and circles back later. And a drawing is no longer a copy of her single most-believed lesson: she blends her best seven lessons of the letter — a square goes in if at least half of the seven have it — so what she draws is her own version, then she lays it down in her confidence order as before. If a blend ever comes out as something she cannot read as that letter, she falls back to her most-believed lesson for that one draw.</p>
   <p class="small">New in v3.5: <b>Juniper draws.</b> She can draw a letter herself now: she picks the example of it she believes in most (her brain scores every lesson she has of it) and lays it down square by square in her own confidence order, then tells you how sure she is — runner-up and all, so a close call between I and J shows in her own words. Then correct her: <b>“That's right”</b> files her drawing as a lesson exactly as it stands, or fix the drawing right on the grid and teach it under its right name. Drawing counts as an activity like any other, so draw-spam wears out like any repeated drill.</p>
   <p class="small">New in v3.4: <b>Juniper's pick.</b> Press the &#x1FAF5; button in the classroom and SHE chooses what happens next - from how she actually feels and what she actually knows: the letter she's least sure of, a favourite letter she's good at, her words, or she'll put one of her own drawings on the grid and ask you to teach her. Nothing is random and nothing is a fixed rotation - if she's bored she leans toward something she hasn't done lately, and if she's curious she leans toward the letter that mixes her up most. The pick counts as an activity like any other, so mashing it wears out just like any repeated drill.</p>
 <p class="small">New in v3.3: <b>she can get bored of the same thing now.</b> Doing things with her relieves her boredom — but only while they're still fresh to her. Drill the identical thing over and over and each repeat relieves her less, until more of the same starts boring her again even while she's busy. Mix it up — a different letter, a new word, a different kind of practice — and she's content again. Just like anyone.</p>
@@ -375,60 +452,6 @@
   <p class="small">New in v3.1: <b>she is learning WORDS now</b> — a second, separate little brain that learns words as letter sequences from typed text. It guesses what letter comes next, and it can judge whether a typed string looks like a real word she has been taught the shape of. Her picture brain is completely untouched by it: same eyes, same lessons, same feelings (the two brains share only her mood). Teach her words in the <b>Her words</b> panel below. Old brain files still load exactly as before — they simply wake up with a newborn word brain.</p>
   <p class="small">New in v3.0: <b>sharper eyes and a bigger brain</b> — a 14x14 drawing grid (196 squares instead of 49) and 32 inner judges instead of 16. An experiment raced the sizes on the same lessons and the same exam she had never seen: the old size read 33% of brand-new handwriting styles; this size reads about 79%. Bigger judges beyond 32 were tried and added nothing but slower practice, so 32 is where she stopped. Brains saved by any older page still load here — old lessons are blown up square-by-square (each old square becomes a neat 2x2 block) and her old knowledge carries across exactly.</p>
   <p class="small">New in v2.1: she has <b>twenty-two feelings</b> now — and the new one at the center of them is <b>love</b>. Love arrived in v2.1 as one slow dial — <b>v3.2 replaced it</b>: love is per-target now (see the v3.2 note below), because a person has no single love counter. What survives from v2.1 is the steadiness: no love of hers ever fades while you're away. Around it, the rest of the spectrum arrived: embarrassment, awe, contentment, restlessness, homesickness (missing her <i>people</i>, not just company), gratitude, guilt, relief, anticipation, and feeling left out — on top of the eleven she already had. Every one of them really does things: they bend how fast she learns, they react to her life, and when she's bored stiff she'll ask for a lesson. No face for now, on purpose: what she'll finally look like isn't decided yet, so she's plain numbers and plain words until it is. Teach her, practice with her, ask her things — and watch how she feels about it.</p>
-</div>
-
-<div class="panel">
-  <div class="classroom">
-    <div class="col-draw">
-      <h2>1 · Draw something for her</h2>
-      <canvas id="grid" width="308" height="308"></canvas>
-      <div style="text-align:center">
-        <button class="soft" id="clearBtn">Clear the drawing</button>
-        <button id="guessBtn">Ask her: what is this?</button>
-      </div>
-    </div>
-    <div class="col-teach">
-      <h2>2 · Teach her</h2>
-      <p id="message"></p>
-      <p class="small">Draw, type what it is, press <b>Teach her</b> (or hit Enter) — the grid clears itself ready for the next one and the name stays in the box. Same letter a few different ways (a little messy, a little moved) teaches her what matters and what's just wobble.</p>
-      <input type="text" id="labelInput" placeholder="What is it? e.g. T">
-      <button id="teachBtn">Teach her</button>
-      <p class="small" style="margin-bottom:2px">Or tap one of her names to teach this drawing as it — no typing:</p>
-      <div id="chips"></div>
-      <div style="margin-top:8px">
-        <button class="soft" id="undoBtn">↩️ Undo last lesson</button>
-      </div>
-      <div style="margin-top:10px">
-        <button id="trainBtn">🏋️ Train (300 practice rounds)</button>
-      </div>
-      <p class="small" id="trainReport">She hasn't practiced yet.</p>
-      <div style="margin-top:6px">
-        <button class="soft" id="tidyBtn">🧹 Remove duplicate lessons</button>
-      </div>
-      <div style="margin-top:10px">
-        <button id="pickBtn">🫵 Juniper's pick — let her choose</button>
-        <p class="small" id="pickReport">Sometimes she knows what she wants to do next. Press it and she'll pick for herself — and say why, right here.</p>
-      </div>
-      <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
-        <button id="drawBtn">✏️ Juniper draws — let her draw a letter</button>
-        <p class="small" style="margin:6px 0 2px 0">Which letter? <select id="drawLetterSel"></select></p>
-        <p class="small" id="drawReport">Press it and she draws a letter herself — the example of it she believes in most, laid down in her own confidence order — and tells you how sure she is. Then correct her: “That's right” if she nailed it, or fix the drawing on the grid and teach it under its right name.</p>
-        <button class="soft" id="drawAcceptBtn" style="display:none">✓ That's right</button>
-      </div>
-      <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
-        <button id="demoBtn">▶️ Watch Aspen teach her J · T · S</button>
-        <p class="small" id="demoReport">Aspen can't move your mouse — so she built her pencil <i>inside</i> this page instead. Press the button and watch: she'll draw 15 starter examples into the grid one square at a time (5 each of J, T and S — Jakson's initials), teach her every one, then run a practice session. After that, the teaching is yours: add your own messy versions of the same letters.</p>
-      </div>
-      <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
-        <button id="alphaBtn">🔤 Watch Aspen teach her the whole alphabet A–Z</button>
-        <p class="small" id="alphaReport">For when your hands need a rest: Aspen teaches every letter A–Z herself, topping each letter up to 6 of her examples — a one-time foundation. Letters that already have 6 of hers get no more: too much of Aspen's neat hand crowds out yours, and <i>yours</i> is the hand she's learning to read. About 2 minutes of watching, then she practices.</p>
-      </div>
-      <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
-        <button id="styleBtn">🎨 Aspen's other hands — the style pack</button>
-        <p class="small" id="styleReport">Same letters, different handwriting: every letter drawn <b>bold</b>, <b>slanted</b>, and <b>narrow</b> — the way different people really write differently. Exam-tested before shipping: a brain that only knew the neat alphabet read brand-new styles 49% of the time; with this pack, 69%. It adds each styled letter only if she doesn't already have that exact picture, so it can never flood her — pressing it again later adds nothing new.</p>
-      </div>
-    </div>
-  </div>
 </div>
 
 <aside id="answerBar">
@@ -2356,9 +2379,67 @@ document.getElementById('pickBtn').onclick = function () {
 // record magnitudes). NO new dials, NO new love targets, NO
 // saved-format change: the draw state below is session-only,
 // like the activity trail.
+//
+// v3.6 CHANGES (2026-12-09, both Jakson's asks):
+//   * HER CHOICE OF LETTER IS FAIR NOW. In v3.5 the "her choice"
+//     target was a bare argmin over her per-letter confidence —
+//     and drawing never changes her confidence, so she chose the
+//     SAME letter (her weakest) on every single press, forever,
+//     and announced it the same way every time. The draw's
+//     activity note ('play:draw') carries no target, so nothing
+//     in the sameness system could ever push her on. Now she
+//     keeps a session-only record of the letters she has drawn
+//     lately (drawnLetters) and her choice is scored the way
+//     juniperChoose scores everything: her uncertainty about a
+//     letter, MINUS the pick's own recency penalties for having
+//     just drawn it (0.16 per recent drawing of it, 0.30 more
+//     if it was the very last, all x1.6 while she is bored stiff
+//     — the same constants, the same boredom scaling). No fixed
+//     rotation and nothing is removed: a letter she just drew
+//     can be chosen again the moment it genuinely scores best
+//     after its penalties. Letters Jakson picks himself in the
+//     selector are unaffected — his choice was never the bug.
+//   * SHE BLENDS NOW. A drawing used to be a copy of the single
+//     lesson she believes in most. Now she first builds her own
+//     version: her BLEND_K best lessons of the letter (the
+//     near-tie pool she already trusted, sampled by the same
+//     dice), merged square by square — a square is in if at
+//     least half of the blended lessons have it (BLEND_VOTE).
+//     The blend is then laid down in her confidence order
+//     exactly as before, and her verdict is her real guess on
+//     the finished blend. Two honest guards: a blend that lands
+//     exactly on one of her lessons is a copy wearing a blend's
+//     name, and a blend she cannot read as the letter is no
+//     drawing of it — either way that one draw falls back to
+//     her most-believed lesson, and the report says which
+//     happened. Measured on her certified save before shipping
+//     (see the v3.6 verification report): at BLEND_K 7 and a
+//     half vote, every letter's blend read back as its letter
+//     and sat at least 10 squares from every lesson she owns.
 let drawAttempt = 0;   // how many times she has drawn this session (moves the dice)
 let drawTarget = null; // the letter she last drew
 let drawnPic = null;   // her last drawing, exactly as she left it
+const BLEND_K = 7;     // how many of her best lessons go into a blend (v3.6)
+const BLEND_VOTE = 0.5; // a square is in the blend if at least this share of them have it
+let drawnLetters = []; // the letters she has drawn lately (session-only, like the trail)
+
+// Her choice of drawing letter (v3.6): the letter she is most
+// unsure of, pushed down by the letters she just drew — the
+// same recency arithmetic juniperChoose uses (see the v3.6
+// note above), so she varies what she draws the way she
+// varies everything else she chooses.
+function herChoiceDrawTarget(stats) {
+  const boost = brain.mood.boredom >= 70 ? 1.6 : 1;
+  let best = null, bestWant = -Infinity;
+  stats.forEach(function (s) {
+    let p = 0;
+    drawnLetters.forEach(function (L) { if (L === s.name) p += 0.16; });
+    if (drawnLetters.length && drawnLetters[drawnLetters.length - 1] === s.name) p += 0.30;
+    const want = (1 - s.conf) - p * boost;
+    if (want > bestWant) { bestWant = want; best = s; }
+  });
+  return best.name;
+}
 
 // The letter selector in the classroom: blank value is her
 // choice (her least-sure letter); the rest are the letters she
@@ -2378,8 +2459,10 @@ function paintDrawSel() {
   if (prev && brain.classes.indexOf(prev) >= 0) sel.value = prev;
 }
 
-// She draws one letter. Returns { target, pic } - the finished
-// drawing - or null if she has no lessons of the letter.
+// She draws one letter. Returns { target, pic, blended, blendN }
+// - the finished drawing, whether it is her blend (and of how
+// many lessons) or a fallback copy - or null if she has no
+// lessons of the letter.
 function juniperDraw(target) {
   const k = brain.classes.indexOf(target);
   if (k < 0) return null;
@@ -2387,16 +2470,44 @@ function juniperDraw(target) {
   if (!exs.length) return null;
   drawAttempt++;
   const dice = makeDice(7919 + drawAttempt * 131 + brain.rounds);
-  // Her most-believed lessons of this letter, and the dice's pick
-  // among the near-ties.
+  // Her most-believed lessons of this letter (the near-tie pool,
+  // best first), scored by her real forward pass.
   let bestScore = -1;
   const scored = exs.map(function (ex) {
     const s = brain.think(ex.pic).scores[k];
     if (s > bestScore) bestScore = s;
     return { pic: ex.pic, s: s };
   });
-  const pool = scored.filter(function (o) { return o.s >= bestScore - 0.02; });
-  const model = pool[Math.floor(dice() * pool.length)].pic;
+  const pool = scored.filter(function (o) { return o.s >= bestScore - 0.02; })
+    .sort(function (a, b) { return b.s - a.s; });
+  // THE BLEND (v3.6): her own version of the letter, merged
+  // from her BLEND_K best lessons - the dice shuffles the pool
+  // (all near-equals to her) and the first BLEND_K vote square
+  // by square. If she has fewer than two lessons of the letter
+  // there is nothing to blend.
+  let blendPic = null, blendN = 0;
+  if (pool.length >= 2) {
+    const shuffled = pool.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(dice() * (i + 1));
+      const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+    }
+    const set = shuffled.slice(0, Math.min(BLEND_K, shuffled.length));
+    blendN = set.length;
+    blendPic = new Array(CELLS).fill(0);
+    for (let c = 0; c < CELLS; c++) {
+      let n = 0;
+      set.forEach(function (o) { if (o.pic[c] === 1) n++; });
+      if (n >= Math.ceil(blendN * BLEND_VOTE)) blendPic[c] = 1;
+    }
+    // The honest guards: a blend that IS one of her lessons is
+    // a copy, and a blend she reads as some other letter is no
+    // drawing of this one - either way, this draw falls back.
+    const isCopy = exs.some(function (ex) { return ex.pic.join('') === blendPic.join(''); });
+    if (isCopy || brain.guess(blendPic).name !== target) blendPic = null;
+  }
+  const blended = blendPic !== null;
+  const model = blended ? blendPic : pool[Math.floor(dice() * pool.length)].pic;
   // Build it up in her confidence order.
   const pic = new Array(CELLS).fill(0);
   const remaining = [];
@@ -2431,7 +2542,7 @@ function juniperDraw(target) {
     cur = brain.think(pic).scores[k];
     remaining.splice(pickN, 1);
   }
-  return { target: target, pic: pic };
+  return { target: target, pic: pic, blended: blended, blendN: blended ? blendN : 0 };
 }
 
 document.getElementById('drawBtn').onclick = function () {
@@ -2450,12 +2561,12 @@ document.getElementById('drawBtn').onclick = function () {
   }
   let target = document.getElementById('drawLetterSel').value;
   if (!target || brain.classes.indexOf(target) < 0) {
-    let weak = stats[0];
-    stats.forEach(function (s) { if (s.conf < weak.conf) weak = s; });
-    target = weak.name;
+    target = herChoiceDrawTarget(stats);
   }
   const drawn = juniperDraw(target);
   if (!drawn) { say('She has no lessons of ' + target + ' to draw from yet.'); return; }
+  drawnLetters.push(target);
+  if (drawnLetters.length > 12) drawnLetters.shift();
   brain.noteEngagement();
   brain.noteActivity('play:draw');
   brain.feel({ excitement: 3, curiosity: 3, playfulness: 4, boredom: -6 });
@@ -2485,7 +2596,9 @@ document.getElementById('drawBtn').onclick = function () {
   const st = stats.filter(function (s) { return s.name === target; })[0];
   const fills = examples.map(function (ex) { return ex.pic.reduce(function (a, b) { return a + b; }, 0); });
   const fillNow = drawn.pic.reduce(function (a, b) { return a + b; }, 0);
-  report.textContent = 'She drew a ' + target + ' — the example of it she believes in most, laid down in her own confidence order (' +
+  report.textContent = 'She drew a ' + target + ' — ' + (drawn.blended
+    ? 'her own version: a blend of her best ' + drawn.blendN + ' lessons of it, not a copy of any single one, laid down in her own confidence order ('
+    : 'the example of it she believes in most, laid down in her own confidence order (') +
     fillNow + ' squares; her lessons run from ' + Math.min.apply(null, fills) + ' to ' + Math.max.apply(null, fills) +
     ' squares, so it sits inside her own range). On the finished drawing she scores ' + target + ' at ' +
     Math.round(g.scores[brain.classes.indexOf(target)] * 100) + '%' +
