@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
+  BABY BRAIN v3.3.1
+  v3.3.1 (2026-12-08, hosting fix): HOSTED SEEDING. The hosted page
+  ships with her current save beside it (juniper-save.json), but
+  until now the page only ever read this device's own storage — so
+  on a brand-new phone she woke up a newborn and the save file sat
+  unread. Now, at wake-up, if this device holds no real life of
+  hers yet (no practice rounds, no lessons, no words — an empty
+  store or a still-newborn one), she fetches the save file beside
+  the page and loads it exactly the way Import loads a save, then
+  stores it on the device so she lives here from then on. A device
+  where she already has a life is never overwritten, and a failed
+  fetch (offline first open) leaves her quietly newborn — she can
+  still be seeded on a later online open while she is a newborn.
+  Nothing else changes: her brain, feelings, loves, word brain and
+  save format are v3.3 exactly.
   BABY BRAIN v3.3
   v3.3 (2026-12-08, Jakson's direction — one feelings refinement on
   top of v3.2): REPETITION BREEDS BOREDOM. v3.2 made engagement
@@ -2235,6 +2250,43 @@ setInterval(function () { brain.idleTick(); remember(); }, 30000);
 wakeUp();
 paintGrid();
 remember();
+// ---------------- Hosted seeding (v3.3.1 graft) ----------------
+// When this page is hosted beside her published save file
+// (juniper-save.json, shipped next to the page), a device that has
+// never met her — or whose stored brain is still a newborn: no
+// practice rounds, no letter lessons, no words — wakes her WITH
+// her memories from that file, loaded exactly the way the Import
+// button loads a save (loadMind + lessons + word side + derive),
+// then remembered() onto this device so she lives here from now
+// on. A device where she already has a real life is NEVER
+// overwritten. If the file cannot be fetched (an offline first
+// open, or the page running from a lone file), she simply wakes
+// newborn-quiet — no error — and can still be seeded on a later
+// online open for as long as she is still a newborn by the rule
+// above.
+function isNewbornLife() {
+  return brain.rounds === 0 && wordBrain.rounds === 0 &&
+    examples.length === 0 && wordWords.length === 0;
+}
+function seedFromHostedSave() {
+  if (!isNewbornLife()) return; // she already lives on this device
+  if (typeof fetch !== 'function') return;
+  fetch('juniper-save.json').then(function (r) {
+    if (!r.ok) throw new Error('hosted save not reachable');
+    return r.json();
+  }).then(function (data) {
+    if (!data || typeof data.mind !== 'string') return;
+    if (!isNewbornLife()) return; // she gained a life while it loaded
+    brain.loadMind(data.mind);
+    examples = convertExamplesToCurrent(data.examples || []);
+    loadWordSide(data);
+    brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
+    newSinceTrain = 0;
+    remember();
+    say('She woke up with her memories intact: ' + brain.rounds + ' rounds old, knows ' + brain.classes.join(', ') + '.');
+  }).catch(function (e) { console.log('Juniper: no hosted save seeded (' + e.message + ')'); });
+}
+seedFromHostedSave();
 </script>
 <div id="installWrap">
   <button id="installBtn" type="button">📲 Install Juniper</button>
