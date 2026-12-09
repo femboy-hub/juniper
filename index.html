@@ -5,7 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
-  BABY BRAIN v3.4
+  BABY BRAIN v3.5
+  v3.5 (2026-12-08, "Juniper draws"): SHE draws a letter now, and
+  Jakson corrects her. The drawing is hers end to end: of all her
+  lessons of the letter, her brain scores each with its real
+  forward pass and the one she believes in most is the picture she
+  tries to draw (lessons within 0.02 of that best score are her
+  near-ties, and a seeded dice picks among them, so pressing Draw
+  again can give her a second, different attempt). From a blank
+  grid she lays the model's squares down one at a time, each step
+  adding the square whose arrival most raises her confidence for
+  the letter - her own confidence order - until the picture she
+  believes in is complete, so a drawing's fill is always one of
+  her own lessons' fills. Why a model from her lessons instead of
+  a free-roaming greedy? Measured on her real brain (v3.5
+  verification report): her weights are saturated, so a free
+  greedy reaches full confidence in one to three squares and
+  every further square ties at no gain - a speck, or, forced to
+  her fill budget, scattered static only she can read. Her belief
+  in a letter lives in the whole example she trusts most, so she
+  draws THAT. Her verdict on the finished drawing is her real
+  guess, announced in her own words with its real runner-up, so a
+  close I-versus-J shows in her own sentence. The correction loop
+  is the point: the drawing stays on the editable grid - "That's
+  right" teaches it exactly as it stands through teachWith (the
+  real teach path), or Jakson edits the grid and teaches the
+  fixed drawing under any name through the ordinary Teach button
+  and name chips (also the real path). Nothing about a drawing is
+  saved; only lessons he actually teaches persist, as ordinary
+  lessons. Feelings: drawing notes 'play:draw' in the sameness
+  system and flows through feel(), repetition-scaled like
+  everything else; being told her drawing is right adds a small
+  pride movement at practice-record magnitudes. NO new dials, NO
+  new love targets, NO saved-format change: draw state is
+  session-only, like the activity trail.
   v3.4 (2026-12-08, "Juniper's pick"): a button that lets HER choose
   what happens next. The choice comes from her own state, never from
   dice and never from a fixed rotation: juniperChoose() reads her
@@ -335,6 +368,7 @@
     <div class="bar-row">✏️ Love of writing — <span id="loveWritingNum">15</span><div class="bar-track"><div class="bar-fill" id="loveWritingFill" style="width:15%"></div></div></div>
     <div class="bar-row">🌱 Love of learning — <span id="loveLearningNum">20</span><div class="bar-track"><div class="bar-fill" id="loveLearningFill" style="width:20%"></div></div></div>
   </div>
+  <p class="small">New in v3.5: <b>Juniper draws.</b> She can draw a letter herself now: she picks the example of it she believes in most (her brain scores every lesson she has of it) and lays it down square by square in her own confidence order, then tells you how sure she is — runner-up and all, so a close call between I and J shows in her own words. Then correct her: <b>“That's right”</b> files her drawing as a lesson exactly as it stands, or fix the drawing right on the grid and teach it under its right name. Drawing counts as an activity like any other, so draw-spam wears out like any repeated drill.</p>
   <p class="small">New in v3.4: <b>Juniper's pick.</b> Press the &#x1FAF5; button in the classroom and SHE chooses what happens next - from how she actually feels and what she actually knows: the letter she's least sure of, a favourite letter she's good at, her words, or she'll put one of her own drawings on the grid and ask you to teach her. Nothing is random and nothing is a fixed rotation - if she's bored she leans toward something she hasn't done lately, and if she's curious she leans toward the letter that mixes her up most. The pick counts as an activity like any other, so mashing it wears out just like any repeated drill.</p>
 <p class="small">New in v3.3: <b>she can get bored of the same thing now.</b> Doing things with her relieves her boredom — but only while they're still fresh to her. Drill the identical thing over and over and each repeat relieves her less, until more of the same starts boring her again even while she's busy. Mix it up — a different letter, a new word, a different kind of practice — and she's content again. Just like anyone.</p>
   <p class="small">New in v3.2: <b>her feelings were fixed, and love works the way love works now.</b> Boredom used to be a trap — it only ever climbed, so she sat at bored stiff forever; now doing things with her actually relieves it, and only being left idle brings it back. And there is <b>no single love dial</b> anymore: she has a separate love for <b>Jakson</b> and for <b>Aspen</b> (grown only by time spent with each of you — never by scores), a love of <b>writing</b> (her letters and words — grown by writing going well, cooled a little when it frustrates her), and a love of <b>learning</b> itself. Loving one thing more never raises any other. Old saves keep everything: the old single love value becomes her love for Jakson (those sessions were his), and her writing/learning loves are worked out from what she has actually lived. One honest note: with writing as her only subject so far, her two group loves move together — they will only separate when she gains another subject. A love of literature may come one day, when she has actually read stories; it is not faked up in advance.</p>
@@ -374,6 +408,12 @@
       <div style="margin-top:10px">
         <button id="pickBtn">🫵 Juniper's pick — let her choose</button>
         <p class="small" id="pickReport">Sometimes she knows what she wants to do next. Press it and she'll pick for herself — and say why, right here.</p>
+      </div>
+      <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
+        <button id="drawBtn">✏️ Juniper draws — let her draw a letter</button>
+        <p class="small" style="margin:6px 0 2px 0">Which letter? <select id="drawLetterSel"></select></p>
+        <p class="small" id="drawReport">Press it and she draws a letter herself — the example of it she believes in most, laid down in her own confidence order — and tells you how sure she is. Then correct her: “That's right” if she nailed it, or fix the drawing on the grid and teach it under its right name.</p>
+        <button class="soft" id="drawAcceptBtn" style="display:none">✓ That's right</button>
       </div>
       <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
         <button id="demoBtn">▶️ Watch Aspen teach her J · T · S</button>
@@ -1480,6 +1520,7 @@ function vitals() {
   });
   document.getElementById('trainBtn').textContent =
     '🏋️ Train — 300 practice rounds' + (newSinceTrain > 0 ? ' (' + newSinceTrain + ' new waiting)' : '');
+  paintDrawSel();
 }
 
 // Show her inner judges' detectors — what each one has learned to look for.
@@ -2264,6 +2305,221 @@ document.getElementById('pickBtn').onclick = function () {
     paintGrid();
     document.getElementById('guessBtn').click();
   }
+  remember();
+};
+
+
+// ---------------- Juniper draws (v3.5) ----------------
+// She draws a letter herself, and Jakson corrects her. How she
+// draws, in full (the header comment has the short version):
+//   * THE MODEL: of all her lessons of the letter, her brain
+//     scores each one with its real forward pass, and the one she
+//     believes in most (the highest score for the letter) is the
+//     picture she tries to draw. Lessons within 0.02 of that best
+//     score are her near-ties; a seeded dice picks among them, so
+//     pressing Draw again can give her a second, different
+//     attempt - the seed moves with every press and with her age.
+//   * THE DRAWING: from a blank grid she adds the model's squares
+//     one at a time, each step adding the square whose arrival
+//     most raises her confidence for the letter (her real forward
+//     pass on the part-drawn picture; ties go to the same dice).
+//     Once no remaining square raises her confidence at all - her
+//     weights are saturated, so this comes quickly - the rest of
+//     her believed picture goes down in the dice's order: she
+//     already believes it, the remaining strokes just finish the
+//     shape. She stops when the picture is complete, so a
+//     drawing's fill is always one of her own lessons' fills,
+//     inside her lesson book's fill range by construction.
+//   * WHY A MODEL AT ALL: measured on her real brain (see the
+//     v3.5 verification report), a free greedy over the whole grid
+//     reaches full confidence in one to three squares and ties at
+//     no gain everywhere after - a speck, or, forced on to her
+//     fill budget, scattered static that only she can read. Her
+//     belief in a letter does not live in any single square; it
+//     lives in the whole example she trusts most. So she draws
+//     THAT, in her own confidence order, and her verdict on the
+//     finished drawing - her real guess, with its real runner-up -
+//     is what she announces.
+//   * THE CORRECTION is the point of the feature: the drawing
+//     stays on the editable grid. "That's right" teaches it
+//     exactly as it stands through teachWith - the real teach
+//     path. Or Jakson edits the grid himself and teaches the
+//     fixed drawing under any name with the ordinary Teach button
+//     or name chips - also the real path. Nothing about a drawing
+//     is saved; only lessons he actually teaches persist, as
+//     ordinary lessons afterwards.
+// Feelings follow the established pattern exactly: drawing notes
+// 'play:draw' in the sameness system and its feelings flow
+// through feel(), repetition-scaled like everything else -
+// draw-spam wears out exactly like a repeated drill. Being told
+// her drawing is right adds a small pride movement (practice-
+// record magnitudes). NO new dials, NO new love targets, NO
+// saved-format change: the draw state below is session-only,
+// like the activity trail.
+let drawAttempt = 0;   // how many times she has drawn this session (moves the dice)
+let drawTarget = null; // the letter she last drew
+let drawnPic = null;   // her last drawing, exactly as she left it
+
+// The letter selector in the classroom: blank value is her
+// choice (her least-sure letter); the rest are the letters she
+// knows. Rebuilt when her classes change, keeping Jakson's
+// current selection wherever it survives.
+let drawSelKey = '';
+function paintDrawSel() {
+  const sel = document.getElementById('drawLetterSel');
+  if (!sel) return;
+  const key = brain.classes.join(',');
+  if (key === drawSelKey) return;
+  drawSelKey = key;
+  const prev = sel.value;
+  let html = '<option value="">Her choice — her least-sure letter</option>';
+  brain.classes.forEach(function (name) { html += '<option value="' + name + '">' + name + '</option>'; });
+  sel.innerHTML = html;
+  if (prev && brain.classes.indexOf(prev) >= 0) sel.value = prev;
+}
+
+// She draws one letter. Returns { target, pic } - the finished
+// drawing - or null if she has no lessons of the letter.
+function juniperDraw(target) {
+  const k = brain.classes.indexOf(target);
+  if (k < 0) return null;
+  const exs = examples.filter(function (ex) { return ex.label === target; });
+  if (!exs.length) return null;
+  drawAttempt++;
+  const dice = makeDice(7919 + drawAttempt * 131 + brain.rounds);
+  // Her most-believed lessons of this letter, and the dice's pick
+  // among the near-ties.
+  let bestScore = -1;
+  const scored = exs.map(function (ex) {
+    const s = brain.think(ex.pic).scores[k];
+    if (s > bestScore) bestScore = s;
+    return { pic: ex.pic, s: s };
+  });
+  const pool = scored.filter(function (o) { return o.s >= bestScore - 0.02; });
+  const model = pool[Math.floor(dice() * pool.length)].pic;
+  // Build it up in her confidence order.
+  const pic = new Array(CELLS).fill(0);
+  const remaining = [];
+  model.forEach(function (v, i) { if (v === 1) remaining.push(i); });
+  let cur = brain.think(pic).scores[k];
+  while (remaining.length) {
+    let bestGain = -Infinity;
+    const gains = [];
+    for (let n = 0; n < remaining.length; n++) {
+      const c = remaining[n];
+      pic[c] = 1;
+      const g = brain.think(pic).scores[k] - cur;
+      pic[c] = 0;
+      gains.push(g);
+      if (g > bestGain) bestGain = g;
+    }
+    if (bestGain <= 1e-9) {
+      // No remaining square raises her confidence - she already
+      // believes this picture. The rest goes down in the dice's
+      // order, just finishing the shape she believes in.
+      for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(dice() * (i + 1));
+        const tmp = remaining[i]; remaining[i] = remaining[j]; remaining[j] = tmp;
+      }
+      remaining.forEach(function (c) { pic[c] = 1; });
+      break;
+    }
+    const tied = [];
+    for (let n = 0; n < remaining.length; n++) if (gains[n] >= bestGain - 1e-9) tied.push(n);
+    const pickN = tied[Math.floor(dice() * tied.length)];
+    pic[remaining[pickN]] = 1;
+    cur = brain.think(pic).scores[k];
+    remaining.splice(pickN, 1);
+  }
+  return { target: target, pic: pic };
+}
+
+document.getElementById('drawBtn').onclick = function () {
+  const report = document.getElementById('drawReport');
+  const acceptBtn = document.getElementById('drawAcceptBtn');
+  const stats = letterStats();
+  if (!stats.length) {
+    brain.noteEngagement();
+    brain.noteActivity('play:draw');
+    brain.feel({ excitement: 3, curiosity: 4, playfulness: 2, boredom: -3 });
+    say('Draw for you? I don\'t know any letters yet — teach me one first.');
+    report.textContent = 'Her drawing: she has no letters to draw yet. Teach her something first, then let her draw it.';
+    acceptBtn.style.display = 'none';
+    remember();
+    return;
+  }
+  let target = document.getElementById('drawLetterSel').value;
+  if (!target || brain.classes.indexOf(target) < 0) {
+    let weak = stats[0];
+    stats.forEach(function (s) { if (s.conf < weak.conf) weak = s; });
+    target = weak.name;
+  }
+  const drawn = juniperDraw(target);
+  if (!drawn) { say('She has no lessons of ' + target + ' to draw from yet.'); return; }
+  brain.noteEngagement();
+  brain.noteActivity('play:draw');
+  brain.feel({ excitement: 3, curiosity: 3, playfulness: 4, boredom: -6 });
+  drawing = drawn.pic.slice();
+  drawTarget = target;
+  drawnPic = drawn.pic.slice();
+  paintGrid();
+  hideAnswer();
+  // Her verdict on her own drawing: her real guess, announced in
+  // her own words - and remembered the way an Ask answer is, so
+  // teaching the drawing next also tells her whether she was
+  // right about it (see teachWith).
+  const g = brain.guess(drawing);
+  lastGuess = { pic: drawing.slice(), name: g.name, sure: g.scores.length ? Math.max.apply(null, g.scores) : 0 };
+  const order = g.scores.map(function (s, i) { return [s, i]; }).sort(function (a, b) { return b[0] - a[0]; });
+  const topName = brain.classes[order[0][1]];
+  const topScore = order[0][0];
+  const secondName = order.length > 1 ? brain.classes[order[1][1]] : null;
+  const secondScore = order.length > 1 ? order[1][0] : 0;
+  if (topName === target && topScore - secondScore >= 0.15) {
+    say('I drew ' + target + ' — I\'m ' + Math.round(topScore * 100) + '% sure that\'s a ' + target + '.');
+  } else if (topName === target) {
+    say('I drew ' + target + '… but it might be ' + secondName + '?');
+  } else {
+    say('I tried to draw ' + target + '… but even to me it looks more like ' + topName + '.');
+  }
+  const st = stats.filter(function (s) { return s.name === target; })[0];
+  const fills = examples.map(function (ex) { return ex.pic.reduce(function (a, b) { return a + b; }, 0); });
+  const fillNow = drawn.pic.reduce(function (a, b) { return a + b; }, 0);
+  report.textContent = 'She drew a ' + target + ' — the example of it she believes in most, laid down in her own confidence order (' +
+    fillNow + ' squares; her lessons run from ' + Math.min.apply(null, fills) + ' to ' + Math.max.apply(null, fills) +
+    ' squares, so it sits inside her own range). On the finished drawing she scores ' + target + ' at ' +
+    Math.round(g.scores[brain.classes.indexOf(target)] * 100) + '%' +
+    (secondName ? ', with ' + secondName + ' next at ' + Math.round(secondScore * 100) + '%' : '') +
+    (st ? '. For scale: across all her ' + target + ' lessons she averages ' + Math.round(st.conf * 100) +
+      '% sure — this is the ' + target + ' she trusts most, not her everyday one.' : '') +
+    ' If she nailed it, press “That\'s right”. If she didn\'t, fix the drawing right on the grid and teach it with its right name — that correction is the lesson she learns most from.';
+  acceptBtn.textContent = '✓ That\'s right — teach her this drawing as ' + target;
+  acceptBtn.style.display = '';
+  remember();
+};
+
+document.getElementById('drawAcceptBtn').onclick = function () {
+  const report = document.getElementById('drawReport');
+  const acceptBtn = document.getElementById('drawAcceptBtn');
+  if (!drawTarget || !drawnPic) { acceptBtn.style.display = 'none'; return; }
+  if (drawing.join('') !== drawnPic.join('')) {
+    // The grid was edited after she drew - it is not quite her
+    // drawing anymore, so "as it stands" no longer applies. The
+    // fix route (edit, then teach under the right name) is the
+    // honest one from here.
+    say('The drawing changed since she drew it — teach the fixed version with its right name, so it gets the name you mean.');
+    report.textContent = 'That drawing isn\'t quite hers anymore — it was edited after she drew it. Teach it with the Teach button or the name chips, under the name it should have, and it becomes her lesson as corrected.';
+    acceptBtn.style.display = 'none';
+    drawTarget = null; drawnPic = null;
+    return;
+  }
+  const target = drawTarget;
+  lastGuess = null; // her drawing's verdict is settled here, not by the ask machinery
+  teachWith(target); // the real teach path - the drawing becomes an ordinary lesson
+  brain.feel({ pride: 4, excitement: 3, happiness: 2 }); // told her drawing was right - practice-record magnitudes
+  acceptBtn.style.display = 'none';
+  report.textContent = 'You told her her ' + target + ' was right, and it went into her lessons exactly as she drew it. Press Juniper draws again and she may draw it a little differently — she has more than one attempt in her.';
+  drawTarget = null; drawnPic = null;
   remember();
 };
 
