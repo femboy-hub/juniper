@@ -5,7 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
-  BABY BRAIN v3.3.1
+  BABY BRAIN v3.4
+  v3.4 (2026-12-08, "Juniper's pick"): a button that lets HER choose
+  what happens next. The choice comes from her own state, never from
+  dice and never from a fixed rotation: juniperChoose() reads her
+  per-letter confidence (her brain's average say-so score for the
+  right letter over her own lessons of it, plus how often she gets
+  them right and what she confuses them with), her curiosity and
+  boredom dials, her love of writing, her word brain's scores, and
+  the v3.3 activity trail - things she just did are pushed down,
+  harder when she is bored. Candidates: drill the letter she is
+  least sure of, revisit a letter she is strong at and loves,
+  practise her words, ask how a word goes, or put one of her own
+  drawings on the grid and ask to be taught it. She announces the
+  pick in her own plain words, then the picked thing runs through
+  the page's REAL handlers (the practice path, the word buttons,
+  the Ask button - nothing is simulated). The pick notes itself
+  'play:herpick' in the sameness system and its feelings flow
+  through feel() like everything else, so bare repeated picks wear
+  out exactly like a repeated drill. NO new dials, NO new love
+  targets, NO saved-format change: pick history (lastPick) is
+  session-only, like the activity trail, so every older save loads
+  unchanged. One bookkeeping note: a focused letter drill runs
+  Brain.practice on that letter's lessons (the real practice path),
+  and afterwards her book-wide score memory (lastScore / bestScore)
+  is re-derived from her whole book, because those two numbers have
+  always meant her whole book; during the drill itself, her score
+  memory is pointed at the drill's own starting line, so the session
+  is judged against the letter's own before - never her whole book.
   v3.3.1 (2026-12-08, hosting fix): HOSTED SEEDING. The hosted page
   ships with her current save beside it (juniper-save.json), but
   until now the page only ever read this device's own storage — so
@@ -308,7 +335,8 @@
     <div class="bar-row">✏️ Love of writing — <span id="loveWritingNum">15</span><div class="bar-track"><div class="bar-fill" id="loveWritingFill" style="width:15%"></div></div></div>
     <div class="bar-row">🌱 Love of learning — <span id="loveLearningNum">20</span><div class="bar-track"><div class="bar-fill" id="loveLearningFill" style="width:20%"></div></div></div>
   </div>
-  <p class="small">New in v3.3: <b>she can get bored of the same thing now.</b> Doing things with her relieves her boredom — but only while they're still fresh to her. Drill the identical thing over and over and each repeat relieves her less, until more of the same starts boring her again even while she's busy. Mix it up — a different letter, a new word, a different kind of practice — and she's content again. Just like anyone.</p>
+  <p class="small">New in v3.4: <b>Juniper's pick.</b> Press the &#x1FAF5; button in the classroom and SHE chooses what happens next - from how she actually feels and what she actually knows: the letter she's least sure of, a favourite letter she's good at, her words, or she'll put one of her own drawings on the grid and ask you to teach her. Nothing is random and nothing is a fixed rotation - if she's bored she leans toward something she hasn't done lately, and if she's curious she leans toward the letter that mixes her up most. The pick counts as an activity like any other, so mashing it wears out just like any repeated drill.</p>
+<p class="small">New in v3.3: <b>she can get bored of the same thing now.</b> Doing things with her relieves her boredom — but only while they're still fresh to her. Drill the identical thing over and over and each repeat relieves her less, until more of the same starts boring her again even while she's busy. Mix it up — a different letter, a new word, a different kind of practice — and she's content again. Just like anyone.</p>
   <p class="small">New in v3.2: <b>her feelings were fixed, and love works the way love works now.</b> Boredom used to be a trap — it only ever climbed, so she sat at bored stiff forever; now doing things with her actually relieves it, and only being left idle brings it back. And there is <b>no single love dial</b> anymore: she has a separate love for <b>Jakson</b> and for <b>Aspen</b> (grown only by time spent with each of you — never by scores), a love of <b>writing</b> (her letters and words — grown by writing going well, cooled a little when it frustrates her), and a love of <b>learning</b> itself. Loving one thing more never raises any other. Old saves keep everything: the old single love value becomes her love for Jakson (those sessions were his), and her writing/learning loves are worked out from what she has actually lived. One honest note: with writing as her only subject so far, her two group loves move together — they will only separate when she gains another subject. A love of literature may come one day, when she has actually read stories; it is not faked up in advance.</p>
   <p class="small">New in v3.1: <b>she is learning WORDS now</b> — a second, separate little brain that learns words as letter sequences from typed text. It guesses what letter comes next, and it can judge whether a typed string looks like a real word she has been taught the shape of. Her picture brain is completely untouched by it: same eyes, same lessons, same feelings (the two brains share only her mood). Teach her words in the <b>Her words</b> panel below. Old brain files still load exactly as before — they simply wake up with a newborn word brain.</p>
   <p class="small">New in v3.0: <b>sharper eyes and a bigger brain</b> — a 14x14 drawing grid (196 squares instead of 49) and 32 inner judges instead of 16. An experiment raced the sizes on the same lessons and the same exam she had never seen: the old size read 33% of brand-new handwriting styles; this size reads about 79%. Bigger judges beyond 32 were tried and added nothing but slower practice, so 32 is where she stopped. Brains saved by any older page still load here — old lessons are blown up square-by-square (each old square becomes a neat 2x2 block) and her old knowledge carries across exactly.</p>
@@ -342,6 +370,10 @@
       <p class="small" id="trainReport">She hasn't practiced yet.</p>
       <div style="margin-top:6px">
         <button class="soft" id="tidyBtn">🧹 Remove duplicate lessons</button>
+      </div>
+      <div style="margin-top:10px">
+        <button id="pickBtn">🫵 Juniper's pick — let her choose</button>
+        <p class="small" id="pickReport">Sometimes she knows what she wants to do next. Press it and she'll pick for herself — and say why, right here.</p>
       </div>
       <div style="margin-top:14px; border-top:2px solid #fdeef1; padding-top:12px">
         <button id="demoBtn">▶️ Watch Aspen teach her J · T · S</button>
@@ -2020,6 +2052,220 @@ document.getElementById('answerClose').onclick = function () {
   document.getElementById('answerBar').style.display = 'none';
 };
 function hideAnswer() { document.getElementById('answerBar').style.display = 'none'; }
+
+// ---------------- Juniper's pick (v3.4) ----------------
+// She chooses what happens next. The choice is computed from her own
+// real state by juniperChoose() - no dice, no fixed rotation:
+//   * per-letter confidence: for each letter, the average score her
+//     brain gives the RIGHT answer over her own lessons of it, plus
+//     how often she actually gets them right, and what she confuses
+//     them with when she's wrong;
+//   * her curiosity dial leans her toward the letter that mixes her
+//     up most; her boredom leans her AWAY from whatever she just did
+//     (the v3.3 activity trail), harder the more bored she is;
+//   * her love of writing leans her back toward a letter she is
+//     strong at - the one that makes her feel good at this;
+//   * her word brain's scores offer the word candidates.
+// The winning candidate is announced in her own plain words, then run
+// through the page's REAL handlers: a letter pick drills that
+// letter's lessons through Brain.practice (the practice path), a
+// word pick clicks the word buttons, an ask pick puts one of her own
+// drawings on the grid and clicks Ask. The pick itself notes
+// 'play:herpick' in the sameness system and its feelings flow through
+// feel(), repetition-scaled like everything else - pressing pick
+// over and over with nothing real happening wears out exactly like
+// any repeated drill. Pick history (lastPick) is session-only, like
+// the activity trail: nothing new is saved.
+let lastPick = null;
+
+// Her per-letter report card, straight from her brain's own outputs
+// over her own lessons: confidence (average score for the right
+// letter), accuracy (how often she actually gets them right), and
+// the letter she most often confuses them with.
+function letterStats() {
+  const stats = [];
+  brain.classes.forEach(function (name, k) {
+    const exs = examples.filter(function (ex) { return ex.label === name; });
+    if (exs.length === 0) return;
+    let confSum = 0, right = 0; const wrong = {};
+    exs.forEach(function (ex) {
+      confSum += brain.think(ex.pic).scores[k];
+      const g = brain.guess(ex.pic);
+      if (g.name === name) right++;
+      else if (g.name) wrong[g.name] = (wrong[g.name] || 0) + 1;
+    });
+    let confusedWith = null, cw = 0;
+    Object.keys(wrong).forEach(function (w) { if (wrong[w] > cw) { cw = wrong[w]; confusedWith = w; } });
+    stats.push({ name: name, n: exs.length, conf: confSum / exs.length,
+      acc: right / exs.length, confusedWith: confusedWith });
+  });
+  return stats;
+}
+
+// The selection rule. Every candidate gets a "want" score; the
+// highest want wins (ties go to the earliest candidate listed, so
+// the choice is fully determined by her state):
+//   weak letter drill : 0.30 + 0.75 x uncertainty x (0.6 + 0.4 x
+//                       curiosity/100) - uncertainty is 1 minus her
+//                       confidence in her least-sure letter;
+//   strong letter     : 0.15 + 0.50 x (Writing love / 100) x her
+//     revisit           confidence in her best letter (only offered
+//                       when that confidence is at least 0.75);
+//   word practice     : 0.25 + 0.55 x (1 - her word test score);
+//   word ask          : 0.15 + 0.45 x (1 - the word-shape score of
+//                       her least-sure word);
+//   picture ask       : 0.20 + 0.50 x uncertainty x the curiosity
+//                       pull above (she shows her most torn drawing
+//                       of her weakest letter and asks to be taught).
+// When her curiosity is 70 or more, the weak-letter and picture-ask
+// wants are multiplied by 1.2 - a curious Juniper goes looking for
+// the thing that mixes her up. Every candidate is then PENALISED for
+// recency: -0.16 for each time its activity key appears in the
+// activity trail (her last 12 activities), -0.30 more if it is the
+// very last thing she did, and -0.25 if it is the same pick (same
+// kind, same target) as her last pick. When her boredom is 70 or
+// more, all penalties are multiplied by 1.6 - a bored Juniper is
+// pushed much harder toward something she hasn't done lately.
+function juniperChoose() {
+  const m = brain.mood;
+  const stats = letterStats();
+  const teachWords = wordTeachList();
+  const boredBoost = m.boredom >= 70 ? 1.6 : 1;
+  const curiousBoost = m.curiosity >= 70 ? 1.2 : 1;
+  function penalty(key, kind, target) {
+    let p = 0;
+    brain.actTrail.forEach(function (k) { if (k === key) p += 0.16; });
+    if (brain.lastActKey === key) p += 0.30;
+    if (lastPick && lastPick.kind === kind && lastPick.target === target) p += 0.25;
+    return p * boredBoost;
+  }
+  const cands = [];
+  if (stats.length) {
+    let weak = stats[0], strong = stats[0];
+    stats.forEach(function (s) {
+      if (s.conf < weak.conf) weak = s;
+      if (s.conf > strong.conf) strong = s;
+    });
+    const u = 1 - weak.conf;
+    const pull = 0.6 + 0.4 * (m.curiosity / 100);
+    cands.push({ kind: 'weak', target: weak.name, key: 'practice:pic', stats: weak,
+      want: (0.30 + 0.75 * u * pull) * curiousBoost - penalty('practice:pic', 'weak', weak.name) });
+    if (strong.name !== weak.name && strong.conf >= 0.75) {
+      cands.push({ kind: 'strong', target: strong.name, key: 'practice:pic', stats: strong,
+        want: 0.15 + 0.50 * (brain.loves.groups.writing / 100) * strong.conf - penalty('practice:pic', 'strong', strong.name) });
+    }
+    // Her most torn drawing of her weakest letter: the one where her
+    // top two answers are closest together.
+    let torn = null, tornMargin = Infinity;
+    examples.forEach(function (ex) {
+      if (ex.label !== weak.name) return;
+      const sc = brain.think(ex.pic).scores.slice().sort(function (a, b) { return b - a; });
+      const margin = sc.length > 1 ? sc[0] - sc[1] : 1;
+      if (margin < tornMargin) { tornMargin = margin; torn = ex; }
+    });
+    if (torn) cands.push({ kind: 'picask', target: weak.name, key: 'ask:pic', stats: weak, pic: torn.pic,
+      want: (0.20 + 0.50 * u * pull) * curiousBoost - penalty('ask:pic', 'picask', weak.name) });
+  }
+  if (teachWords.length) {
+    const wScore = wordBrain.testScore(teachWords);
+    cands.push({ kind: 'wordpractice', target: null, key: 'practice:word', wordScoreNow: wScore,
+      want: 0.25 + 0.55 * (1 - wScore) - penalty('practice:word', 'wordpractice', null) });
+    let wWeak = null, wLow = Infinity;
+    teachWords.forEach(function (w) { const s = wordBrain.wordScore(w); if (s < wLow) { wLow = s; wWeak = w; } });
+    cands.push({ kind: 'wordask', target: wWeak, key: 'ask:word', wordScoreOf: wLow,
+      want: 0.15 + 0.45 * (1 - wLow) - penalty('ask:word', 'wordask', wWeak) });
+  }
+  if (!cands.length) return { kind: 'teachme', target: null, key: null, want: 0 };
+  let best = cands[0];
+  cands.forEach(function (c) { if (c.want > best.want) best = c; });
+  return best;
+}
+
+// A letter pick drills just that letter's lessons, through the real
+// Brain.practice path (the same call the Train button makes, on the
+// letter's own lesson list). Brain.practice compares her against her
+// During the drill her score memory is pointed at the drill's own
+// starting line, so the session's feelings compare the letter's
+// before to the letter's after; afterwards her book-wide score
+// memory (lastScore / bestScore) is re-derived from her whole book,
+// because those two numbers have always meant her whole book - a
+// one-letter drill must not rewrite what "her best" means.
+function runPickDrill(choice) {
+  const subset = examples.filter(function (ex) { return ex.label === choice.target; });
+  const bookBest = brain.bestScore;
+  const subsetBefore = brain.testScore(subset);
+  // The drill is judged against ITSELF: her score memory is pointed
+  // at the drill's own starting line for the length of the session,
+  // so the feelings Brain.practice works out compare this letter's
+  // before to this letter's after - drilling her hardest letter must
+  // not read as "doing worse" just because a single letter scores
+  // lower than her whole book. Her book-wide memory is re-derived
+  // and restored immediately after (see below).
+  brain.lastScore = subsetBefore;
+  const res = brain.practice(subset, 300, 0.5);
+  const full = brain.testScore(examples);
+  brain.lastScore = full;
+  brain.bestScore = (bookBest === null) ? full : Math.max(bookBest, full);
+  newSinceTrain = 0;
+  document.getElementById('trainReport').textContent =
+    'Her pick, practised: she drilled her ' + choice.target + ' lessons for 300 rounds - on those she went from ' +
+    Math.round(res.before * 100) + '% to ' + Math.round(res.after * 100) + '% right. On her whole book she now reads ' +
+    Math.round(full * 100) + '% of her lessons right.';
+}
+
+document.getElementById('pickBtn').onclick = function () {
+  const choice = juniperChoose();
+  brain.noteEngagement();
+  brain.noteActivity('play:herpick');
+  lastPick = { kind: choice.kind, target: choice.target, key: choice.key };
+  const report = document.getElementById('pickReport');
+  if (choice.kind === 'teachme') {
+    brain.feel({ excitement: 3, curiosity: 4, playfulness: 2, boredom: -3 });
+    say('Teach me something? I don\'t know anything yet - draw me a first letter.');
+    report.textContent = 'Her pick: there is nothing for her to pick yet - no letters, no words. She asked to be taught something first.';
+    remember();
+    return;
+  }
+  brain.feel({ excitement: 4, curiosity: 3, playfulness: 3, boredom: -3 });
+  if (choice.kind === 'weak' || choice.kind === 'strong') {
+    const s = choice.stats;
+    if (choice.kind === 'weak') {
+      say(s.confusedWith
+        ? 'I want to practice ' + s.name + ' - I keep calling it ' + s.confusedWith + '.'
+        : 'I want to practice ' + s.name + ' - it still mixes me up.');
+      report.textContent = 'Her pick: practice ' + s.name + '. Of everything she knows, ' + s.name +
+        ' is the letter she is least sure of - on her own ' + s.name + ' lessons she is right ' +
+        Math.round(s.acc * 100) + '% of the time' +
+        (s.confusedWith ? ', and when she is wrong she usually says ' + s.confusedWith : '') +
+        '. She is drilling just her ' + s.name + ' lessons.';
+    } else {
+      say('Can we do ' + s.name + ' again? I\'m good at that one.');
+      report.textContent = 'Her pick: practice ' + s.name + ' - her best letter, right ' +
+        Math.round(s.acc * 100) + '% of the time on her lessons. She loves writing, and this is the letter that makes her feel good at it. She is drilling just her ' + s.name + ' lessons.';
+    }
+    runPickDrill(choice);
+  } else if (choice.kind === 'wordpractice') {
+    say('Words! Can we do words? I want to practice my words.');
+    report.textContent = 'Her pick: word practice. On her own words she gets ' +
+      Math.round(choice.wordScoreNow * 100) + '% of the next letters right - she wants them stronger. She is practising her words now.';
+    document.getElementById('wordPracticeBtn').click();
+  } else if (choice.kind === 'wordask') {
+    const prefix = choice.target.slice(0, Math.max(1, choice.target.length - 1));
+    say('What comes after \'' + prefix + '\'? I want to know how \'' + choice.target + '\' goes.');
+    report.textContent = 'Her pick: ask about a word. \'' + choice.target + '\' is the word whose shape she is least sure of (' +
+      Math.round(choice.wordScoreOf * 100) + '% word-shaped to her), so she asked what letter comes next in it. Her guesses are in the word panel.';
+    document.getElementById('wordPrefixInput').value = prefix;
+    document.getElementById('wordGuessBtn').click();
+  } else if (choice.kind === 'picask') {
+    say('Teach me this one - what is it? I keep getting it wrong.');
+    report.textContent = 'Her pick: ask you. She put one of her own ' + choice.target +
+      ' drawings on the grid - the one she is most torn about - and asked what it is. Her answer is in the box at the side; if she is wrong, teach her the drawing with its right name.';
+    drawing = choice.pic.slice();
+    paintGrid();
+    document.getElementById('guessBtn').click();
+  }
+  remember();
+};
 
 document.getElementById('saveBtn').onclick = function () {
   // Export (v1.9): download her current save — the exact babybrain-v1
