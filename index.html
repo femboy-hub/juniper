@@ -5,6 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
+  BABY BRAIN v3.7
+  v3.7 (2026-12-09, "she keeps herself teachable"): INFRASTRUCTURE
+  ONLY — the fixes from tonight's code audit of v3.6, each behind
+  its own flag so it can be tested (and switched off) on its own.
+  Her lessons, feelings, loves, word side and save format are
+  untouched, and with every flag off this page behaves exactly as
+  v3.6 did. (1) PINCH CHECK (audit Finding 1; Brain.flags.pinchCheck):
+  the December saturation rescue (divide her weights by 4) was done
+  to her save from outside, by hand, and nothing in v3.6 noticed
+  saturation returning. Now, before every practice session, she
+  gauges her own wrong lessons: if at least half of them are ones
+  where her score for the right answer has shrunk under 0.02 — the
+  zone where learnOne's correction factor (score x (1 - score))
+  rounds to nothing — she divides her picture weights by 2 (the
+  rescue, gentler), then VERIFIES her score on her own lessons is
+  exactly what it was before the halving; if it moved at all, the
+  halving is undone and she practices as she was. When it fires it
+  is logged (console + brain.lastPinch + the practice report).
+  One guard the testing added: the one-letter pick-drill runs with
+  the pinch check paused — a halving is only safe when the training
+  after it covers her whole book (a pinch followed by a 300-round
+  single-letter drill dropped a test copy's whole-book score from
+  0.829 to 0.166; see v3.7-verification-2026-12-09.md).
+  (2) MISS-REPLAY (Finding 2; Brain.flags.missReplay): practice
+  used to rehearse her whole book evenly — the lessons she has
+  mastered got the same turns as the ones she gets wrong. Now,
+  after the usual shuffled practice, she runs ONE extra pass over
+  just the lessons she was getting wrong when the session started
+  (measured fresh, before training). One pass only. (3) CENTRE BY
+  INK (Finding 4; page flag V37.centreInk): every rendered lesson
+  she owns was centred by the outside renderer before she ever saw
+  it, but a hand-drawn letter was fed to her exactly as drawn —
+  one square off-centre was a different picture to her. Now the
+  Ask button and the teach path centre a drawing by its ink first
+  (the grid on screen keeps the drawing exactly as drawn; only
+  what her brain reads / files moves). (4) TWO AUDIT BUG FIXES:
+  a one-letter pick-drill used to clear the Train button's "new
+  waiting" count for EVERY letter; the count is now kept per
+  letter and a drill clears only its own letter's share. And the
+  manual teach path gains the packs' duplicate guard (hasPic):
+  the identical picture under the same name is refused, because a
+  duplicate counts double in every practice round. Deferred on
+  purpose (audit bugs 3-6, Findings 3/5/6): the dead word-practice
+  block, tie-breaking, drill-penalty keys, the word comment, the
+  word brain's shape race, the save format — untouched here.
   BABY BRAIN v3.6
   v3.6 (2026-12-09, "buttons up top, blends, a fair choice"):
   three changes, all Jakson's asks the same night. (1) LAYOUT:
@@ -444,7 +489,7 @@
     <div class="bar-row">✏️ Love of writing — <span id="loveWritingNum">15</span><div class="bar-track"><div class="bar-fill" id="loveWritingFill" style="width:15%"></div></div></div>
     <div class="bar-row">🌱 Love of learning — <span id="loveLearningNum">20</span><div class="bar-track"><div class="bar-fill" id="loveLearningFill" style="width:20%"></div></div></div>
   </div>
-  <p class="small">New in v3.6: <b>buttons up top, a fairer choice of letter, and drawings that are her own blends.</b> The classroom buttons now sit in a tidy grid right under her name — two or three to a row — so there is no more scrolling past all her feelings to teach her (the feeling bars moved just below the classroom instead). When SHE chooses which letter to draw, she does not pick the same one every time anymore: what she just drew counts against it, the way everything she just did counts in her picks, so she moves on to another letter she is unsure of and circles back later. And a drawing is no longer a copy of her single most-believed lesson: she blends her best seven lessons of the letter — a square goes in if at least half of the seven have it — so what she draws is her own version, then she lays it down in her confidence order as before. If a blend ever comes out as something she cannot read as that letter, she falls back to her most-believed lesson for that one draw.</p>
+  <p class="small">New in v3.7: <b>she keeps herself teachable.</b> No new tricks this time — tonight's audit of her machinery found quieter problems, and this version fixes them. Her practice used to rehearse every lesson evenly; now, after the usual practice, she spends one extra pass on just the lessons she was getting wrong. Her weights slowly grow until her mistakes can barely move them (it stalled her once, and she had to be rescued by hand); now she checks for that herself before every practice and gently halves them — only after proving the halving alone doesn't change a single one of her answers. And a letter you draw her is now centred on the grid before she reads it or files it, the same treatment every printed lesson she owns already got — your drawing on screen stays exactly as you drew it. Two small honesties, too: drilling one letter no longer pretends her other new lessons were practised, and teaching her the exact same picture twice under the same name is refused instead of silently counting double.</p>
   <p class="small">New in v3.5: <b>Juniper draws.</b> She can draw a letter herself now: she picks the example of it she believes in most (her brain scores every lesson she has of it) and lays it down square by square in her own confidence order, then tells you how sure she is — runner-up and all, so a close call between I and J shows in her own words. Then correct her: <b>“That's right”</b> files her drawing as a lesson exactly as it stands, or fix the drawing right on the grid and teach it under its right name. Drawing counts as an activity like any other, so draw-spam wears out like any repeated drill.</p>
   <p class="small">New in v3.4: <b>Juniper's pick.</b> Press the &#x1FAF5; button in the classroom and SHE chooses what happens next - from how she actually feels and what she actually knows: the letter she's least sure of, a favourite letter she's good at, her words, or she'll put one of her own drawings on the grid and ask you to teach her. Nothing is random and nothing is a fixed rotation - if she's bored she leans toward something she hasn't done lately, and if she's curious she leans toward the letter that mixes her up most. The pick counts as an activity like any other, so mashing it wears out just like any repeated drill.</p>
 <p class="small">New in v3.3: <b>she can get bored of the same thing now.</b> Doing things with her relieves her boredom — but only while they're still fresh to her. Drill the identical thing over and over and each repeat relieves her less, until more of the same starts boring her again even while she's busy. Mix it up — a different letter, a new word, a different kind of practice — and she's content again. Just like anyone.</p>
@@ -591,6 +636,15 @@ class Brain {
     this.bestScore = null; // her best-ever practice score (v2.1) — beating it is a milestone: it feeds her PRIDE (v3.2 — it used to feed the old global love; performance never feeds a people love)
     this.justPracticed = false; // a drill just happened (v2.1) — the next lesson lands differently (gratitude)
     this.lastPracticeBad = false; // her last practice went badly (v2.1) — improving after it brings relief
+    // v3.7 INFRASTRUCTURE FLAGS (session/config state, deliberately
+    // NOT saved — the same treatment as the presence and repetition
+    // state above): each of the audit's machinery fixes sits behind
+    // its own flag, so it can be tested on its own and switched off
+    // without touching anything else. With both flags off, practice
+    // is v3.6's practice, step for step. The flags live on the brain
+    // (not in her mind), so loading a save never changes them.
+    this.flags = { pinchCheck: true, missReplay: true };
+    this.lastPinch = null; // what the pinch check last decided (see pinchCheck)
     const dice = makeDice(20261112);
     // w1: the knobs from her eyes to her inner judges. Start random = static.
     this.w1 = []; this.b1 = [];
@@ -910,6 +964,91 @@ class Brain {
     return base * f;
   }
 
+  // SATURATION GAUGE (v3.7, audit Finding 1): how teachable is she
+  // right now? Look only at the lessons she currently gets WRONG —
+  // the ones she most needs to learn from — and measure the
+  // correction each would actually produce. learnOne multiplies the
+  // right voter's regret by score x (1 - score); when her score for
+  // the right answer is pinned near 0, that factor rounds to
+  // nothing and the lesson cannot move her (the December saturation
+  // study measured corrections ~18,000x weaker than a newborn's on
+  // exactly those lessons, whose right-answer scores averaged
+  // 0.0076). The gauge reports how many lessons are wrong, how many
+  // of those are DEEP (right-answer score under 0.02 — corrections
+  // effectively zero), their share, and the mean correction factor.
+  saturationGauge(examples) {
+    const g = { wrong: 0, deep: 0, share: 0, meanCorr: 0 };
+    if (!examples.length || !this.classes.length) return g;
+    let corrSum = 0;
+    for (let n = 0; n < examples.length; n++) {
+      const ex = examples[n];
+      const t = this.classes.indexOf(ex.label);
+      if (t < 0) continue;
+      const out = this.think(ex.pic);
+      let best = 0;
+      for (let k = 1; k < out.scores.length; k++) if (out.scores[k] > out.scores[best]) best = k;
+      if (best === t) continue;
+      g.wrong++;
+      const s = out.scores[t];
+      corrSum += s * (1 - s);
+      if (s < 0.02) g.deep++;
+    }
+    if (g.wrong) { g.share = g.deep / g.wrong; g.meanCorr = corrSum / g.wrong; }
+    return g;
+  }
+
+  // Divide every picture weight and bias by f — the exact operation
+  // the 2026-12-08 rescue applied from outside (apply-rescale-div4).
+  rescaleWeights(f) {
+    for (let j = 0; j < this.w1.length; j++) {
+      const row = this.w1[j];
+      for (let i = 0; i < row.length; i++) row[i] /= f;
+      this.b1[j] /= f;
+    }
+    for (let k = 0; k < this.w2.length; k++) {
+      const row = this.w2[k];
+      for (let j = 0; j < row.length; j++) row[j] /= f;
+      this.b2[k] /= f;
+    }
+  }
+
+  // PINCH CHECK (v3.7, audit Finding 1): the rescue, built in as a
+  // reflex. Before a practice session, gauge her wrong lessons; if
+  // at least half of them are DEEP (the shipped floor — at full
+  // saturation in December essentially all of them were), divide
+  // her weights by 2, then VERIFY her score on her own lessons is
+  // exactly what it was before the halving. The rescue study proved
+  // a rescale can be lossless; if this one is not, it is undone
+  // from a snapshot and she practices as she was. At most one
+  // halving per practice session. What happened is recorded in
+  // this.lastPinch and logged to the console.
+  pinchCheck(examples) {
+    this.lastPinch = null;
+    if (!this.flags.pinchCheck) return null;
+    const g = this.saturationGauge(examples);
+    if (g.wrong === 0 || g.share < 0.5) {
+      this.lastPinch = { fired: false, gauge: g };
+      return this.lastPinch;
+    }
+    const snap = {
+      w1: this.w1.map(function (r) { return r.slice(); }), b1: this.b1.slice(),
+      w2: this.w2.map(function (r) { return r.slice(); }), b2: this.b2.slice()
+    };
+    const fitBefore = this.testScore(examples);
+    this.rescaleWeights(2);
+    const fitAfter = this.testScore(examples);
+    if (fitAfter !== fitBefore) {
+      this.w1 = snap.w1; this.b1 = snap.b1; this.w2 = snap.w2; this.b2 = snap.b2;
+      this.lastPinch = { fired: false, reverted: true, gauge: g, fitBefore: fitBefore, fitAfter: fitAfter };
+      if (typeof console !== 'undefined' && console.log) console.log('Juniper pinch check: rescale NOT lossless (fit ' + fitBefore + ' -> ' + fitAfter + ') — undone, practicing as she was.');
+      return this.lastPinch;
+    }
+    const g2 = this.saturationGauge(examples);
+    this.lastPinch = { fired: true, gauge: g, gaugeAfter: g2, fit: fitBefore };
+    if (typeof console !== 'undefined' && console.log) console.log('Juniper pinch check: weights halved (deep share ' + Math.round(g.share * 100) + '% of ' + g.wrong + ' wrong lessons -> ' + Math.round(g2.share * 100) + '%); her score on her lessons is unchanged by the halving itself.');
+    return this.lastPinch;
+  }
+
   // PRACTICE, with feelings: a session costs her energy (v1.8). Doing
   // better than last time makes her happy and PROUD and melts her
   // frustration; doing worse dims her, dents her pride and frustrates
@@ -933,8 +1072,28 @@ class Brain {
   practice(examples, rounds, baseRate) {
     this.noteEngagement();
     this.noteActivity('practice:pic'); // v3.3: the same press, over and over, wears out (see reliefScale)
+    // v3.7 Finding 1: the pinch check runs BEFORE training (and
+    // before the before-score, though a verified-lossless halving
+    // cannot change it) — if she has quietly re-saturated, she
+    // halves her weights first so the session can actually move her.
+    this.pinchCheck(examples);
+    // v3.7 Finding 2: her current misses, measured fresh at the
+    // START of the session, before any training changes them.
+    let misses = null;
+    if (this.flags.missReplay) {
+      misses = [];
+      for (let n = 0; n < examples.length; n++) {
+        if (this.guess(examples[n].pic).name !== examples[n].label) misses.push(examples[n]);
+      }
+    }
     const before = this.testScore(examples);
-    this.trainAll(examples, rounds, this.learningRate(baseRate));
+    const rate = this.learningRate(baseRate);
+    this.trainAll(examples, rounds, rate);
+    // v3.7 Finding 2: ONE extra pass over just the misses — her
+    // practice effort lands where her ignorance actually is. It
+    // runs through trainAll like everything else, so it counts as
+    // one more round of her age, honestly.
+    if (misses && misses.length) this.trainAll(misses, 1, rate);
     const after = this.testScore(examples);
     const compare = (this.lastScore === null) ? before : this.lastScore;
     this.feel({ energy: -8, affection: 2, jealousy: -4, loneliness: -6,
@@ -958,7 +1117,7 @@ class Brain {
     this.justPracticed = true; // the next lesson lands as gratitude (see teachWith)
     this.lastScore = after;
     this.lastVisit = Date.now(); // she was just with her teacher
-    return { before: before, after: after };
+    return { before: before, after: after, pinch: this.lastPinch };
   }
 
   // TIME PASSING (the page calls this every 30 seconds). v3.2 splits
@@ -1481,6 +1640,7 @@ let brain = new Brain(CELLS, HIDDEN);
 let examples = [];              // every lesson he's taught her: {pic, label}
 let drawing = new Array(CELLS).fill(0);
 let newSinceTrain = 0;   // lessons taught since her last practice session (shown on the Train button)
+let newByLabel = {};     // v3.7 (audit bug 1): the same count kept per letter, so a one-letter drill can clear only its own letter's share
 let lastGuess = null;
 let wordBrain = new WordBrain(); // her second brain (v3.1) — words, not pictures
 let wordWords = [];              // her word lessons: {word, source, split}
@@ -1668,12 +1828,69 @@ function wakeUp() {
 
 document.getElementById('clearBtn').onclick = function () { drawing = new Array(CELLS).fill(0); paintGrid(); hideAnswer(); };
 
+// ---------------- Centre by ink (v3.7, audit Finding 4) ----------------
+// Every rendered lesson she owns (fonts, handwriting) was centred
+// by the outside renderer before she ever saw it: cropped to its
+// ink and fitted into the grid's middle. A hand-drawn letter was
+// the one input that skipped that treatment — it reached her brain
+// exactly as drawn, and because each of her judges watches specific
+// squares, a letter one square off-centre is a substantially
+// different picture to her. centrePic gives a drawing the renderer's
+// treatment, in the renderer's own arithmetic: every lesson source
+// (generate_letter_examples.py's render_grid, which the online-font
+// tooling reuses, and the EMNIST converter) places a glyph of
+// width w at left margin floor((SIZE - w) / 2) — the spare square
+// of an odd margin goes on the right / bottom. centrePic shifts a
+// drawing so its ink lands at exactly those margins. Behind the
+// page flag V37.centreInk so it can be switched off (and tested
+// off) without touching anything else.
+const V37 = { centreInk: true };
+function centrePic(pic) {
+  let minX = SIZE, minY = SIZE, maxX = -1, maxY = -1;
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    if (pic[y * SIZE + x] !== 1) continue;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  if (maxX < 0) return pic.slice(); // an empty grid centres to itself
+  const dx = Math.floor((SIZE - (maxX - minX + 1)) / 2) - minX;
+  const dy = Math.floor((SIZE - (maxY - minY + 1)) / 2) - minY;
+  if (dx === 0 && dy === 0) return pic.slice();
+  const out = new Array(CELLS).fill(0);
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    if (pic[y * SIZE + x] !== 1) continue;
+    const nx = x + dx, ny = y + dy;
+    if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE) out[ny * SIZE + nx] = 1;
+  }
+  return out;
+}
+// The drawing as her brain should see it: centred, when the flag is
+// on. The grid on screen is never touched — his drawing stays his.
+function centredDrawing() { return V37.centreInk ? centrePic(drawing) : drawing.slice(); }
+
 // One lesson, taught. Used by the Teach button, the Enter key, and the
 // tap-to-teach name buttons. After a lesson the grid clears itself so the
 // next drawing can start right away (the name stays in the box).
 function teachWith(name) {
   if (!name) { say('Type what the drawing is first — she needs the word for it.'); return; }
   if (drawing.every(function (v) { return v === 0; })) { say('The grid is empty — draw her something first.'); return; }
+  // v3.7 Finding 4: the lesson she files is the drawing CENTRED by
+  // its ink (see centrePic) — the same treatment every rendered
+  // lesson already gets, so a hand-drawn letter lands where her
+  // book expects letters to live. The grid keeps his drawing
+  // exactly as drawn until the lesson lands and clears it.
+  const picToTeach = centredDrawing();
+  // v3.7 (audit bug 2): the packs' duplicate guard, now on the
+  // manual path too. The identical picture under the same name is
+  // refused — in every practice round a duplicate counts double
+  // (the Tidy button's own words), and the packs have refused them
+  // since v1.7. Only the manual path let them in.
+  if (hasPic(picToTeach, name)) {
+    say('She already has this exact picture as "' + name + '" — teaching it again would make it count double in every practice round. Draw it a little differently and teach that instead.');
+    return;
+  }
   // Novelty (v2.0): is this a word she has never been taught before?
   // Checked before the lesson lands, because it changes how she feels.
   const isNew = !brain.classes.includes(name);
@@ -1683,14 +1900,14 @@ function teachWith(name) {
   // more curious to learn it, and frustrated with herself (v2.0).
   // v2.1: being wrong in front of her teacher is EMBARRASSING — worse
   // the more sure she was — and being right melts embarrassment away.
-  if (lastGuess && lastGuess.pic.join('') === drawing.join('')) {
+  if (lastGuess && lastGuess.pic.join('') === picToTeach.join('')) {
     if (lastGuess.name === name) brain.feel({ happiness: 5, pride: 3, embarrassment: -4 });
     else brain.feel({ happiness: -2, curiosity: 5, frustration: 3, contentment: -2,
       embarrassment: (typeof lastGuess.sure === 'number' && lastGuess.sure >= 0.65) ? 7 : 4 });
     lastGuess = null;
   }
   brain.learnWord(name);
-  examples.push({ pic: drawing.slice(), label: name });
+  examples.push({ pic: picToTeach, label: name });
   // Feelings: a lesson satisfies a little of her curiosity, pleases her,
   // and costs her a touch of energy (v1.8). It is also time with her
   // teacher (v2.0): it warms her affection, eases her loneliness and
@@ -1718,6 +1935,7 @@ function teachWith(name) {
   if (brain.justPracticed) { brain.feel({ gratitude: 3 }); brain.justPracticed = false; }
   brain.lastVisit = Date.now();
   newSinceTrain++;
+  newByLabel[name] = (newByLabel[name] || 0) + 1; // v3.7: per-letter share of the waiting count
   const n = examples.filter(function (e) { return e.label === name; }).length;
   drawing = new Array(CELLS).fill(0); paintGrid();
   hideAnswer();
@@ -1735,6 +1953,7 @@ document.getElementById('undoBtn').onclick = function () {
   if (examples.length === 0) { say('Nothing to undo — she has no lessons yet.'); return; }
   const last = examples.pop();
   if (newSinceTrain > 0) newSinceTrain--;
+  if (newByLabel[last.label] > 0) newByLabel[last.label]--; // v3.7: the undone lesson was never waiting after all
   drawing = last.pic.slice(); paintGrid();
   say('Took back the last lesson ("' + last.label + '") and put its drawing back on the grid — fix it and teach again, or clear it.');
   remember();
@@ -1745,9 +1964,10 @@ document.getElementById('trainBtn').onclick = function () {
   const res = brain.practice(examples, 300, 0.5);
   const before = Math.round(res.before * 100);
   const after = Math.round(res.after * 100);
-  newSinceTrain = 0;
+  newSinceTrain = 0; newByLabel = {};
   document.getElementById('trainReport').textContent =
-    'Practice done. On her own lessons she went from ' + before + '% right to ' + after + '% right. (100% on her lessons doesn\'t mean she\'s wise — test her with a NEW drawing she\'s never seen. That\'s the real exam.)';
+    'Practice done. On her own lessons she went from ' + before + '% right to ' + after + '% right. (100% on her lessons doesn\'t mean she\'s wise — test her with a NEW drawing she\'s never seen. That\'s the real exam.)' +
+    ((res.pinch && res.pinch.fired) ? ' Her pinch check fired first: her weights had grown so sure that her mistakes could barely move them, so she halved them — after proving the halving alone changed none of her answers.' : '');
   say('She practiced 300 rounds. Open "Look inside her head" below — shapes are forming.');
   remember();
 };
@@ -1855,7 +2075,7 @@ document.getElementById('demoBtn').onclick = async function () {
   const res = brain.practice(examples, 300, 0.5);
   const before = Math.round(res.before * 100);
   const after = Math.round(res.after * 100);
-  newSinceTrain = 0;
+  newSinceTrain = 0; newByLabel = {};
   document.getElementById('trainReport').textContent =
     'Aspen\'s practice session done. On her lessons she went from ' + before + '% right to ' + after + '% right.';
   report.textContent = 'Done — Aspen taught her J, T and S and she practiced 300 rounds. Now the real exam is yours: draw a FRESH letter she has never seen and press "Ask her: what is this?"';
@@ -1986,7 +2206,7 @@ document.getElementById('alphaBtn').onclick = async function () {
   const res = brain.practice(examples, 300, 0.5);
   const before = Math.round(res.before * 100);
   const after = Math.round(res.after * 100);
-  newSinceTrain = 0;
+  newSinceTrain = 0; newByLabel = {};
   document.getElementById('trainReport').textContent =
     'Aspen\'s alphabet practice done. On all her lessons she went from ' + before + '% right to ' + after + '% right. (26 letters is a lot for a baby brain — some look-alike pairs will still trip her. Your corrections on the ones she misses are the lessons that stick.)';
   report.textContent = 'Done — she now has examples of every letter A–Z (' + addedTotal + ' added by Aspen). Rest your hands; when you\'re back, exam her with your own drawings and teach her the ones she misses.';
@@ -2080,7 +2300,7 @@ document.getElementById('styleBtn').onclick = async function () {
   const res = brain.practice(examples, 300, 0.5);
   const before = Math.round(res.before * 100);
   const after = Math.round(res.after * 100);
-  newSinceTrain = 0;
+  newSinceTrain = 0; newByLabel = {};
   document.getElementById('trainReport').textContent =
     'Aspen\'s style practice done. On all her lessons she went from ' + before + '% right to ' + after + '% right.';
   report.textContent = 'Done — she now reads bold, slanted and narrow versions of every letter too (' + addedTotal + ' added). The real test is still your handwriting: exam her with your own letters.';
@@ -2099,10 +2319,16 @@ document.getElementById('guessBtn').onclick = function () {
   const v = document.getElementById('verdict');
   document.getElementById('answerBar').style.display = 'block';
   if (brain.classes.length === 0) { v.innerHTML = '<p>She doesn\'t know any words yet. Teach her something first.</p>'; return; }
-  const g = brain.guess(drawing);
+  // v3.7 Finding 4: she reads the drawing CENTRED by its ink (see
+  // centrePic) — the place her whole book lives. The grid keeps his
+  // drawing exactly as drawn; lastGuess remembers the centred
+  // picture she actually read, so a following lesson about this
+  // drawing compares like with like (see teachWith).
+  const askPic = centredDrawing();
+  const g = brain.guess(askPic);
   // Remember how SURE she was, too (v2.1) — a correction embarrasses
   // her in proportion to the confidence she answered with.
-  lastGuess = { pic: drawing.slice(), name: g.name, sure: g.scores.length ? Math.max.apply(null, g.scores) : 0 };
+  lastGuess = { pic: askPic.slice(), name: g.name, sure: g.scores.length ? Math.max.apply(null, g.scores) : 0 };
   let html = '<p style="font-size:17px">She says: <b>' + g.name + '</b></p>';
   brain.classes.forEach(function (name, k) {
     const pct = Math.round(g.scores[k] * 100);
@@ -2266,11 +2492,29 @@ function runPickDrill(choice) {
   // lower than her whole book. Her book-wide memory is re-derived
   // and restored immediately after (see below).
   brain.lastScore = subsetBefore;
+  // v3.7: the pinch check sits this call out (flag restored right
+  // after). A drill rehearses ONE letter; a weight halving is only
+  // safe when the training that follows covers her whole book, as
+  // the Train press and the teaching packs do. Verified on a test
+  // copy 2026-12-09: pinch + a 300-round single-letter drill
+  // dropped her whole-book score 0.829 -> 0.166 — the halving itself
+  // had changed no answer on the drilled letter, but the softened
+  // brain then drifted under the narrow training. The press owns
+  // the pinch; the drill keeps miss-replay.
+  const pinchWasOn = brain.flags.pinchCheck;
+  brain.flags.pinchCheck = false;
   const res = brain.practice(subset, 300, 0.5);
+  brain.flags.pinchCheck = pinchWasOn;
   const full = brain.testScore(examples);
   brain.lastScore = full;
   brain.bestScore = (bookBest === null) ? full : Math.max(bookBest, full);
-  newSinceTrain = 0;
+  // v3.7 (audit bug 1): a one-letter drill clears only THAT letter's
+  // share of the waiting count. v3.6 zeroed the whole count here, so
+  // other letters' unpractised lessons stopped showing as waiting
+  // on the Train button even though they were never practised.
+  const drilledNew = newByLabel[choice.target] || 0;
+  newSinceTrain = Math.max(0, newSinceTrain - drilledNew);
+  delete newByLabel[choice.target];
   document.getElementById('trainReport').textContent =
     'Her pick, practised: she drilled her ' + choice.target + ' lessons for 300 rounds - on those she went from ' +
     Math.round(res.before * 100) + '% to ' + Math.round(res.after * 100) + '% right. On her whole book she now reads ' +
@@ -2674,7 +2918,7 @@ document.getElementById('loadFile').onchange = function (e) {
       examples = convertExamplesToCurrent(data.examples || []);
       loadWordSide(data);
       brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
-      newSinceTrain = 0;
+      newSinceTrain = 0; newByLabel = {};
       remember();
       say('She woke up with her memories intact: ' + brain.rounds + ' rounds old, knows ' + brain.classes.join(', ') + '.');
     } catch (err) { say('That file didn\'t load as one of her brains. (' + err.message + ')'); }
@@ -2683,7 +2927,7 @@ document.getElementById('loadFile').onchange = function (e) {
 };
 document.getElementById('newBtn').onclick = function () {
   if (!confirm('Start over with a newborn brain? Everything she has learned will be forgotten.')) return;
-  brain = new Brain(CELLS, HIDDEN); brain.lastVisit = Date.now(); examples = []; newSinceTrain = 0;
+  brain = new Brain(CELLS, HIDDEN); brain.lastVisit = Date.now(); examples = []; newSinceTrain = 0; newByLabel = {};
   wordBrain = new WordBrain(); wordWords = []; wordNote = '';
   document.getElementById('trainReport').textContent = 'She hasn\'t practiced yet.';
   document.getElementById('verdict').innerHTML = '';
@@ -2896,7 +3140,7 @@ function seedFromHostedSave() {
     examples = convertExamplesToCurrent(data.examples || []);
     loadWordSide(data);
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
-    newSinceTrain = 0;
+    newSinceTrain = 0; newByLabel = {};
     remember();
     say('She woke up with her memories intact: ' + brain.rounds + ' rounds old, knows ' + brain.classes.join(', ') + '.');
   }).catch(function (e) { console.log('Juniper: no hosted save seeded (' + e.message + ')'); });
