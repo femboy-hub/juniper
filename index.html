@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
+  BABY BRAIN v4.3 CANDIDATE
+  v4.3 candidate (2026-12-11, word brain reshaped): word context
+  3->2, hidden 24->32 per word-capacity-race3 (pre-fixed bar met).
+  Legacy ctx3/h24 word slices migrate by deterministic retraining
+  from the stored word book on load; picture/meaning/feelings
+  untouched. CANDIDATE ONLY: not deployed, not adopted; held-out
+  exam gate vs the 120-word candidate comes before any adoption.
+  See v4.3-verification-2026-12-11.md.
+
+  BABY BRAIN v4.2 CANDIDATE
+  v4.2 candidate (2026-12-11, "what kind of thing is it?"): a third,
+  separate MeaningBrain (word -> 1 of 8 kinds) per
+  word-meaning-design-2026-12-11.md. Built on adopted v4.1; picture
+  and word brains untouched. NOT DEPLOYED, NOT ADOPTED, no labels
+  taught. Adoption of the 105-word graft still comes first.
+  See v4.2-verification-2026-12-11.md.
+
   BABY BRAIN v4.1 CANDIDATE
   v4.1 candidate (2026-12-10, "route by what the picture looks like"):
   v4.0 specialist framework with a source-classifier referee and a
@@ -529,7 +546,7 @@
 
 
 <div class="panel">
-  <h2>Her words — the word brain (new in v3.1)</h2>
+  <h2>Her words — the word brain (new in v3.1, reshaped in v4.3)</h2>
   <p class="small">A second, separate brain that learns <b>words as letter sequences</b> from typed text — it never touches her picture brain. Type a word (2–8 letters, a–z) and teach it; practice makes the letter patterns sink in. Then ask her to guess the next letter of a half-typed word, or whether a string looks like a word she knows the shape of. She judges word-SHAPE from what she has practised — there is no dictionary in there.</p>
   <p id="wordMsg" style="font-weight:bold; min-height:22px">Her word brain is newborn — teach her a first word.</p>
   <div>
@@ -548,6 +565,34 @@
     <input type="text" id="wordCheckInput" placeholder="A word to judge, e.g. cat">
     <button class="soft" id="wordCheckBtn">Does she know this word?</button>
     <p class="small" id="wordCheckReport">Her judgement will show here — a score for how word-shaped the string looks to her.</p>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>What kind of thing is it? — the meaning brain (new in v4.2)</h2>
+  <p class="small">Her third, separate brain. The word brain knows how words are <b>spelled</b>; this one learns what <b>kind of thing</b> a word is — animal, nature, food, action, thing, people, quality, or place. Label a word she already knows, practice, then ask her what kind a word is. She only ever learns from labels you give her — there is no dictionary in there.</p>
+  <p id="meaningMsg" style="font-weight:bold; min-height:22px">Her meaning brain is newborn — label a word she knows.</p>
+  <div>
+    <input type="text" id="meaningWordInput" placeholder="A word she knows, e.g. cat">
+    <select id="meaningCatSelect">
+      <option value="animal">animal</option><option value="nature">nature</option>
+      <option value="food">food</option><option value="action">action</option>
+      <option value="thing">thing</option><option value="people">people</option>
+      <option value="quality">quality</option><option value="place">place</option>
+    </select>
+    <button id="meaningLabelBtn">Label it</button>
+    <button class="soft" id="meaningPracticeBtn">Practice meanings (100 rounds)</button>
+  </div>
+  <p class="small" id="meaningStats">Words labelled: 0 · meaning practice rounds: 0</p>
+  <div id="meaningChips"></div>
+  <div style="margin-top:12px">
+    <input type="text" id="meaningAskInput" placeholder="Ask about a word, e.g. dog">
+    <button class="soft" id="meaningAskBtn">What kind is it?</button>
+    <p class="small" id="meaningAskReport">Her best two guesses will show here.</p>
+  </div>
+  <div style="margin-top:8px">
+    <button class="soft" id="meaningProbeBtn">Show her most-“animal” words</button>
+    <p class="small" id="meaningProbeReport">Pick a kind above, then press — her five most-that-kind words will show here.</p>
   </div>
 </div>
 
@@ -1394,12 +1439,16 @@ class Brain {
 //
 // Symbols: 0 = START (^, "a word is beginning"), 1-26 = a-z,
 // 27 = END ($, "the word ends here"). She reads a word through the
-// last 3 symbols (one-hot, 3 x 28 = 84 inputs), through 24 inner
-// judges (tanh), to 28 voters (S-curve) — one per symbol, END
+// last 2 symbols (one-hot, 2 x 28 = 56 inputs), through 32 inner
+// judges (v4.3 reshape: shorter context, wider hidden — same size,
+// better generalisation at 120 words in the capacity race). The
+// old last-3/24 shape migrates on load (see loadWordSide).
+// Judges are tanh, to 28 voters (S-curve) — one per symbol, END
 // included. Learning is the picture brain's single rule, unchanged:
 // guess, see the regret, blame flows backwards, nudge the knobs.
 // =====================================================================
-const WORD_SYMBOLS = 28, WORD_CONTEXT = 3, WORD_HIDDEN = 24, WORD_INPUTS = WORD_SYMBOLS * WORD_CONTEXT;
+const WORD_SYMBOLS = 28, WORD_CONTEXT = 2, WORD_HIDDEN = 32, WORD_INPUTS = WORD_SYMBOLS * WORD_CONTEXT;
+const WORD_LEGACY_CONTEXT = 3, WORD_LEGACY_HIDDEN = 24; // pre-v4.3 shape, migrated on load
 
 function wordSymbolName(idx) {
   if (idx === 0) return '^ (start)';
@@ -1442,7 +1491,7 @@ class WordBrain {
     return seq;
   }
 
-  // The context ending at sequence position i: the last 3 symbols up
+  // The context ending at sequence position i: the last 2 symbols up
   // to and including seq[i], left-padded with START before the word.
   contextAt(seq, i) {
     const ctx = [];
@@ -1458,7 +1507,7 @@ class WordBrain {
 
   // Every prediction a word teaches: one example per position,
   // including the final one that predicts END. "cat" gives exactly
-  // ^^^->c, ^^c->a, ^ca->t, cat->$.
+  // ^^->c, ^c->a, ca->t, at->$.
   deriveExamples(word) {
     const seq = this.sequence(word);
     const out = [];
@@ -1469,13 +1518,15 @@ class WordBrain {
     return out;
   }
 
-  // THINK: push a context (84 numbers) through the word brain.
+  // THINK: push a context (56 numbers) through the word brain.
   think(input) {
+    const active = [];
+    for (let i = 0; i < this.inputCount; i++) if (input[i] !== 0) active.push(i);
     const hidden = [];
     for (let j = 0; j < this.hiddenCount; j++) {
       let sum = this.b1[j];
       const row = this.w1[j];
-      for (let i = 0; i < this.inputCount; i++) sum += row[i] * input[i];
+      for (let a = 0; a < active.length; a++) sum += row[active[a]] * input[active[a]];
       hidden.push(tanh(sum));
     }
     const scores = [];
@@ -1489,7 +1540,7 @@ class WordBrain {
   }
 
   // NEXT-LETTER PREDICTION: the voters' scores for a typed prefix,
-  // best first. The prefix's last 3 symbols are the context.
+  // best first. The prefix's last 2 symbols are the context.
   predict(prefix) {
     const seq = [0];
     for (let i = 0; i < prefix.length; i++) seq.push(prefix.charCodeAt(i) - 96);
@@ -1532,8 +1583,10 @@ class WordBrain {
       for (let j = 0; j < this.hiddenCount; j++) this.w2[k][j] -= rate * regret[k] * hidden[j];
       this.b2[k] -= rate * regret[k];
     }
+    const active = [];
+    for (let i = 0; i < this.inputCount; i++) if (input[i] !== 0) active.push(i);
     for (let j = 0; j < this.hiddenCount; j++) {
-      for (let i = 0; i < this.inputCount; i++) this.w1[j][i] -= rate * judgeBlame[j] * input[i];
+      for (let a = 0; a < active.length; a++) this.w1[j][active[a]] -= rate * judgeBlame[j] * input[active[a]];
       this.b1[j] -= rate * judgeBlame[j];
     }
   }
@@ -1631,6 +1684,208 @@ class WordBrain {
 }
 // === WORD BRAIN END ===
 // =====================================================================
+// =====================================================================
+// === MEANING BRAIN START ===
+// Her THIRD brain — what KIND of thing a word is (v4.2 candidate).
+// Design: word-meaning-design-2026-12-11.md. Pure thinking, no page
+// stuff, same rule as the other brains: this exact code is what the
+// verification harness tests. It shares NOTHING with the picture or
+// word brains except the two squashing curves and the dice above,
+// and (at the page level) her feelings. Its weights, rounds and
+// labels are its own.
+//
+// Input: the whole word, position-wise — 8 letter positions x 26
+// letters one-hot = 208 inputs; shorter words leave trailing
+// positions all-zero, so length is visible in the encoding.
+// Position-wise (not bag-of-letters) so letter ORDER matters.
+// Hidden: 24 judges (tanh) — a hypothesis by analogy with the word
+// brain, recorded as such in the design. Output: 8 S-curve voters,
+// one per kind; her answer is the loudest, top-2 shown in the panel.
+// Learning is the same single rule as both existing brains.
+// =====================================================================
+const MEANING_CATEGORIES = ['animal', 'nature', 'food', 'action', 'thing', 'people', 'quality', 'place'];
+const MEANING_POSITIONS = 8, MEANING_HIDDEN = 24, MEANING_INPUTS = MEANING_POSITIONS * 26;
+// Held out for her meaning exam (design section 5) — never labelled,
+// never taught in any brain until that exam has run.
+const MEANING_EXAM_WORDS = ['fox', 'bee', 'leaf', 'cloud', 'jam', 'plum', 'kick', 'hide',
+  'drum', 'bell', 'queen', 'uncle', 'pink', 'kind', 'town', 'cave'];
+
+class MeaningBrain {
+  constructor() {
+    this.categories = MEANING_CATEGORIES.slice();
+    this.positions = MEANING_POSITIONS;
+    this.hiddenCount = MEANING_HIDDEN;
+    this.inputCount = MEANING_INPUTS;
+    this.rounds = 0;        // meaning practice rounds in her life
+    this.lastScore = null;  // own-labelled-words top-1 at last practice
+    this.bestScore = null;  // her best-ever such score
+    const dice = makeDice(20261211);
+    this.w1 = []; this.b1 = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      const row = [];
+      for (let i = 0; i < this.inputCount; i++) row.push((dice() * 2 - 1) * 0.6);
+      this.w1.push(row); this.b1.push(0);
+    }
+    this.w2 = []; this.b2 = [];
+    for (let k = 0; k < this.categories.length; k++) {
+      const row = [];
+      for (let j = 0; j < this.hiddenCount; j++) row.push((dice() * 2 - 1) * 0.6);
+      this.w2.push(row); this.b2.push(0);
+    }
+  }
+
+  // A word as 208 numbers: position p, letter l lights p*26 + l.
+  encode(word) {
+    const v = new Array(this.inputCount).fill(0);
+    const n = Math.min(word.length, this.positions);
+    for (let p = 0; p < n; p++) {
+      const l = word.charCodeAt(p) - 97; // a -> 0 ... z -> 25
+      if (l >= 0 && l < 26) v[p * 26 + l] = 1;
+    }
+    return v;
+  }
+
+  think(input) {
+    const hidden = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      let sum = this.b1[j];
+      const row = this.w1[j];
+      for (let i = 0; i < this.inputCount; i++) sum += row[i] * input[i];
+      hidden.push(tanh(sum));
+    }
+    const scores = [];
+    for (let k = 0; k < this.categories.length; k++) {
+      let sum = this.b2[k];
+      const row = this.w2[k];
+      for (let j = 0; j < this.hiddenCount; j++) sum += row[j] * hidden[j];
+      scores.push(scurve(sum));
+    }
+    return { hidden: hidden, scores: scores };
+  }
+
+  // Her kinds for a word, best first: [{cat, score}, ...].
+  rank(word) {
+    const scores = this.think(this.encode(word)).scores;
+    const ranked = [];
+    for (let k = 0; k < this.categories.length; k++) ranked.push({ cat: this.categories[k], score: scores[k] });
+    ranked.sort(function (a, b) { return b.score - a.score; });
+    return ranked;
+  }
+
+  // LEARN FROM ONE LABELLED WORD — the same loop as WordBrain.learnOne.
+  learnOne(input, target, rate) {
+    const out = this.think(input);
+    const hidden = out.hidden, scores = out.scores;
+    const regret = [];
+    for (let k = 0; k < this.categories.length; k++) {
+      const want = (k === target) ? 1 : 0;
+      regret.push((scores[k] - want) * scores[k] * (1 - scores[k]));
+    }
+    const judgeBlame = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      let sum = 0;
+      for (let k = 0; k < this.categories.length; k++) sum += regret[k] * this.w2[k][j];
+      judgeBlame.push(sum * (1 - hidden[j] * hidden[j]));
+    }
+    for (let k = 0; k < this.categories.length; k++) {
+      for (let j = 0; j < this.hiddenCount; j++) this.w2[k][j] -= rate * regret[k] * hidden[j];
+      this.b2[k] -= rate * regret[k];
+    }
+    const active = [];
+    for (let i = 0; i < this.inputCount; i++) if (input[i] !== 0) active.push(i);
+    for (let j = 0; j < this.hiddenCount; j++) {
+      for (let a = 0; a < active.length; a++) this.w1[j][active[a]] -= rate * judgeBlame[j] * input[active[a]];
+      this.b1[j] -= rate * judgeBlame[j];
+    }
+  }
+
+  // PRACTICE over labelled pairs [{word, cat}], shuffled — same
+  // discipline as the other brains. Pairs are never duplicated.
+  trainAll(pairs, rounds, rate) {
+    const exs = [];
+    for (let n = 0; n < pairs.length; n++) {
+      const target = this.categories.indexOf(pairs[n].cat);
+      if (target < 0) continue;
+      exs.push({ input: this.encode(pairs[n].word), target: target });
+    }
+    if (exs.length === 0) return;
+    const dice = makeDice(43 + this.rounds);
+    const order = exs.map(function (_, idx) { return idx; });
+    for (let r = 0; r < rounds; r++) {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(dice() * (i + 1));
+        const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+      }
+      for (let n = 0; n < order.length; n++) this.learnOne(exs[order[n]].input, exs[order[n]].target, rate);
+      this.rounds++;
+    }
+  }
+
+  // TEST: fraction of labelled pairs whose top kind is the label.
+  testScore(pairs) {
+    let right = 0, total = 0;
+    for (let n = 0; n < pairs.length; n++) {
+      if (this.categories.indexOf(pairs[n].cat) < 0) continue;
+      if (this.rank(pairs[n].word)[0].cat === pairs[n].cat) right++;
+      total++;
+    }
+    return total === 0 ? 0 : right / total;
+  }
+
+  // PRACTICE, bookkeeping only — feelings are the page's job, through
+  // the shared mood, using the before/after this returns.
+  practice(pairs, rounds, rate) {
+    const before = this.testScore(pairs);
+    this.trainAll(pairs, rounds, rate);
+    const after = this.testScore(pairs);
+    this.lastScore = after;
+    if (this.bestScore === null || after > this.bestScore) this.bestScore = after;
+    return { before: before, after: after };
+  }
+
+  // SAVE / LOAD the meaning slice (design section 4), mirroring
+  // WordBrain.saveWord/loadWord. A damaged slice returns false and
+  // the caller fails closed to a newborn meaning brain — it must
+  // never block or corrupt her picture or word minds.
+  saveMeaning() {
+    return { format: 1, categories: this.categories.slice(), positions: this.positions,
+      hiddenCount: this.hiddenCount, w1: this.w1, b1: this.b1,
+      w2: this.w2, b2: this.b2, rounds: this.rounds,
+      lastScore: this.lastScore, bestScore: this.bestScore };
+  }
+  loadMeaning(o) {
+    try {
+      if (!o || typeof o !== 'object') return false;
+      if (o.positions !== MEANING_POSITIONS || o.hiddenCount !== MEANING_HIDDEN) return false;
+      if (!Array.isArray(o.categories) || o.categories.length !== MEANING_CATEGORIES.length) return false;
+      for (let k = 0; k < MEANING_CATEGORIES.length; k++) if (o.categories[k] !== MEANING_CATEGORIES[k]) return false;
+      const num = function (v) { return typeof v === 'number' && isFinite(v); };
+      const mat = function (m, rows, cols) {
+        if (!Array.isArray(m) || m.length !== rows) return false;
+        for (let r = 0; r < rows; r++) {
+          if (!Array.isArray(m[r]) || m[r].length !== cols) return false;
+          for (let c = 0; c < cols; c++) if (!num(m[r][c])) return false;
+        }
+        return true;
+      };
+      const vec = function (v, n) {
+        if (!Array.isArray(v) || v.length !== n) return false;
+        for (let i = 0; i < n; i++) if (!num(v[i])) return false;
+        return true;
+      };
+      if (!mat(o.w1, MEANING_HIDDEN, MEANING_INPUTS) || !vec(o.b1, MEANING_HIDDEN)) return false;
+      if (!mat(o.w2, MEANING_CATEGORIES.length, MEANING_HIDDEN) || !vec(o.b2, MEANING_CATEGORIES.length)) return false;
+      this.w1 = o.w1; this.b1 = o.b1; this.w2 = o.w2; this.b2 = o.b2;
+      this.rounds = (typeof o.rounds === 'number' && o.rounds >= 0) ? Math.floor(o.rounds) : 0;
+      this.lastScore = (typeof o.lastScore === 'number') ? o.lastScore : null;
+      this.bestScore = (typeof o.bestScore === 'number') ? o.bestScore : null;
+      return true;
+    } catch (e) { return false; }
+  }
+}
+// === MEANING BRAIN END ===
+// =====================================================================
+
 
 // MIGRATION (v3.0): blow one old 7x7 lesson picture up to 14x14,
 // losslessly — each old square becomes a 2x2 block. Pictures already
@@ -1660,7 +1915,10 @@ let newByLabel = {};     // v3.7 (audit bug 1): the same count kept per letter, 
 let lastGuess = null;
 let wordBrain = new WordBrain(); // her second brain (v3.1) — words, not pictures
 let wordWords = [];              // her word lessons: {word, source, split}
-let wordNote = '';               // a note about her word side, shown in the word panel    // her last answer + the drawing it was about (v1.8) — so a lesson can tell her if she was right
+let wordNote = '';               // a note about her word side, shown in the word panel
+let meaningBrain = new MeaningBrain(); // her third brain (v4.2) — kinds of things
+let meaningLabels = {};          // her meaning lessons: word -> kind
+let meaningNote = '';            // a note about her meaning side, shown in the meaning panel    // her last answer + the drawing it was about (v1.8) — so a lesson can tell her if she was right
 // =====================================================================
 // === v4.0 CANDIDATE — THE SPECIALIST FRAMEWORK =======================
 // =====================================================================
@@ -2013,8 +2271,8 @@ function paintDetectors() {
 }
 
 function remember() {
-  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords })); } catch (e) { /* file saving still works */ }
-  vitals(); paintDetectors(); paintFeelings(); paintWordPanel();
+  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels })); } catch (e) { /* file saving still works */ }
+  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel();
 }
 
 // ---------------- Her feelings, shown (v1.8; plain stats in v2.0) ----------------
@@ -2095,7 +2353,7 @@ function wakeUp() {
     const data = JSON.parse(raw);
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMultiSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadMultiSide(data);
     // Group loves (v3.2): a migrated life gets them seeded once from
     // her real history; a v3.2 life already carries them (no-op).
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
@@ -3183,7 +3441,7 @@ document.getElementById('saveBtn').onclick = function () {
   // fresh copy of her live mind, like the old download did.
   remember();
   const saved = localStorage.getItem('babybrain-v1');
-  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords });
+  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels });
   const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -3211,7 +3469,7 @@ document.getElementById('loadFile').onchange = function (e) {
       }
       brain.loadMind(data.mind);
       examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMultiSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadMultiSide(data);
       brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
       newSinceTrain = 0; newByLabel = {};
       remember();
@@ -3224,6 +3482,7 @@ document.getElementById('newBtn').onclick = function () {
   if (!confirm('Start over with a newborn brain? Everything she has learned will be forgotten.')) return;
   brain = new Brain(CELLS, HIDDEN); brain.lastVisit = Date.now(); examples = []; newSinceTrain = 0; newByLabel = {};
   wordBrain = new WordBrain(); wordWords = []; wordNote = '';
+  meaningBrain = new MeaningBrain(); meaningLabels = {}; meaningNote = '';
   handBrain = new Brain(CELLS, HIDDEN); examplesHand = []; refereeCal = null;
   document.getElementById('trainReport').textContent = 'She hasn\'t practiced yet.';
   document.getElementById('verdict').innerHTML = '';
@@ -3262,15 +3521,64 @@ function validateWordList(list) {
 // Load ONLY the word slice of a save object. Fails closed: a damaged
 // or missing word slice means a newborn word brain and a plain note —
 // her picture mind, loaded just before this runs, is never affected.
+// Is this a valid pre-v4.3 (context 3, 24 hidden) word slice?
+// Shape-checked exactly like loadWord; weights themselves cannot
+// carry over (different shape), so a valid legacy slice migrates by
+// retraining from her stored word book — the book IS the memory.
+function isLegacyWordSlice(o) {
+  try {
+    if (!o || typeof o !== 'object') return false;
+    if (o.symbols !== WORD_SYMBOLS || o.context !== WORD_LEGACY_CONTEXT || o.hiddenCount !== WORD_LEGACY_HIDDEN) return false;
+    const num = function (v) { return typeof v === 'number' && isFinite(v); };
+    const mat = function (m, rows, cols) {
+      if (!Array.isArray(m) || m.length !== rows) return false;
+      for (let r = 0; r < rows; r++) {
+        if (!Array.isArray(m[r]) || m[r].length !== cols) return false;
+        for (let c = 0; c < cols; c++) if (!num(m[r][c])) return false;
+      }
+      return true;
+    };
+    const vec = function (v, n) {
+      if (!Array.isArray(v) || v.length !== n) return false;
+      for (let i = 0; i < n; i++) if (!num(v[i])) return false;
+      return true;
+    };
+    return mat(o.w1, WORD_LEGACY_HIDDEN, WORD_SYMBOLS * WORD_LEGACY_CONTEXT) && vec(o.b1, WORD_LEGACY_HIDDEN) &&
+      mat(o.w2, WORD_SYMBOLS, WORD_LEGACY_HIDDEN) && vec(o.b2, WORD_SYMBOLS);
+  } catch (e) { return false; }
+}
 function loadWordSide(data) {
   try {
     wordNote = '';
     wordBrain = new WordBrain();
-    if (data && data.wordBrain && !wordBrain.loadWord(data.wordBrain)) {
-      wordBrain = new WordBrain();
-      wordNote = 'Her saved word brain was damaged, so her word brain woke up newborn — her picture memories are untouched.';
-    }
     wordWords = (data && data.wordWords) ? validateWordList(data.wordWords) : [];
+    if (data && data.wordBrain && !wordBrain.loadWord(data.wordBrain)) {
+      if (isLegacyWordSlice(data.wordBrain)) {
+        // MIGRATION (v4.3): deterministic retrain from her word book
+        // at the capacity race's flat protocol (1,200 rounds, fixed
+        // rate — loading never touches her feelings). Picture,
+        // meaning and feelings are not read or written here.
+        const legacy = data.wordBrain;
+        const teach = wordWords.filter(function (w) { return w.split === 'teach'; }).map(function (w) { return w.word; });
+        wordBrain = new WordBrain();
+        if (teach.length > 0) {
+          wordBrain.trainAll(teach, 1200, 0.3370);
+          wordBrain.lastScore = wordBrain.testScore(teach);
+          const scores = teach.map(function (w) { return wordBrain.wordScore(w); });
+          const mean = scores.reduce(function (a, b) { return a + b; }, 0) / scores.length;
+          const sd = Math.sqrt(scores.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / scores.length);
+          wordBrain.wordThreshold = Math.min(0.95, Math.max(0.05, mean - sd));
+        }
+        wordBrain.rounds += (typeof legacy.rounds === 'number' && legacy.rounds >= 0) ? Math.floor(legacy.rounds) : 0;
+        const legacyBest = (typeof legacy.bestScore === 'number') ? legacy.bestScore : null;
+        wordBrain.bestScore = (legacyBest === null) ? wordBrain.lastScore
+          : (wordBrain.lastScore === null ? legacyBest : Math.max(legacyBest, wordBrain.lastScore));
+        wordNote = 'Her word brain changed shape (shorter memory, wider thinking), so she relearned her ' + teach.length + ' words from her word book — her picture and kind memories are untouched.';
+      } else {
+        wordBrain = new WordBrain();
+        wordNote = 'Her saved word brain was damaged, so her word brain woke up newborn — her picture memories are untouched.';
+      }
+    }
   } catch (e) {
     wordBrain = new WordBrain(); wordWords = [];
     wordNote = 'Her saved words could not be read, so her word brain woke up newborn — her picture memories are untouched.';
@@ -3294,6 +3602,7 @@ function paintWordPanel() {
     s.title = 'Stop teaching her "' + entry.word + '"';
     s.onclick = function () {
       wordWords = wordWords.filter(function (w) { return !(w.word === entry.word && w.split === 'teach'); });
+      delete meaningLabels[entry.word]; // its kind label goes with it (v4.2)
       wordSay('Took "' + entry.word + '" out of her word lessons. Her word weights stay as practised — press Practice words to settle her on the words that remain.');
       remember();
     };
@@ -3305,6 +3614,7 @@ function teachWord(raw) {
   const w = (raw || '').trim().toLowerCase();
   if (!/^[a-z]{2,8}$/.test(w)) { wordSay('Words are 2 to 8 letters, a to z only — "' + raw + '" does not fit, so she did not learn it.'); return; }
   if (WORD_EXAM_WORDS.indexOf(w) >= 0) { wordSay('"' + w + '" is one of her exam words — it stays untaught on purpose, so her word exam stays honest.'); return; }
+  if (MEANING_EXAM_WORDS.indexOf(w) >= 0) { wordSay('"' + w + '" is one of her meaning-exam words — it stays untaught in every brain until that exam has run, so the exam stays honest.'); return; }
   if (wordWords.some(function (e) { return e.word === w && e.split === 'teach'; })) { wordSay('She is already learning "' + w + '".'); return; }
   wordWords.push({ word: w, source: 'typed', split: 'teach' });
   // A genuinely new word is a MILESTONE — the same wiring as a new
@@ -3388,6 +3698,164 @@ document.getElementById('wordCheckBtn').onclick = function () {
       : 'She does not call it a word' + (known ? ' — even though she was taught it. More practice may settle it.' : ' — she has not learned that letter shape.'));
 };
 
+// ---------------- What kind is it? — the meaning brain's body (v4.2) ----------------
+// It reads and writes ONLY its own save slice (meaningBrain +
+// meaningLabels, siblings of mind/examples/wordBrain) and her shared
+// feelings — it never touches her picture or word weights or lessons
+// (check M6). A word must be one she is already learning to spell
+// before it can be labelled; teaching a new word never auto-labels it.
+function meaningPairs() {
+  return Object.keys(meaningLabels).sort().map(function (w) { return { word: w, cat: meaningLabels[w] }; });
+}
+// Label validation on load (design section 4): the word must be one
+// she is learning, the kind one of the 8, exam words never labelled.
+// Bad entries drop; the rest of her is never affected.
+function validateMeaningLabels(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+  const known = wordTeachList();
+  Object.keys(obj).forEach(function (key) {
+    const w = String(key).toLowerCase();
+    if (known.indexOf(w) < 0) return;
+    if (MEANING_CATEGORIES.indexOf(obj[key]) < 0) return;
+    if (MEANING_EXAM_WORDS.indexOf(w) >= 0) return;
+    out[w] = obj[key];
+  });
+  return out;
+}
+// Load ONLY the meaning slice. Fails closed: a damaged or missing
+// slice means a newborn meaning brain and a plain note — her picture
+// and word minds, loaded just before this runs, are never affected.
+function loadMeaningSide(data) {
+  try {
+    meaningNote = '';
+    meaningBrain = new MeaningBrain();
+    if (data && data.meaningBrain && !meaningBrain.loadMeaning(data.meaningBrain)) {
+      meaningBrain = new MeaningBrain();
+      meaningNote = 'Her saved meaning brain was damaged, so it woke up newborn — her picture and word memories are untouched.';
+    }
+    meaningLabels = (data && data.meaningLabels) ? validateMeaningLabels(data.meaningLabels) : {};
+  } catch (e) {
+    meaningBrain = new MeaningBrain(); meaningLabels = {};
+    meaningNote = 'Her saved meaning labels could not be read, so her meaning brain woke up newborn — her picture and word memories are untouched.';
+  }
+}
+function meaningSay(text) { document.getElementById('meaningMsg').textContent = text; }
+function paintMeaningPanel() {
+  const stats = document.getElementById('meaningStats');
+  if (!stats) return;
+  const pairs = meaningPairs();
+  const last = (meaningBrain.lastScore === null) ? '—' : Math.round(meaningBrain.lastScore * 100) + '%';
+  const best = (meaningBrain.bestScore === null) ? '—' : Math.round(meaningBrain.bestScore * 100) + '%';
+  stats.textContent = 'Words labelled: ' + pairs.length +
+    ' · meaning practice rounds: ' + meaningBrain.rounds +
+    ' · last own-words score: ' + last + ' · best: ' + best;
+  const chips = document.getElementById('meaningChips');
+  chips.innerHTML = '';
+  pairs.forEach(function (pair) {
+    const s = document.createElement('button');
+    s.className = 'chipBtn'; s.textContent = pair.word + ' · ' + pair.cat + ' ✕';
+    s.title = 'Remove the kind label from "' + pair.word + '"';
+    s.onclick = function () {
+      delete meaningLabels[pair.word];
+      meaningSay('Took the kind label off "' + pair.word + '". Her meaning weights stay as practised — press Practice meanings to settle her on the labels that remain.');
+      remember();
+    };
+    chips.appendChild(s);
+  });
+  const probeBtn = document.getElementById('meaningProbeBtn');
+  if (probeBtn) probeBtn.textContent = 'Show her most-“' + document.getElementById('meaningCatSelect').value + '” words';
+  if (meaningNote) meaningSay(meaningNote);
+}
+function labelMeaningWord(raw, cat) {
+  const w = (raw || '').trim().toLowerCase();
+  if (!/^[a-z]{2,8}$/.test(w)) { meaningSay('Words are 2 to 8 letters, a to z only — "' + raw + '" does not fit, so she did not learn a kind for it.'); return; }
+  if (MEANING_EXAM_WORDS.indexOf(w) >= 0) { meaningSay('"' + w + '" is one of her meaning-exam words — it stays unlabelled on purpose, so her meaning exam stays honest.'); return; }
+  if (MEANING_CATEGORIES.indexOf(cat) < 0) { meaningSay('"' + cat + '" is not one of her eight kinds.'); return; }
+  if (wordTeachList().indexOf(w) < 0) { meaningSay('She is not learning the word "' + w + '" yet — teach her the word first, then its kind.'); return; }
+  const isNew = !(w in meaningLabels);
+  if (!isNew && meaningLabels[w] === cat) { meaningSay('"' + w + '" is already labelled ' + cat + '.'); return; }
+  meaningLabels[w] = cat;
+  if (isNew) {
+    // A newly labelled word is a small MILESTONE — the word-milestone
+    // pattern, smaller: awe, excitement, pride, boredom relieved, and
+    // group loves only (learning +0.5, writing +0.25). No new dials,
+    // no Literature group, never a people love (design section 6).
+    brain.noteEngagement();
+    brain.noteActivity('meaning:' + w);
+    brain.feel({ awe: 4, excitement: 2, pride: 2, boredom: -3 });
+    brain.loveGroup('learning', 0.5); brain.loveGroup('writing', 0.25);
+    brain.lastVisit = Date.now();
+    meaningSay('Labelled "' + w + '" as ' + cat + '. Press "Practice meanings" so the kinds sink in.');
+  } else {
+    meaningSay('Changed "' + w + '" to ' + cat + '. Press "Practice meanings" to settle her on it.');
+  }
+  remember();
+}
+document.getElementById('meaningLabelBtn').onclick = function () {
+  labelMeaningWord(document.getElementById('meaningWordInput').value, document.getElementById('meaningCatSelect').value);
+  document.getElementById('meaningWordInput').value = '';
+};
+document.getElementById('meaningWordInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { labelMeaningWord(document.getElementById('meaningWordInput').value, document.getElementById('meaningCatSelect').value); document.getElementById('meaningWordInput').value = ''; }
+});
+document.getElementById('meaningCatSelect').addEventListener('change', function () { paintMeaningPanel(); });
+document.getElementById('meaningPracticeBtn').onclick = function () {
+  const pairs = meaningPairs();
+  if (pairs.length === 0) { meaningSay('Label a word first — she has no kinds to practice.'); return; }
+  const prevLast = meaningBrain.lastScore;
+  // Her shared feelings set the pace — the same clamped 0.6x-1.4x
+  // learningRate her other practice uses. No separate meaning mood.
+  const res = meaningBrain.practice(pairs, 100, brain.learningRate(0.5));
+  brain.noteEngagement();
+  brain.noteActivity('practice:meaning');
+  brain.feel({ energy: -8, affection: 2, jealousy: -4, loneliness: -6,
+    restlessness: -8, homesickness: -8, leftOut: -6, anticipation: -5, boredom: -10 });
+  const compare = (prevLast === null) ? res.before : prevLast;
+  if (res.after > compare + 0.001) {
+    brain.feel({ happiness: 4, pride: 6, frustration: -5, guilt: -6, embarrassment: -5, contentment: 2 });
+    brain.loveGroup('writing', 1); brain.loveGroup('learning', 0.8);
+  } else if (res.after < compare - 0.001) {
+    brain.feel({ happiness: -3, pride: -4, frustration: 7, guilt: 5, contentment: -5 });
+    brain.loveGroup('writing', -0.8); brain.loveGroup('learning', -0.4);
+  } else {
+    brain.feel({ frustration: 2, contentment: 4 });
+    brain.loveGroup('writing', 0.3); brain.loveGroup('learning', 0.2);
+  }
+  brain.lastVisit = Date.now();
+  document.getElementById('meaningAskReport').textContent =
+    'Meaning practice done. On her own labelled words she went from ' + Math.round(res.before * 100) + '% to ' +
+    Math.round(res.after * 100) + '% kinds right. (Her real exam — words never labelled — comes later, and will be lower. That gap is the honest part.)';
+  meaningSay('She practiced her meanings, 100 rounds.');
+  remember();
+};
+document.getElementById('meaningAskBtn').onclick = function () {
+  brain.noteEngagement();
+  brain.noteActivity('ask:meaning');
+  brain.feel({ boredom: -4 });
+  const w = document.getElementById('meaningAskInput').value.trim().toLowerCase();
+  if (!/^[a-z]{2,8}$/.test(w)) { document.getElementById('meaningAskReport').textContent = 'Type a word of 2 to 8 letters, a to z only.'; return; }
+  const top = meaningBrain.rank(w).slice(0, 2);
+  const labelled = meaningLabels[w];
+  document.getElementById('meaningAskReport').textContent =
+    '"' + w + '" feels mostly ' + top[0].cat + ' (' + Math.round(top[0].score * 100) + '%), a bit ' +
+    top[1].cat + ' (' + Math.round(top[1].score * 100) + '%).' +
+    (labelled ? ' You labelled it ' + labelled + '.' : ' You never labelled it — this is her guess from the words she does know.');
+};
+document.getElementById('meaningProbeBtn').onclick = function () {
+  brain.noteEngagement();
+  brain.noteActivity('probe:meaning');
+  brain.feel({ boredom: -4 });
+  const cat = document.getElementById('meaningCatSelect').value;
+  const scored = wordTeachList().map(function (w) {
+    const r = meaningBrain.rank(w).filter(function (x) { return x.cat === cat; })[0];
+    return { word: w, score: r ? r.score : 0 };
+  }).sort(function (a, b) { return b.score - a.score; }).slice(0, 5);
+  document.getElementById('meaningProbeReport').textContent = scored.length
+    ? 'Her most-' + cat + ' words: ' + scored.map(function (s) { return s.word + ' (' + Math.round(s.score * 100) + '%)'; }).join(' · ') + '.'
+    : 'She knows no words yet, so there is nothing to rank.';
+};
+
 // Any real interaction with the page — drawing, tapping, typing —
 // marks her as with-someone (v3.2 presence wiring). The explicit
 // noteEngagement calls in the teach/practice/ask handlers cover the
@@ -3420,8 +3888,9 @@ remember();
 // online open for as long as she is still a newborn by the rule
 // above.
 function isNewbornLife() {
-  return brain.rounds === 0 && wordBrain.rounds === 0 &&
-    examples.length === 0 && wordWords.length === 0 && examplesHand.length === 0;
+  return brain.rounds === 0 && wordBrain.rounds === 0 && meaningBrain.rounds === 0 &&
+    examples.length === 0 && wordWords.length === 0 && examplesHand.length === 0 &&
+    Object.keys(meaningLabels).length === 0;
 }
 function seedFromHostedSave() {
   if (!isNewbornLife()) return; // she already lives on this device
@@ -3434,7 +3903,7 @@ function seedFromHostedSave() {
     if (!isNewbornLife()) return; // she gained a life while it loaded
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-    loadWordSide(data); loadMultiSide(data);
+    loadWordSide(data); loadMeaningSide(data); loadMultiSide(data);
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
     newSinceTrain = 0; newByLabel = {};
     remember();
