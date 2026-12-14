@@ -5,6 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
+  BABY BRAIN v4.4 CANDIDATE
+  v4.4 candidate (2026-12-14, sentence brain): a fourth, separate
+  SentenceBrain whose symbols are her whole words (START + her 135
+  words + END = 137 symbols, last-2-words context -> 274 inputs, 32
+  hidden judges), per sentence-brain-design-2026-12-14.md - exactly
+  the dimensions whose 240-round revival gate was measured robust
+  (sentence-240-2026-12-14.md). It learns category-sequence patterns
+  over phrases ("a quality word is followed by a thing-ish word"),
+  NOT language or understanding. Vocabulary is append-only (stored
+  vocab array; new words append symbols, prior weights bit-for-bit
+  preserved, vocab never shrinks). Save gains sibling fields
+  sentenceBrain + sentencePhrases; legacy saves wake with a fresh
+  sentence side synced to her word list; malformed slice fails
+  closed. CANDIDATE ONLY: not deployed, not adopted, no starter
+  phrases taught yet - starter teach (240 rounds, pinned rate
+  0.337) and the S9 held-out exam come before any adoption call.
+  HAZARD at adoption: v4.3 resaving a v4.4 save drops the sentence
+  slice, so teaching through v4.3 becomes forbidden then, exactly
+  as v4.1 is now. See v4.4-verification-2026-12-14.md.
+
   BABY BRAIN v4.3 CANDIDATE
   v4.3 candidate (2026-12-11, word brain reshaped): word context
   3->2, hidden 24->32 per word-capacity-race3 (pre-fixed bar met).
@@ -593,6 +613,24 @@
   <div style="margin-top:8px">
     <button class="soft" id="meaningProbeBtn">Show her most-“animal” words</button>
     <p class="small" id="meaningProbeReport">Pick a kind above, then press — her five most-that-kind words will show here.</p>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>What word comes next? — the sentence brain (new in v4.4)</h2>
+  <p class="small">Her fourth, separate brain. The word brain knows how words are <b>spelled</b>, the meaning brain knows what <b>kind</b> of thing a word is — this one learns <b>what word tends to come next</b> after the last two words of a phrase. Teach her short phrases made only of words she already knows (2–5 words), practice, then ask what comes next. Honest label: she is learning the <b>shape</b> of phrases — which kinds of words follow which — not language or understanding, so some of her phrases will be cheerful nonsense like "clever pasta". There is no dictionary or grammar book in there, only the phrases she has practised.</p>
+  <p id="sentenceMsg" style="font-weight:bold; min-height:22px">Her sentence brain is newborn — teach her a first phrase.</p>
+  <div>
+    <input type="text" id="sentenceTeachInput" placeholder="Teach a phrase, e.g. happy cat">
+    <button id="sentenceTeachBtn">Teach her this phrase</button>
+    <button class="soft" id="sentencePracticeBtn">Practice phrases (10 rounds)</button>
+  </div>
+  <p class="small" id="sentenceStats">Phrases taught: 0 · sentence practice rounds: 0</p>
+  <div id="sentenceChips"></div>
+  <div style="margin-top:12px">
+    <input type="text" id="sentenceAskInput" placeholder="Start of a phrase, e.g. happy">
+    <button class="soft" id="sentenceAskBtn">What comes next?</button>
+    <p class="small" id="sentenceAskReport">Her top-3 next-word guesses, and her best-guess completion, will show here.</p>
   </div>
 </div>
 
@@ -1885,6 +1923,338 @@ class MeaningBrain {
 }
 // === MEANING BRAIN END ===
 // =====================================================================
+// =====================================================================
+// === SENTENCE BRAIN START ===
+// Her FOURTH brain — what word comes next (v4.4 candidate).
+// Design: sentence-brain-design-2026-12-14.md. Pure thinking, no
+// page stuff, same rule as the other brains: this exact code is
+// what the verification harness tests. It shares NOTHING with the
+// picture, word or meaning brains except the two squashing curves
+// and the dice above, and (at the page level) her feelings. Its
+// weights, rounds and phrases are its own.
+//
+// Symbols are her WHOLE WORDS: 0 = START (^, "a phrase is
+// beginning"), 1..N = her words in stored vocab order, N+1 = END
+// ($, "the phrase ends here"). At birth N = 135, so 137 symbols.
+// She reads a phrase through the last 2 words (one-hot, 2 x 137 =
+// 274 inputs), through 32 inner judges (tanh), to 137 voters
+// (S-curve) — exactly the prototype dimensions whose 240-round
+// revival gate was measured robust (sentence-240-2026-12-14.md).
+// Learning is the picture brain's single rule, unchanged: guess,
+// see the regret, blame flows backwards, nudge the knobs. What she
+// learns is category-sequence pattern ("a quality word is followed
+// by a thing-ish word"), NOT language or understanding.
+//
+// Vocabulary growth (design section 2): vocab order is frozen at
+// birth and only ever APPENDS. Appending a word inserts one new
+// symbol just before END: w1 gains 2 input columns (one per context
+// slot), w2 gains 1 output row, seeded makeDice(20261214 +
+// vocabLengthBefore) at the usual +-0.6; every pre-existing weight
+// stays bit-for-bit identical, so old contexts keep their exact
+// hidden activations and old-symbol scores. Vocab NEVER shrinks:
+// removing a word from her word lessons does not remove its
+// sentence symbol — shrinking would renumber every symbol after it
+// and silently scramble her weights.
+// =====================================================================
+const SENTENCE_CONTEXT = 2, SENTENCE_HIDDEN = 32;
+
+class SentenceBrain {
+  constructor(vocab) {
+    this.vocab = Array.isArray(vocab) ? vocab.slice() : [];
+    this.context = SENTENCE_CONTEXT;
+    this.hiddenCount = SENTENCE_HIDDEN;
+    this.rounds = 0;        // sentence practice rounds in her life
+    this.lastScore = null;  // her score at her last sentence practice
+    this.bestScore = null;  // her best-ever sentence practice score
+    const dice = makeDice(20261214);
+    const symbols = this.symbols, inputs = this.inputCount;
+    this.w1 = []; this.b1 = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      const row = [];
+      for (let i = 0; i < inputs; i++) row.push((dice() * 2 - 1) * 0.6);
+      this.w1.push(row); this.b1.push(0);
+    }
+    this.w2 = []; this.b2 = [];
+    for (let k = 0; k < symbols; k++) {
+      const row = [];
+      for (let j = 0; j < this.hiddenCount; j++) row.push((dice() * 2 - 1) * 0.6);
+      this.w2.push(row); this.b2.push(0);
+    }
+  }
+
+  get symbols() { return this.vocab.length + 2; }        // START + words + END
+  get inputCount() { return this.symbols * this.context; }
+  get endSymbol() { return this.vocab.length + 1; }
+
+  symbolIndex(word) {
+    const i = this.vocab.indexOf(word);
+    return i < 0 ? -1 : i + 1;
+  }
+  symbolName(idx) {
+    if (idx === 0) return '^ (start)';
+    if (idx === this.endSymbol) return '$ (the phrase ends)';
+    return this.vocab[idx - 1];
+  }
+
+  // Append any words not yet in vocab (design section 2). Returns
+  // how many were added. Pre-existing weights are preserved
+  // bit-for-bit; only the new symbol's columns/row are seeded, and
+  // END's column/row move one place later with their values intact.
+  syncVocab(words) {
+    let added = 0;
+    for (let n = 0; n < words.length; n++) {
+      const word = words[n];
+      if (this.vocab.indexOf(word) >= 0) continue;
+      const before = this.vocab.length;
+      const oldSymbols = before + 2;
+      const insertAt = before + 1; // new word's symbol, just before END
+      const dice = makeDice(20261214 + before);
+      for (let j = 0; j < this.hiddenCount; j++) {
+        const old = this.w1[j], row = [];
+        for (let s = 0; s < this.context; s++) {
+          for (let i = 0; i < oldSymbols; i++) {
+            if (i === insertAt) row.push((dice() * 2 - 1) * 0.6);
+            row.push(old[s * oldSymbols + i]);
+          }
+        }
+        this.w1[j] = row;
+      }
+      const newRow = [];
+      for (let j = 0; j < this.hiddenCount; j++) newRow.push((dice() * 2 - 1) * 0.6);
+      this.w2.splice(insertAt, 0, newRow);
+      this.b2.splice(insertAt, 0, 0);
+      this.vocab.push(word);
+      added++;
+    }
+    return added;
+  }
+
+  // A phrase as a symbol sequence: [START, words..., END], or null
+  // if any word is not in her vocabulary.
+  sequence(words) {
+    const seq = [0];
+    for (let i = 0; i < words.length; i++) {
+      const idx = this.symbolIndex(words[i]);
+      if (idx < 0) return null;
+      seq.push(idx);
+    }
+    seq.push(this.endSymbol);
+    return seq;
+  }
+
+  // The context ending at sequence position i: the last 2 symbols
+  // up to and including seq[i], left-padded with START.
+  contextAt(seq, i) {
+    const ctx = [];
+    for (let k = i - (this.context - 1); k <= i; k++) ctx.push(k < 0 ? 0 : seq[k]);
+    return ctx;
+  }
+
+  encodeContext(ctx) {
+    const v = new Array(this.inputCount).fill(0);
+    for (let s = 0; s < this.context; s++) v[s * this.symbols + ctx[s]] = 1;
+    return v;
+  }
+
+  // Every prediction a phrase teaches: one example per position,
+  // including the final one that predicts END. "happy cat" gives
+  // exactly ^^->happy, ^happy->cat, happy cat->$.
+  deriveExamples(words) {
+    const seq = this.sequence(words);
+    if (!seq) return [];
+    const out = [];
+    for (let i = 0; i < seq.length - 1; i++) {
+      const ctx = this.contextAt(seq, i);
+      out.push({ input: this.encodeContext(ctx), ctx: ctx, target: seq[i + 1] });
+    }
+    return out;
+  }
+
+  // THINK: push a context (274 numbers at 135 words) through her.
+  think(input) {
+    const symbols = this.symbols;
+    const active = [];
+    for (let i = 0; i < input.length; i++) if (input[i] !== 0) active.push(i);
+    const hidden = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      let sum = this.b1[j];
+      const row = this.w1[j];
+      for (let a = 0; a < active.length; a++) sum += row[active[a]] * input[active[a]];
+      hidden.push(tanh(sum));
+    }
+    const scores = [];
+    for (let k = 0; k < symbols; k++) {
+      let sum = this.b2[k];
+      const row = this.w2[k];
+      for (let j = 0; j < this.hiddenCount; j++) sum += row[j] * hidden[j];
+      scores.push(scurve(sum));
+    }
+    return { hidden: hidden, scores: scores };
+  }
+
+  // NEXT-WORD PREDICTION: the voters' scores after these words
+  // (the last 2 are the context), best first. Unknown words -> null.
+  predict(words) {
+    const seq = [0];
+    for (let i = 0; i < words.length; i++) {
+      const idx = this.symbolIndex(words[i]);
+      if (idx < 0) return null;
+      seq.push(idx);
+    }
+    const ctx = this.contextAt(seq, seq.length - 1);
+    const scores = this.think(this.encodeContext(ctx)).scores;
+    const ranked = [];
+    for (let k = 0; k < this.symbols; k++) ranked.push({ sym: k, name: this.symbolName(k), score: scores[k] });
+    ranked.sort(function (a, b) { return b.score - a.score; });
+    return ranked;
+  }
+
+  // GREEDY COMPLETION: keep taking her top next word until she
+  // expects the phrase to end, capped at 6 words total (design
+  // section 1). Her best guess at the pattern, nothing more.
+  complete(words, maxTotal) {
+    const cap = (typeof maxTotal === 'number' && maxTotal > 0) ? Math.floor(maxTotal) : 6;
+    const out = words.slice();
+    while (out.length < cap) {
+      const ranked = this.predict(out);
+      if (!ranked || ranked.length === 0) break;
+      const top = ranked[0];
+      if (top.sym === this.endSymbol || top.sym === 0) break;
+      out.push(this.vocab[top.sym - 1]);
+    }
+    return out;
+  }
+
+  // LEARN FROM ONE EXAMPLE — the same loop as Brain.learnOne.
+  learnOne(input, target, rate) {
+    const symbols = this.symbols;
+    const out = this.think(input);
+    const hidden = out.hidden, scores = out.scores;
+    const regret = [];
+    for (let k = 0; k < symbols; k++) {
+      const want = (k === target) ? 1 : 0;
+      regret.push((scores[k] - want) * scores[k] * (1 - scores[k]));
+    }
+    const judgeBlame = [];
+    for (let j = 0; j < this.hiddenCount; j++) {
+      let sum = 0;
+      for (let k = 0; k < symbols; k++) sum += regret[k] * this.w2[k][j];
+      judgeBlame.push(sum * (1 - hidden[j] * hidden[j]));
+    }
+    for (let k = 0; k < symbols; k++) {
+      for (let j = 0; j < this.hiddenCount; j++) this.w2[k][j] -= rate * regret[k] * hidden[j];
+      this.b2[k] -= rate * regret[k];
+    }
+    const active = [];
+    for (let i = 0; i < input.length; i++) if (input[i] !== 0) active.push(i);
+    for (let j = 0; j < this.hiddenCount; j++) {
+      for (let a = 0; a < active.length; a++) this.w1[j][active[a]] -= rate * judgeBlame[j] * input[active[a]];
+      this.b1[j] -= rate * judgeBlame[j];
+    }
+  }
+
+  // PRACTICE over whole phrases, shuffled — same discipline as
+  // Brain.trainAll. Phrases are never duplicated to weight them.
+  trainAll(phrases, rounds, rate) {
+    const exs = [];
+    for (let n = 0; n < phrases.length; n++) {
+      const d = this.deriveExamples(phrases[n]);
+      for (let m = 0; m < d.length; m++) exs.push(d[m]);
+    }
+    if (exs.length === 0) return;
+    const dice = makeDice(42 + this.rounds);
+    const order = exs.map(function (_, idx) { return idx; });
+    for (let r = 0; r < rounds; r++) {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(dice() * (i + 1));
+        const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+      }
+      for (let n = 0; n < order.length; n++) this.learnOne(exs[order[n]].input, exs[order[n]].target, rate);
+      this.rounds++;
+    }
+  }
+
+  // TEST: fraction of all positions in these phrases where her top
+  // next-word guess is the actual next word.
+  testScore(phrases) {
+    let right = 0, total = 0;
+    for (let n = 0; n < phrases.length; n++) {
+      const exs = this.deriveExamples(phrases[n]);
+      for (let m = 0; m < exs.length; m++) {
+        const scores = this.think(exs[m].input).scores;
+        let best = 0;
+        for (let k = 1; k < scores.length; k++) if (scores[k] > scores[best]) best = k;
+        if (best === exs[m].target) right++;
+        total++;
+      }
+    }
+    return total === 0 ? 0 : right / total;
+  }
+
+  // PRACTICE, bookkeeping only — the FEELINGS for a sentence
+  // session are applied by the page through the picture brain's
+  // shared mood (the established dial pattern).
+  practice(phrases, rounds, rate) {
+    const before = this.testScore(phrases);
+    this.trainAll(phrases, rounds, rate);
+    const after = this.testScore(phrases);
+    this.lastScore = after;
+    if (this.bestScore === null || after > this.bestScore) this.bestScore = after;
+    return { before: before, after: after };
+  }
+
+  // SAVE / LOAD the sentence slice of her save (design section 3).
+  saveSentence() {
+    return { format: 1, vocab: this.vocab.slice(), context: this.context,
+      hiddenCount: this.hiddenCount, w1: this.w1, b1: this.b1,
+      w2: this.w2, b2: this.b2, rounds: this.rounds,
+      lastScore: this.lastScore, bestScore: this.bestScore };
+  }
+  // Returns true only if the slice is exactly a shape this brain
+  // expects (vocab of unique 2-8 letter words, matrices sized to
+  // it). Anything else: false, and the caller fails closed to a
+  // newborn sentence brain — a damaged sentence slice must never
+  // block or corrupt her other minds.
+  loadSentence(o) {
+    try {
+      if (!o || typeof o !== 'object') return false;
+      if (o.context !== SENTENCE_CONTEXT || o.hiddenCount !== SENTENCE_HIDDEN) return false;
+      if (!Array.isArray(o.vocab)) return false;
+      const seen = {};
+      for (let i = 0; i < o.vocab.length; i++) {
+        const w = o.vocab[i];
+        if (typeof w !== 'string' || !/^[a-z]{2,8}$/.test(w) || seen[w]) return false;
+        seen[w] = true;
+      }
+      const symbols = o.vocab.length + 2, inputs = symbols * SENTENCE_CONTEXT;
+      const num = function (v) { return typeof v === 'number' && isFinite(v); };
+      const mat = function (m, rows, cols) {
+        if (!Array.isArray(m) || m.length !== rows) return false;
+        for (let r = 0; r < rows; r++) {
+          if (!Array.isArray(m[r]) || m[r].length !== cols) return false;
+          for (let c = 0; c < cols; c++) if (!num(m[r][c])) return false;
+        }
+        return true;
+      };
+      const vec = function (v, n) {
+        if (!Array.isArray(v) || v.length !== n) return false;
+        for (let i = 0; i < n; i++) if (!num(v[i])) return false;
+        return true;
+      };
+      if (!mat(o.w1, SENTENCE_HIDDEN, inputs) || !vec(o.b1, SENTENCE_HIDDEN)) return false;
+      if (!mat(o.w2, symbols, SENTENCE_HIDDEN) || !vec(o.b2, symbols)) return false;
+      this.vocab = o.vocab.slice();
+      this.w1 = o.w1; this.b1 = o.b1; this.w2 = o.w2; this.b2 = o.b2;
+      this.rounds = (typeof o.rounds === 'number' && o.rounds >= 0) ? Math.floor(o.rounds) : 0;
+      this.lastScore = (typeof o.lastScore === 'number') ? o.lastScore : null;
+      this.bestScore = (typeof o.bestScore === 'number') ? o.bestScore : null;
+      return true;
+    } catch (e) { return false; }
+  }
+}
+// === SENTENCE BRAIN END ===
+// =====================================================================
+
 
 
 // MIGRATION (v3.0): blow one old 7x7 lesson picture up to 14x14,
@@ -1918,7 +2288,10 @@ let wordWords = [];              // her word lessons: {word, source, split}
 let wordNote = '';               // a note about her word side, shown in the word panel
 let meaningBrain = new MeaningBrain(); // her third brain (v4.2) — kinds of things
 let meaningLabels = {};          // her meaning lessons: word -> kind
-let meaningNote = '';            // a note about her meaning side, shown in the meaning panel    // her last answer + the drawing it was about (v1.8) — so a lesson can tell her if she was right
+let meaningNote = '';            // a note about her meaning side, shown in the meaning panel
+let sentenceBrain = new SentenceBrain(); // her fourth brain (v4.4) — what word comes next
+let sentencePhrases = [];        // her phrase lessons: {words:[...], source}
+let sentenceNote = '';           // a note about her sentence side, shown in the sentence panel    // her last answer + the drawing it was about (v1.8) — so a lesson can tell her if she was right
 // =====================================================================
 // === v4.0 CANDIDATE — THE SPECIALIST FRAMEWORK =======================
 // =====================================================================
@@ -2271,8 +2644,8 @@ function paintDetectors() {
 }
 
 function remember() {
-  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels })); } catch (e) { /* file saving still works */ }
-  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel();
+  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases })); } catch (e) { /* file saving still works */ }
+  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel();
 }
 
 // ---------------- Her feelings, shown (v1.8; plain stats in v2.0) ----------------
@@ -2353,7 +2726,7 @@ function wakeUp() {
     const data = JSON.parse(raw);
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMeaningSide(data); loadMultiSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data);
     // Group loves (v3.2): a migrated life gets them seeded once from
     // her real history; a v3.2 life already carries them (no-op).
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
@@ -3441,7 +3814,7 @@ document.getElementById('saveBtn').onclick = function () {
   // fresh copy of her live mind, like the old download did.
   remember();
   const saved = localStorage.getItem('babybrain-v1');
-  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels });
+  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases });
   const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -3469,7 +3842,7 @@ document.getElementById('loadFile').onchange = function (e) {
       }
       brain.loadMind(data.mind);
       examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMeaningSide(data); loadMultiSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data);
       brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
       newSinceTrain = 0; newByLabel = {};
       remember();
@@ -3483,6 +3856,7 @@ document.getElementById('newBtn').onclick = function () {
   brain = new Brain(CELLS, HIDDEN); brain.lastVisit = Date.now(); examples = []; newSinceTrain = 0; newByLabel = {};
   wordBrain = new WordBrain(); wordWords = []; wordNote = '';
   meaningBrain = new MeaningBrain(); meaningLabels = {}; meaningNote = '';
+  sentenceBrain = new SentenceBrain(); sentencePhrases = []; sentenceNote = '';
   handBrain = new Brain(CELLS, HIDDEN); examplesHand = []; refereeCal = null;
   document.getElementById('trainReport').textContent = 'She hasn\'t practiced yet.';
   document.getElementById('verdict').innerHTML = '';
@@ -3617,6 +3991,7 @@ function teachWord(raw) {
   if (MEANING_EXAM_WORDS.indexOf(w) >= 0) { wordSay('"' + w + '" is one of her meaning-exam words — it stays untaught in every brain until that exam has run, so the exam stays honest.'); return; }
   if (wordWords.some(function (e) { return e.word === w && e.split === 'teach'; })) { wordSay('She is already learning "' + w + '".'); return; }
   wordWords.push({ word: w, source: 'typed', split: 'teach' });
+  sentenceBrain.syncVocab([w]); // v4.4: a new word appends a sentence symbol (vocab never shrinks)
   // A genuinely new word is a MILESTONE — the same wiring as a new
   // picture word in Brain.learnWord (v3.2): awe, excitement, pride,
   // boredom relieved — and group loves only: a word learned is
@@ -3856,6 +4231,169 @@ document.getElementById('meaningProbeBtn').onclick = function () {
     : 'She knows no words yet, so there is nothing to rank.';
 };
 
+// ---------------- What word comes next? — the sentence brain's body (v4.4) ----------------
+// It reads and writes ONLY its own save slice (sentenceBrain +
+// sentencePhrases, siblings of mind/examples/wordBrain/meaningBrain)
+// and her shared feelings — it never touches her picture, word or
+// meaning weights or lessons (check S6). A phrase may only contain
+// words in her sentence vocabulary; unknown words are refused here
+// with a plain message, never auto-added (teaching a word is the
+// word panel's job, with its own lessons).
+function sentencePhraseList() {
+  return sentencePhrases.map(function (p) { return p.words; });
+}
+// Phrase-list validation on load (design section 3): 2-5 words, all
+// in vocab, deduped on the exact tuple. Bad entries drop.
+function validateSentencePhrases(list, vocab) {
+  if (!Array.isArray(list)) return [];
+  const seen = {}, out = [];
+  list.forEach(function (e) {
+    if (!e || !Array.isArray(e.words)) return;
+    if (e.words.length < 2 || e.words.length > 5) return;
+    const words = [];
+    for (let i = 0; i < e.words.length; i++) {
+      if (typeof e.words[i] !== 'string') return;
+      const w = e.words[i].toLowerCase();
+      if (vocab.indexOf(w) < 0) return;
+      words.push(w);
+    }
+    const key = words.join(' ');
+    if (seen[key]) return;
+    seen[key] = true;
+    out.push({ words: words, source: (e.source === 'starter') ? 'starter' : 'typed' });
+  });
+  return out;
+}
+// Load ONLY the sentence slice. Fails closed: a damaged slice means
+// a newborn sentence brain, empty phrases and a plain note — her
+// picture, word and meaning minds, loaded just before this runs,
+// are never affected. A legacy save (no sentence slice at all)
+// wakes with a fresh sentence brain whose vocabulary is her word
+// list in teach order (design section 2). Either way, syncVocab
+// then appends any teach word the stored vocab does not know yet.
+function loadSentenceSide(data) {
+  try {
+    sentenceNote = '';
+    sentenceBrain = new SentenceBrain();
+    sentencePhrases = [];
+    const hasSlice = !!(data && (data.sentenceBrain || data.sentencePhrases));
+    if (hasSlice) {
+      if (data.sentenceBrain && sentenceBrain.loadSentence(data.sentenceBrain)) {
+        sentencePhrases = validateSentencePhrases(data.sentencePhrases, sentenceBrain.vocab);
+      } else {
+        sentenceBrain = new SentenceBrain();
+        sentencePhrases = [];
+        sentenceNote = 'Her saved sentence brain was damaged, so it woke up newborn — her picture, word and meaning memories are untouched.';
+      }
+    }
+    sentenceBrain.syncVocab(wordTeachList());
+  } catch (e) {
+    sentenceBrain = new SentenceBrain(); sentencePhrases = [];
+    try { sentenceBrain.syncVocab(wordTeachList()); } catch (e2) { /* newborn is fine */ }
+    sentenceNote = 'Her saved phrases could not be read, so her sentence brain woke up newborn — her picture, word and meaning memories are untouched.';
+  }
+}
+function sentenceSay(text) { document.getElementById('sentenceMsg').textContent = text; }
+function paintSentencePanel() {
+  const stats = document.getElementById('sentenceStats');
+  if (!stats) return;
+  const last = (sentenceBrain.lastScore === null) ? '—' : Math.round(sentenceBrain.lastScore * 100) + '%';
+  const best = (sentenceBrain.bestScore === null) ? '—' : Math.round(sentenceBrain.bestScore * 100) + '%';
+  stats.textContent = 'Phrases taught: ' + sentencePhrases.length +
+    ' · words she can use: ' + sentenceBrain.vocab.length +
+    ' · sentence practice rounds: ' + sentenceBrain.rounds +
+    ' · last next-word score: ' + last + ' · best: ' + best;
+  const chips = document.getElementById('sentenceChips');
+  chips.innerHTML = '';
+  sentencePhrases.forEach(function (entry) {
+    const s = document.createElement('button');
+    s.className = 'chipBtn'; s.textContent = entry.words.join(' ') + ' ✕';
+    s.title = 'Stop teaching her "' + entry.words.join(' ') + '"';
+    s.onclick = function () {
+      sentencePhrases = sentencePhrases.filter(function (p) { return p !== entry; });
+      sentenceSay('Took "' + entry.words.join(' ') + '" out of her phrase lessons. Her sentence weights stay as practised — press Practice phrases to settle her on the phrases that remain.');
+      remember();
+    };
+    chips.appendChild(s);
+  });
+  if (sentenceNote) sentenceSay(sentenceNote);
+}
+function parsePhrase(raw) {
+  return (raw || '').trim().toLowerCase().split(/\s+/).filter(function (w) { return w.length > 0; });
+}
+function teachPhrase(raw) {
+  const words = parsePhrase(raw);
+  if (words.length < 2 || words.length > 5) { sentenceSay('Phrases are 2 to 5 words she already knows — "' + raw + '" does not fit, so she did not learn it.'); return; }
+  const unknown = words.filter(function (w) { return sentenceBrain.vocab.indexOf(w) < 0; });
+  if (unknown.length > 0) { sentenceSay('She does not know the word "' + unknown[0] + '" yet — teach her the word first, then the phrase. Nothing was learned.'); return; }
+  if (sentencePhrases.some(function (p) { return p.words.join(' ') === words.join(' '); })) { sentenceSay('She is already learning "' + words.join(' ') + '".'); return; }
+  sentencePhrases.push({ words: words, source: 'typed' });
+  // A genuinely new phrase is a MILESTONE at word-teaching magnitude
+  // (design section 5): awe, excitement, pride, boredom relieved —
+  // and group loves only. Never a people love, no new dials.
+  brain.noteEngagement();
+  brain.noteActivity('teachphrase:' + words.join(' '));
+  brain.feel({ awe: 8, excitement: 4, pride: 3, boredom: -6 });
+  brain.loveGroup('learning', 1); brain.loveGroup('writing', 0.5);
+  brain.lastVisit = Date.now();
+  sentenceSay('Taught her the phrase "' + words.join(' ') + '". Press "Practice phrases" so its shape sinks in.');
+  remember();
+}
+document.getElementById('sentenceTeachBtn').onclick = function () {
+  teachPhrase(document.getElementById('sentenceTeachInput').value);
+  document.getElementById('sentenceTeachInput').value = '';
+};
+document.getElementById('sentenceTeachInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { teachPhrase(document.getElementById('sentenceTeachInput').value); document.getElementById('sentenceTeachInput').value = ''; }
+});
+document.getElementById('sentencePracticeBtn').onclick = function () {
+  const phrases = sentencePhraseList();
+  if (phrases.length === 0) { sentenceSay('Teach her a phrase first — she has no phrases to practice.'); return; }
+  const prevLast = sentenceBrain.lastScore;
+  // 10 rounds a press (design section 5: ~1.6 s — 20 would block
+  // the page too long). Her shared feelings set the pace, the same
+  // clamped 0.6x-1.4x learningRate her other practice uses.
+  const res = sentenceBrain.practice(phrases, 10, brain.learningRate(0.5));
+  brain.noteEngagement();
+  brain.noteActivity('practice:sentence');
+  brain.feel({ energy: -8, affection: 2, jealousy: -4, loneliness: -6,
+    restlessness: -8, homesickness: -8, leftOut: -6, anticipation: -5, boredom: -10 });
+  const compare = (prevLast === null) ? res.before : prevLast;
+  if (res.after > compare + 0.001) {
+    brain.feel({ happiness: 4, pride: 6, frustration: -5, guilt: -6, embarrassment: -5, contentment: 2 });
+    brain.loveGroup('writing', 1); brain.loveGroup('learning', 0.8);
+  } else if (res.after < compare - 0.001) {
+    brain.feel({ happiness: -3, pride: -4, frustration: 7, guilt: 5, contentment: -5 });
+    brain.loveGroup('writing', -0.8); brain.loveGroup('learning', -0.4);
+  } else {
+    brain.feel({ frustration: 2, contentment: 4 });
+    brain.loveGroup('writing', 0.3); brain.loveGroup('learning', 0.2);
+  }
+  brain.lastVisit = Date.now();
+  document.getElementById('sentenceAskReport').textContent =
+    'Phrase practice done. On her own phrases she went from ' + Math.round(res.before * 100) + '% to ' +
+    Math.round(res.after * 100) + '% next-word guesses right. (She is learning phrase shapes, not meanings — expect cheerful nonsense sometimes.)';
+  sentenceSay('She practiced her phrases, 10 rounds.');
+  remember();
+};
+document.getElementById('sentenceAskBtn').onclick = function () {
+  brain.noteEngagement();
+  brain.noteActivity('ask:sentence');
+  brain.feel({ boredom: -4 }); // asking her is engagement
+  const words = parsePhrase(document.getElementById('sentenceAskInput').value);
+  if (words.length > 5) { document.getElementById('sentenceAskReport').textContent = 'Give her a start of up to 5 words she knows.'; return; }
+  const unknown = words.filter(function (w) { return sentenceBrain.vocab.indexOf(w) < 0; });
+  if (unknown.length > 0) { document.getElementById('sentenceAskReport').textContent = 'She does not know the word "' + unknown[0] + '" yet — she can only continue phrases built from her own words.'; return; }
+  const top = sentenceBrain.predict(words).slice(0, 3);
+  const parts = top.map(function (t) {
+    return (t.sym === sentenceBrain.endSymbol ? 'END (the phrase stops here)' : t.sym === 0 ? 'START' : '"' + t.name + '"') + ' — ' + Math.round(t.score * 100) + '%';
+  });
+  const done = sentenceBrain.complete(words, 6);
+  document.getElementById('sentenceAskReport').textContent =
+    'After "' + (words.join(' ') || '(nothing yet)') + '" she expects: ' + parts.join(' · ') + '.' +
+    (done.length > words.length ? ' Her best-guess whole phrase: "' + done.join(' ') + '".' : ' She thinks the phrase already ends there.');
+};
+
 // Any real interaction with the page — drawing, tapping, typing —
 // marks her as with-someone (v3.2 presence wiring). The explicit
 // noteEngagement calls in the teach/practice/ask handlers cover the
@@ -3890,7 +4428,7 @@ remember();
 function isNewbornLife() {
   return brain.rounds === 0 && wordBrain.rounds === 0 && meaningBrain.rounds === 0 &&
     examples.length === 0 && wordWords.length === 0 && examplesHand.length === 0 &&
-    Object.keys(meaningLabels).length === 0;
+    Object.keys(meaningLabels).length === 0 && sentenceBrain.rounds === 0 && sentencePhrases.length === 0;
 }
 function seedFromHostedSave() {
   if (!isNewbornLife()) return; // she already lives on this device
@@ -3903,7 +4441,7 @@ function seedFromHostedSave() {
     if (!isNewbornLife()) return; // she gained a life while it loaded
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-    loadWordSide(data); loadMeaningSide(data); loadMultiSide(data);
+    loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data);
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
     newSinceTrain = 0; newByLabel = {};
     remember();
