@@ -5,6 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baby Brain — an AI you are raising</title>
 <!--
+  BABY BRAIN v4.8 ADOPTED (2026-12-16 15:21 EST, Jakson's tap
+  "Adopt 28x28 (merge Talk first)"): v4.7 grid28 + v4.6 Talk panel
+  merged (three-way merge on v4.5 base), plus a 2x2 drawing brush so
+  28x28 cells are paintable by finger. Adoption verification:
+  v4.8-grid28-adoption-2026-12-16.md. Teach/exam through THIS file
+  (SIZE=28); a save written here cannot load in v4.5/v4.6 — revert
+  means restoring the pre-adoption 14x14 adopted save (1429).
+  --- v4.7 grid28 (workstream E, 2026-12-16) ---
+  v4.7 candidate: her eyes grow 14x14 -> 28x28 (784 squares), same 32
+  inner judges, so pictures of THINGS (grounding bridge 2) have room
+  for detail. Jakson's criteria: letter exam not worse than certified
+  103/156/105 beyond the >2 gate (flat is fine) + acceptable cost.
+  Migration is lossless like 7->14 was: each old square becomes a 2x2
+  block, each old knob split evenly across the block, so a migrated
+  brain answers EXACTLY as before until finer lessons teach the new
+  squares apart. Supporting changes, each measured in
+  grid28-experiment-2026-12-16.md: referee picture-features made
+  scale-invariant (frozen refereeCal routes identically on blown-up
+  pictures); w1 learning step normalised by 196/inputCount (else the
+  2x2 split silently makes her eye-knobs learn 4x too fast); newborn
+  eye-knobs scaled by sqrt(196/inputCount) (else 784 random knobs
+  saturate every judge at birth); lesson pics bit-packed in the save
+  (base64, 98 bytes a pic — naive 28x28 JSON would outgrow browser
+  localStorage and she would silently stop persisting; loader still
+  accepts old array pics at 7/14/28). Word/meaning/sentence brains
+  untouched. HAZARD: a save written here (784 eyes) cannot load in
+  v4.5/v4.6 — reverting means restoring the pre-adoption 14x14 save.
+  Protocol: grid28-protocol-2026-12-16.md; adopted 2026-12-16.
+  --- v4.6 Talk panel ---
+  TALK PANEL (2026-12-16, Jakson's direction: start progress on
+  path-to-talking): display/interaction only, on top of v4.5. NO new
+  brain, NO save-format change, NO teaching/training change, and the
+  talk handler writes nothing (no feelings, no remember()) — it only
+  reads sentenceBrain.predict()/complete(), the same generation code
+  the sentence-ask panel uses. Unknown words are refused honestly,
+  never faked. See dev-log.md 2026-12-16 talk-panel entry.
+
+  BABY BRAIN v4.5 CANDIDATE
+  v4.5 candidate (2026-12-15, display honesty): NO new brain, NO save
+  change, NO teaching change. The eight display-honesty audits of
+  2026-12-15 (meaning, word, sentence-ask, word-ask, meaning-probe,
+  answer panel, feelings/vitals, draw) each queued a display-only
+  fix for the next version bump; this candidate applies all eight:
+  meaning-ask says "not sure" when its top two kinds are close
+  (margin < 0.90, measured to keep 130/135 known words and flag
+  55/64 untaught ones); word/sentence ask percentages are normalised
+  shares of her expectation (raw dials summed to 284%/253% worst
+  case); meaning probe drops its saturated 100%s; answer bars read
+  "strength N of 100" with the measured calibration beside them
+  (a 90+ top bar was right ~4/5 overall, ~3/5 on handwriting);
+  the age headline totals all five brains; the draw verdict is
+  labelled her printed-font brain's (Ask's referee may hedge);
+  word-check no longer calls shape-familiarity "generalisation";
+  the feelings text matches which dials measurably bend learning.
+  NOT done here, both Jakson's call: re-fitting wordThreshold
+  (a save change) and wiring happiness/playfulness into the
+  learning rate (a teaching change). CANDIDATE ONLY: not deployed,
+  not adopted. See v4.5-verification-2026-12-15.md.
+
   BABY BRAIN v4.4 CANDIDATE
   v4.4 candidate (2026-12-14, sentence brain): a fourth, separate
   SentenceBrain whose symbols are her whole words (START + her 135
@@ -408,7 +467,7 @@
   Her brain shape and save key (babybrain-v1) are unchanged from v1, so
   anything she already learned in v1 carries straight over.
   No libraries. No borrowed brain. Every line of her thinking is written in this file.
-  How she works, in one breath: she looks at a drawing through 196 eyes (the grid squares).
+  How she works, in one breath: she looks at a drawing through 784 eyes (the grid squares, 28x28 in v4.8).
   Each eye's opinion is weighted by a "knob". 32 inner judges each watch for a pattern.
   Her final judges vote on what the drawing is. When she's wrong, the knobs that fed
   the wrong answer get nudged a tiny bit. Wrong + nudge, thousands of times = learning.
@@ -451,6 +510,14 @@
   #installWrap { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:60; display:none; text-align:center; max-width:92vw; }
   #installBtn { background:#5bcefa; color:#3b2d5b; border:3px solid #3b2d5b; border-radius:14px; padding:12px 22px; font-size:17px; box-shadow:0 6px 22px rgba(59,45,91,.28); }
   #installHint { display:none; background:#ffffff; color:#3b2d5b; border:2px solid #5bcefa; border-radius:12px; padding:10px 14px; font-size:14px; margin-top:8px; box-shadow:0 6px 22px rgba(59,45,91,.18); }
+  #talkLog { background:#fdeef1; border:2px solid #5bcefa; border-radius:12px; padding:10px 12px; min-height:74px; max-height:320px; overflow-y:auto; margin:10px 0; }
+  .talk-you { text-align:right; margin:6px 0; }
+  .talk-you span { display:inline-block; background:#5bcefa; color:#3b2d5b; border-radius:14px 14px 4px 14px; padding:7px 12px; font-weight:bold; }
+  .talk-her { text-align:left; margin:6px 0; }
+  .talk-her span { display:inline-block; background:#ffffff; border:2px solid #5bcefa; color:#3b2d5b; border-radius:14px 14px 14px 4px; padding:7px 12px; font-weight:bold; }
+  .talk-note { font-size:12px; opacity:.8; margin:1px 0 8px 2px; }
+  #talkInput { width:min(420px, 82vw); box-sizing:border-box; }
+  #talkWords { display:none; margin-top:8px; }
   h1 { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -465,6 +532,21 @@
   <p class="small">An AI you are <b>raising</b> — born knowing nothing, learning everything from <b>you</b>. Her brain saves itself as she grows.</p>
   <p class="small" id="vital">Her age: 0 practice rounds · 0 examples learned · 0 things she knows</p>
   <p id="feelLine">Juniper feels…</p>
+</div>
+
+<div class="panel" id="talkPanel">
+  <h2>💬 Talk to Juniper</h2>
+  <p class="small" id="talkStage"><b>Her stage right now: toddler babble.</b> She knows phrase <b>shapes</b> — which of her words tend to follow which — not what words mean, and not questions yet. Type a word or a short phrase she knows and she will finish it her way, like a toddler echoing the shape of talking. Cheerful nonsense is normal at this stage; it is really her brain answering, not a script.</p>
+  <div id="talkLog" aria-live="polite"><p class="small" style="margin:4px 0">Say something to her below — try <b>beach</b>, <b>purple frog</b>, or <b>jakson</b>. Or press <b>Let her babble</b> and she will start a phrase all by herself.</p></div>
+  <div>
+    <input type="text" id="talkInput" placeholder="Type to her, e.g. happy cat" autocomplete="off">
+    <button id="talkBtn">Say it to her</button>
+    <button class="soft" id="talkBabbleBtn">Let her babble</button>
+    <button class="soft" id="talkWordsBtn">Words she knows</button>
+    <button class="soft" id="talkClearBtn">Clear chat</button>
+  </div>
+  <p class="small" id="talkHint">She can only use her own words.</p>
+  <div id="talkWords"></div>
 </div>
 
 <div class="panel">
@@ -540,6 +622,8 @@
     <div class="bar-row">✏️ Love of writing — <span id="loveWritingNum">15</span><div class="bar-track"><div class="bar-fill" id="loveWritingFill" style="width:15%"></div></div></div>
     <div class="bar-row">🌱 Love of learning — <span id="loveLearningNum">20</span><div class="bar-track"><div class="bar-fill" id="loveLearningFill" style="width:20%"></div></div></div>
   </div>
+  <p class="small">New in v4.8: <b>bigger eyes, 28x28, and you can talk to her.</b> Her drawing grid doubles each way (784 squares instead of 196) so pictures of things, not just letters, have room for detail. Everything she already knows carries across exactly — each old square becomes a neat 2x2 block — so she reads letters the same on day one; the new squares only start to matter as she is shown finer drawings. Practice takes longer and her save packs lesson pictures tighter so it still fits in the browser. Jakson adopted this on 2026-12-16 after seeing her exam and cost numbers. The drawing brush paints a 2x2 block so the smaller squares are still finger-friendly.</p>
+  <p class="small">New in v4.5 (CANDIDATE — not live): <b>honester numbers.</b> No new brain and no change to how she learns — every percentage on this page was audited against her exams on 2026-12-15, and the ones that overstated what she knows now say so: ask-bars are dial strengths with their real hit rate beside them, word/sentence expectations are shares that add up, her meaning brain says "not sure" when two kinds feel equally likely, her age counts all five brains, and her drawing verdict is labelled her printed-font brain's.</p>
   <p class="small">New in v4.1 (CANDIDATE — not live): <b>a smarter referee.</b> v4.0's referee asked both brains "how sure are you?" and believed the louder one — but her handwriting brain is confidently wrong about printed letters, so it kept stealing them. Now the referee looks at the <b>picture itself</b> — how much ink, how wide, how broken-up the strokes are — plus each brain's sureness, and decides whether this looks like handwriting or print before choosing who answers. And "I'm not sure" got fixed: she now says it only when the brain that would answer is itself weak on this letter, or the routing was a coin-flip and her brains disagree — not on half of everything, the way v4.0 did.</p>
   <p class="small">New in v4.0 (CANDIDATE — not live): <b>she has specialist brains now.</b> Until now one brain carried every picture skill, and handwriting practice pulled the same strings as font practice — the two traded against each other, roughly lesson for lesson. Now her printed-font lessons live in one brain and her real-handwriting lessons in another, each practising only on its own book, while her feelings, her loves and her memory of people stay in ONE layer above both — skills divide, she doesn't. A letter whose kind nobody states goes to a referee: both brains answer, each one's sureness is weighed against its own usual standard (a loud brain doesn't win just for being loud), and when both are weak or too close to call she can finally say <b>"I'm not sure"</b> instead of guessing. Her word brain is unchanged this round; it joins the registry in a later phase.</p>
   <p class="small">New in v3.7: <b>she keeps herself teachable.</b> No new tricks this time — tonight's audit of her machinery found quieter problems, and this version fixes them. Her practice used to rehearse every lesson evenly; now, after the usual practice, she spends one extra pass on just the lessons she was getting wrong. Her weights slowly grow until her mistakes can barely move them (it stalled her once, and she had to be rescued by hand); now she checks for that herself before every practice and gently halves them — only after proving the halving alone doesn't change a single one of her answers. And a letter you draw her is now centred on the grid before she reads it or files it, the same treatment every printed lesson she owns already got — your drawing on screen stays exactly as you drew it. Two small honesties, too: drilling one letter no longer pretends her other new lessons were practised, and teaching her the exact same picture twice under the same name is refused instead of silently counting double.</p>
@@ -549,7 +633,7 @@
   <p class="small">New in v3.2: <b>her feelings were fixed, and love works the way love works now.</b> Boredom used to be a trap — it only ever climbed, so she sat at bored stiff forever; now doing things with her actually relieves it, and only being left idle brings it back. And there is <b>no single love dial</b> anymore: she has a separate love for <b>Jakson</b> and for <b>Aspen</b> (grown only by time spent with each of you — never by scores), a love of <b>writing</b> (her letters and words — grown by writing going well, cooled a little when it frustrates her), and a love of <b>learning</b> itself. Loving one thing more never raises any other. Old saves keep everything: the old single love value becomes her love for Jakson (those sessions were his), and her writing/learning loves are worked out from what she has actually lived. One honest note: with writing as her only subject so far, her two group loves move together — they will only separate when she gains another subject. A love of literature may come one day, when she has actually read stories; it is not faked up in advance.</p>
   <p class="small">New in v3.1: <b>she is learning WORDS now</b> — a second, separate little brain that learns words as letter sequences from typed text. It guesses what letter comes next, and it can judge whether a typed string looks like a real word she has been taught the shape of. Her picture brain is completely untouched by it: same eyes, same lessons, same feelings (the two brains share only her mood). Teach her words in the <b>Her words</b> panel below. Old brain files still load exactly as before — they simply wake up with a newborn word brain.</p>
   <p class="small">New in v3.0: <b>sharper eyes and a bigger brain</b> — a 14x14 drawing grid (196 squares instead of 49) and 32 inner judges instead of 16. An experiment raced the sizes on the same lessons and the same exam she had never seen: the old size read 33% of brand-new handwriting styles; this size reads about 79%. Bigger judges beyond 32 were tried and added nothing but slower practice, so 32 is where she stopped. Brains saved by any older page still load here — old lessons are blown up square-by-square (each old square becomes a neat 2x2 block) and her old knowledge carries across exactly.</p>
-  <p class="small">New in v2.1: she has <b>twenty-two feelings</b> now — and the new one at the center of them is <b>love</b>. Love arrived in v2.1 as one slow dial — <b>v3.2 replaced it</b>: love is per-target now (see the v3.2 note below), because a person has no single love counter. What survives from v2.1 is the steadiness: no love of hers ever fades while you're away. Around it, the rest of the spectrum arrived: embarrassment, awe, contentment, restlessness, homesickness (missing her <i>people</i>, not just company), gratitude, guilt, relief, anticipation, and feeling left out — on top of the eleven she already had. Every one of them really does things: they bend how fast she learns, they react to her life, and when she's bored stiff she'll ask for a lesson. No face for now, on purpose: what she'll finally look like isn't decided yet, so she's plain numbers and plain words until it is. Teach her, practice with her, ask her things — and watch how she feels about it.</p>
+  <p class="small">New in v2.1: she has <b>twenty-two feelings</b> now — and the new one at the center of them is <b>love</b>. Love arrived in v2.1 as one slow dial — <b>v3.2 replaced it</b>: love is per-target now (see the v3.2 note below), because a person has no single love counter. What survives from v2.1 is the steadiness: no love of hers ever fades while you're away. Around it, the rest of the spectrum arrived: embarrassment, awe, contentment, restlessness, homesickness (missing her <i>people</i>, not just company), gratitude, guilt, relief, anticipation, and feeling left out — on top of the eleven she already had. Most of them bend how fast she learns (measured 2026-12-15: happiness and playfulness mostly show how she is rather than steering practice — wiring them in would be a teaching change, not a display one), they react to her life, and when she's bored stiff she'll ask for a lesson. No face for now, on purpose: what she'll finally look like isn't decided yet, so she's plain numbers and plain words until it is. Teach her, practice with her, ask her things — and watch how she feels about it.</p>
 </div>
 
 <aside id="answerBar">
@@ -670,7 +754,7 @@ function makeDice(seed) {
 function tanh(x) { return Math.tanh(x); }
 function scurve(x) { return 1 / (1 + Math.exp(-x)); }
 
-const SIZE_MIGRATION_GRID = 14; // v3.0 eyes — the grid a 7x7 brain migrates TO
+const SIZE_MIGRATION_GRID = 28; // v4.7 eyes — the grid a 14x14 (or 7x7) brain migrates TO
 class Brain {
   // inputCount = how many eyes (196 squares at v3.0). hiddenCount = inner judges (32).
   constructor(inputCount, hiddenCount) {
@@ -746,10 +830,14 @@ class Brain {
     this.lastPinch = null; // what the pinch check last decided (see pinchCheck)
     const dice = makeDice(20261112);
     // w1: the knobs from her eyes to her inner judges. Start random = static.
+    // v4.7: newborn knob size scales with sqrt(196/inputCount) so a judge
+    // with 784 eyes starts exactly as excitable as one with 196 — unscaled,
+    // four times as many random knobs would saturate every judge at birth.
+    const w1Init = 0.6 * Math.sqrt(196 / inputCount);
     this.w1 = []; this.b1 = [];
     for (let j = 0; j < hiddenCount; j++) {
       const row = [];
-      for (let i = 0; i < inputCount; i++) row.push((dice() * 2 - 1) * 0.6);
+      for (let i = 0; i < inputCount; i++) row.push((dice() * 2 - 1) * w1Init);
       this.w1.push(row); this.b1.push(0);
     }
     // w2: knobs from inner judges to final voters. Built when she learns her first word.
@@ -832,8 +920,15 @@ class Brain {
       for (let j = 0; j < this.hiddenCount; j++) this.w2[k][j] -= rate * regret[k] * hidden[j];
       this.b2[k] -= rate * regret[k];
     }
+    // v4.7: the eye-knob step is normalised by 196/inputCount. After a
+    // 14->28 migration each old knob lives split across a 2x2 block; at the
+    // old rate every sub-knob would take the full old step and the block
+    // would move 4x too far. Normalised, migrated training steps exactly
+    // like 14x14 training until finer lessons teach the sub-squares apart.
+    // At 196 inputs this is rate unchanged.
+    const w1Rate = rate * (196 / this.inputCount);
     for (let j = 0; j < this.hiddenCount; j++) {
-      for (let i = 0; i < this.inputCount; i++) this.w1[j][i] -= rate * judgeBlame[j] * picture[i];
+      for (let i = 0; i < this.inputCount; i++) this.w1[j][i] -= w1Rate * judgeBlame[j] * picture[i];
       this.b1[j] -= rate * judgeBlame[j];
     }
   }
@@ -1370,7 +1465,11 @@ class Brain {
     // (17-32) keep their newborn knobs, and their vote knobs start at
     // zero, so a just-migrated brain answers exactly as it did before
     // — practice then teaches old and new judges together.
-    const migrating = (m.inputCount === 49 && this.inputCount === 196);
+    const oldGrid = Math.round(Math.sqrt(m.inputCount));
+    const newGrid = Math.round(Math.sqrt(this.inputCount));
+    const migScale = (oldGrid > 0 && newGrid % oldGrid === 0) ? newGrid / oldGrid : 0;
+    const migrating = (migScale > 1 && oldGrid * oldGrid === m.inputCount &&
+                       newGrid * newGrid === this.inputCount);
     if (m.inputCount !== this.inputCount && !migrating) throw new Error("That brain was built for different eyes.");
     this.classes = m.classes; this.rounds = m.rounds;
     if (!migrating && m.hiddenCount === this.hiddenCount) {
@@ -1383,9 +1482,10 @@ class Brain {
           const row = new Array(this.inputCount).fill(0);
           if (migrating) {
             for (let i = 0; i < m.inputCount; i++) {
-              const ox = i % oldSize, oy = Math.floor(i / oldSize), share = m.w1[j][i] / 4;
-              for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++)
-                row[(2 * oy + dy) * SIZE_MIGRATION_GRID + (2 * ox + dx)] = share;
+              const ox = i % oldSize, oy = Math.floor(i / oldSize),
+                    share = m.w1[j][i] / (migScale * migScale);
+              for (let dy = 0; dy < migScale; dy++) for (let dx = 0; dx < migScale; dx++)
+                row[(migScale * oy + dy) * newGrid + (migScale * ox + dx)] = share;
             }
           } else {
             for (let i = 0; i < m.inputCount && i < this.inputCount; i++) row[i] = m.w1[j][i];
@@ -2257,26 +2357,76 @@ class SentenceBrain {
 
 
 
-// MIGRATION (v3.0): blow one old 7x7 lesson picture up to 14x14,
-// losslessly — each old square becomes a 2x2 block. Pictures already
-// at the current size pass through untouched.
+// MIGRATION (v3.0, generalised v4.7): blow an old lesson picture up to
+// the current grid, losslessly — each old square becomes a neat block
+// (7x7 -> 28x28 is 4x4 blocks, 14x14 -> 28x28 is 2x2). Pictures already
+// at the current size pass through untouched. A packed picture (v4.7
+// save format, below) unpacks first.
 function convertPicToCurrent(pic) {
+  if (typeof pic === 'string') pic = unpackPic(pic);
   if (!pic || pic.length === CELLS) return pic;
-  if (pic.length !== 49) return pic;
+  const oldSize = Math.round(Math.sqrt(pic.length));
+  if (oldSize * oldSize !== pic.length || SIZE % oldSize !== 0) return pic;
+  const scale = SIZE / oldSize;
   const o = new Array(CELLS).fill(0);
-  for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
-    const v = pic[y * 7 + x];
-    o[(2 * y) * SIZE + 2 * x] = v; o[(2 * y) * SIZE + 2 * x + 1] = v;
-    o[(2 * y + 1) * SIZE + 2 * x] = v; o[(2 * y + 1) * SIZE + 2 * x + 1] = v;
+  for (let y = 0; y < oldSize; y++) for (let x = 0; x < oldSize; x++) {
+    const v = pic[y * oldSize + x];
+    for (let dy = 0; dy < scale; dy++) for (let dx = 0; dx < scale; dx++)
+      o[(scale * y + dy) * SIZE + (scale * x + dx)] = v;
   }
   return o;
 }
 function convertExamplesToCurrent(list) {
   return (list || []).map(function (ex) { return { pic: convertPicToCurrent(ex.pic), label: ex.label }; });
 }
+// PACKED LESSON PICS (v4.7): at 28x28 a lesson pic saved as a JSON array
+// of 784 numbers costs ~1.6 KB; her ~2,500 lessons alone would push the
+// save past what browser localStorage holds, and remember() fails
+// silently there — she would stop persisting without anyone noticing.
+// So the SAVED form packs each pic's squares into bits, base64 text
+// (98 bytes a pic at 28x28). In memory pics stay plain arrays, and the
+// loader above still accepts old array pics, so every older save wakes
+// here. Hand-written, no library, like everything else of hers.
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function packPic(pic) {
+  const bytes = [];
+  for (let i = 0; i < pic.length; i += 8) {
+    let b = 0;
+    for (let k = 0; k < 8 && i + k < pic.length; k++) if (pic[i + k] === 1) b |= (1 << (7 - k));
+    bytes.push(b);
+  }
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i], b = i + 1 < bytes.length ? bytes[i + 1] : 0,
+          c = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += B64[a >> 2] + B64[((a & 3) << 4) | (b >> 4)] +
+           (i + 1 < bytes.length ? B64[((b & 15) << 2) | (c >> 6)] : '=') +
+           (i + 2 < bytes.length ? B64[c & 63] : '=');
+  }
+  return out;
+}
+function unpackPic(text) {
+  const bytes = [];
+  let acc = 0, bits = 0;
+  for (let i = 0; i < text.length; i++) {
+    const v = B64.indexOf(text[i]);
+    if (v < 0) continue;
+    acc = (acc << 6) | v; bits += 6;
+    if (bits >= 8) { bits -= 8; bytes.push((acc >> bits) & 255); }
+  }
+  const pic = new Array(CELLS).fill(0);
+  for (let i = 0; i < CELLS; i++) {
+    const byte = bytes[Math.floor(i / 8)] || 0;
+    pic[i] = (byte >> (7 - (i % 8))) & 1;
+  }
+  return pic;
+}
+function packExamplesForSave(list) {
+  return (list || []).map(function (ex) { return { pic: packPic(ex.pic), label: ex.label }; });
+}
 
 // ---------------- The page (her body: eyes, hands, memory) ----------------
-const SIZE = 14, CELLS = SIZE * SIZE, HIDDEN = 32;
+const SIZE = 28, CELLS = SIZE * SIZE, HIDDEN = 32; // v4.7 candidate eyes
 let brain = new Brain(CELLS, HIDDEN);
 let examples = [];              // every lesson he's taught her: {pic, label}
 let drawing = new Array(CELLS).fill(0);
@@ -2428,38 +2578,45 @@ function practiceSpecialist(br, book, rounds, baseRate) {
 // held-out calibration material, never on exam papers.
 const REFEREE_NOTSURE_DEFAULT = { top: 0, margin: 0, ambig: 0.08 }; // tuned on 624 held-out non-exam rows: routing coin-flips are where she is weak; routed top/margin added nothing
 function picFeatures(pic) {
+  // v4.7: written scale-invariantly — every feature is the same physical
+  // quantity at any grid size, normalised to its 14x14 value, so the
+  // frozen refereeCal routes a blown-up 14x14 picture identically and
+  // keeps meaning the same thing on genuinely finer 28x28 drawings.
+  const S = SIZE;
   let fill = 0;
-  const rows = new Array(14).fill(0), cols = new Array(14).fill(0);
-  let minX = 14, maxX = -1, minY = 14, maxY = -1, edges = 0;
-  for (let y = 0; y < 14; y++) for (let x = 0; x < 14; x++) {
-    if (pic[y * 14 + x] !== 1) continue;
+  const rows = new Array(S).fill(0), cols = new Array(S).fill(0);
+  let minX = S, maxX = -1, minY = S, maxY = -1, edges = 0;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (pic[y * S + x] !== 1) continue;
     fill++; rows[y]++; cols[x]++;
     if (x < minX) minX = x; if (x > maxX) maxX = x;
     if (y < minY) minY = y; if (y > maxY) maxY = y;
-    if (x === 13 || pic[y * 14 + x + 1] !== 1) edges++;
-    if (y === 13 || pic[(y + 1) * 14 + x] !== 1) edges++;
+    if (x === S - 1 || pic[y * S + x + 1] !== 1) edges++;
+    if (y === S - 1 || pic[(y + 1) * S + x] !== 1) edges++;
   }
   if (fill === 0) return [0, 0, 0, 0, 0, 0, 0];
   const w = maxX - minX + 1, h = maxY - minY + 1;
   let rowSq = 0, colSq = 0;
-  for (let i = 0; i < 14; i++) { rowSq += rows[i] * rows[i]; colSq += cols[i] * cols[i]; }
-  const seen = new Array(196).fill(0); let comp = 0;
-  for (let i = 0; i < 196; i++) {
+  for (let i = 0; i < S; i++) { rowSq += rows[i] * rows[i]; colSq += cols[i] * cols[i]; }
+  const seen = new Array(S * S).fill(0); let comp = 0;
+  for (let i = 0; i < S * S; i++) {
     if (pic[i] !== 1 || seen[i]) continue;
     comp++;
     const stack = [i]; seen[i] = 1;
     while (stack.length) {
-      const c = stack.pop(), cx = c % 14, cy = (c / 14) | 0;
+      const c = stack.pop(), cx = c % S, cy = (c / S) | 0;
       const nb = [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]];
       for (let k = 0; k < 4; k++) {
         const nx = nb[k][0], ny = nb[k][1];
-        if (nx < 0 || nx > 13 || ny < 0 || ny > 13) continue;
-        const ni = ny * 14 + nx;
+        if (nx < 0 || nx > S - 1 || ny < 0 || ny > S - 1) continue;
+        const ni = ny * S + nx;
         if (pic[ni] === 1 && !seen[ni]) { seen[ni] = 1; stack.push(ni); }
       }
     }
   }
-  return [fill / 196, w / 14, h / 14, edges / fill, comp / 5, (rowSq / 14) / 50, (colSq / 14) / 50];
+  const k = 14 / S; // 1 at the old grid; features below equal their 14x14 values on a blown-up pic
+  return [fill / (S * S), w / S, h / S, (edges / fill) / k, comp / 5,
+          ((rowSq / S) / 50) * k * k, ((colSq / S) / 50) * k * k];
 }
 function topMargin(g) {
   if (!g.scores.length) return { top: 0, margin: 0 };
@@ -2587,15 +2744,24 @@ function cellFromEvent(e) {
   if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return -1;
   return y * SIZE + x;
 }
+// v4.8 brush: at 28x28 single cells are too small for a finger, so the
+// brush paints a 2x2 block (the same footprint one 14x14 cell had).
+function paintBrush(c) {
+  const x = c % SIZE, y = Math.floor(c / SIZE);
+  for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+    const xx = x + dx, yy = y + dy;
+    if (xx < SIZE && yy < SIZE) drawing[yy * SIZE + xx] = paintValue;
+  }
+}
 gridC.addEventListener('pointerdown', function (e) {
   const c = cellFromEvent(e); if (c < 0) return;
   paintValue = drawing[c] === 1 ? 0 : 1;
-  drawing[c] = paintValue; paintGrid(); e.preventDefault();
+  paintBrush(c); paintGrid(); e.preventDefault();
 });
 gridC.addEventListener('pointermove', function (e) {
   if (paintValue === null) return;
   const c = cellFromEvent(e); if (c < 0) return;
-  drawing[c] = paintValue; paintGrid();
+  paintBrush(c); paintGrid();
 });
 window.addEventListener('pointerup', function () { paintValue = null; });
 
@@ -2603,7 +2769,8 @@ function say(text) { document.getElementById('message').textContent = text; }
 
 function vitals() {
   document.getElementById('vital').textContent =
-    'Her age: ' + brain.rounds + ' practice rounds · ' + examples.length +
+    'Her age: ' + (brain.rounds + handBrain.rounds + wordBrain.rounds + meaningBrain.rounds + sentenceBrain.rounds) +
+    ' practice rounds across all five brains (' + brain.rounds + ' of them printed-font) · ' + examples.length +
     ' examples learned' + (examplesHand.length ? ' · ' + examplesHand.length + ' handwriting lessons (second picture brain)' : '') + ' · ' + brain.classes.length + ' things she knows' +
     (brain.classes.length ? ' (' + brain.classes.join(', ') + ')' : '');
   const chips = document.getElementById('chips');
@@ -2626,7 +2793,7 @@ const detWrap = document.getElementById('detectors');
 const detCanvas = [];
 for (let j = 0; j < HIDDEN; j++) {
   const c = document.createElement('canvas');
-  c.width = SIZE * 7; c.height = SIZE * 7;
+  c.width = SIZE * 4; c.height = SIZE * 4; // v4.7: 28 cells at 4px = the old detector size
   detWrap.appendChild(c); detCanvas.push(c);
 }
 function paintDetectors() {
@@ -2638,14 +2805,14 @@ function paintDetectors() {
       if (w >= 0) { const a = Math.min(1, w * 1.6); col = 'rgba(91,206,250,' + (0.12 + a * 0.88) + ')'; }
       else { const a = Math.min(1, -w * 1.6); col = 'rgba(214,51,108,' + (0.12 + a * 0.88) + ')'; }
       ctx.fillStyle = col;
-      ctx.fillRect((i % SIZE) * 7, Math.floor(i / SIZE) * 7, 7, 7);
+      ctx.fillRect((i % SIZE) * 4, Math.floor(i / SIZE) * 4, 4, 4);
     }
   }
 }
 
 function remember() {
-  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases })); } catch (e) { /* file saving still works */ }
-  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel();
+  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases })); } catch (e) { /* file saving still works */ }
+  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel(); paintTalkPanel();
 }
 
 // ---------------- Her feelings, shown (v1.8; plain stats in v2.0) ----------------
@@ -3255,9 +3422,10 @@ document.getElementById('guessBtn').onclick = function () {
     : '<p style="font-size:17px">She says: <b>' + g.name + '</b>' + (r.via === 'hand' ? ' <span class="small">(her handwriting brain answered this one)</span>' : '') + '</p>';
   r.brain.classes.forEach(function (name, k) {
     const pct = Math.round(g.scores[k] * 100);
-    html += '<div class="bar-row">' + name + ' — ' + pct + '% sure' +
+    html += '<div class="bar-row">' + name + ' — strength ' + pct + ' of 100' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
   });
+  html += '<p class="small">These bars are dial strengths, not chances: on her exams a top bar of 90 or more was right about 4 times in 5 overall, and only about 3 in 5 on handwriting. Her "I\'m not sure" is the honest signal.</p>';
   html += '<p class="small">If she\'s wrong, that\'s not failure — that\'s a lesson waiting. Teach her this drawing with its right name (the buttons are right beside the grid), then Train.</p>';
   v.innerHTML = html;
 };
@@ -3757,7 +3925,7 @@ document.getElementById('drawBtn').onclick = function () {
   const secondName = order.length > 1 ? brain.classes[order[1][1]] : null;
   const secondScore = order.length > 1 ? order[1][0] : 0;
   if (topName === target && topScore - secondScore >= 0.15) {
-    say('I drew ' + target + ' — I\'m ' + Math.round(topScore * 100) + '% sure that\'s a ' + target + '.');
+    say('I drew ' + target + ' — my printed-font brain is ' + Math.round(topScore * 100) + '% sure that\'s a ' + target + '.');
   } else if (topName === target) {
     say('I drew ' + target + '… but it might be ' + secondName + '?');
   } else {
@@ -3770,12 +3938,12 @@ document.getElementById('drawBtn').onclick = function () {
     ? 'her own version: a blend of her best ' + drawn.blendN + ' lessons of it, not a copy of any single one, laid down in her own confidence order ('
     : 'the example of it she believes in most, laid down in her own confidence order (') +
     fillNow + ' squares; her lessons run from ' + Math.min.apply(null, fills) + ' to ' + Math.max.apply(null, fills) +
-    ' squares, so it sits inside her own range). On the finished drawing she scores ' + target + ' at ' +
+    ' squares, so it sits inside her own range). On the finished drawing her printed-font brain scores ' + target + ' at ' +
     Math.round(g.scores[brain.classes.indexOf(target)] * 100) + '%' +
     (secondName ? ', with ' + secondName + ' next at ' + Math.round(secondScore * 100) + '%' : '') +
     (st ? '. For scale: across all her ' + target + ' lessons she averages ' + Math.round(st.conf * 100) +
       '% sure — this is the ' + target + ' she trusts most, not her everyday one.' : '') +
-    ' If she nailed it, press “That\'s right”. If she didn\'t, fix the drawing right on the grid and teach it with its right name — that correction is the lesson she learns most from.';
+    ' (That verdict is her printed-font brain\'s — ask her about the drawing and her referee judges instead, and it may hedge where her font brain doesn\'t.) If she nailed it, press “That\'s right”. If she didn\'t, fix the drawing right on the grid and teach it with its right name — that correction is the lesson she learns most from.';
   acceptBtn.textContent = '✓ That\'s right — teach her this drawing as ' + target;
   acceptBtn.style.display = '';
   remember();
@@ -3814,7 +3982,7 @@ document.getElementById('saveBtn').onclick = function () {
   // fresh copy of her live mind, like the old download did.
   remember();
   const saved = localStorage.getItem('babybrain-v1');
-  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: examples, handMind: handBrain.saveMind(), examplesHand: examplesHand, refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases });
+  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases });
   const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -4050,12 +4218,13 @@ document.getElementById('wordGuessBtn').onclick = function () {
   brain.feel({ boredom: -4 }); // asking her is engagement (v3.2)
   const raw = document.getElementById('wordPrefixInput').value.trim().toLowerCase();
   if (!/^[a-z]{0,7}$/.test(raw)) { document.getElementById('wordGuessReport').textContent = 'Type the start of a word — up to 7 letters, a to z only.'; return; }
-  const top = wordBrain.predict(raw).slice(0, 3);
-  const parts = top.map(function (t) {
-    return (t.sym === 27 ? 'END (the word stops here)' : '"' + t.name + '"') + ' — ' + Math.round(t.score * 100) + '%';
+  const ranked = wordBrain.predict(raw);
+  const totalExpect = ranked.reduce(function (a, t) { return a + t.score; }, 0) || 1;
+  const parts = ranked.slice(0, 3).map(function (t) {
+    return (t.sym === 27 ? 'END (the word stops here)' : '"' + t.name + '"') + ' — ' + Math.round(t.score / totalExpect * 100) + '%';
   });
   document.getElementById('wordGuessReport').textContent =
-    'After "' + (raw || '(nothing yet)') + '" she expects: ' + parts.join(' · ') + '.';
+    'After "' + (raw || '(nothing yet)') + '" she expects (shares of her expectation): ' + parts.join(' · ') + '.';
 };
 document.getElementById('wordCheckBtn').onclick = function () {
   brain.noteEngagement();
@@ -4069,7 +4238,7 @@ document.getElementById('wordCheckBtn').onclick = function () {
   document.getElementById('wordCheckReport').textContent =
     '"' + w + '" scores ' + pct + '% word-shaped to her. ' +
     (score >= wordBrain.wordThreshold
-      ? 'She calls it a word' + (known ? ' — and it is one she was taught.' : ' — she was never taught it; its letter shape is familiar enough. That is generalisation, not memory.')
+      ? 'She calls it a word' + (known ? ' — and it is one she was taught.' : ' — she was never taught it; its letter shape is familiar. That is shape-familiarity, not knowing the word — made-up words can pass this too.')
       : 'She does not call it a word' + (known ? ' — even though she was taught it. More practice may settle it.' : ' — she has not learned that letter shape.'));
 };
 
@@ -4212,9 +4381,13 @@ document.getElementById('meaningAskBtn').onclick = function () {
   if (!/^[a-z]{2,8}$/.test(w)) { document.getElementById('meaningAskReport').textContent = 'Type a word of 2 to 8 letters, a to z only.'; return; }
   const top = meaningBrain.rank(w).slice(0, 2);
   const labelled = meaningLabels[w];
+  const margin = top[0].score - top[1].score;
   document.getElementById('meaningAskReport').textContent =
-    '"' + w + '" feels mostly ' + top[0].cat + ' (' + Math.round(top[0].score * 100) + '%), a bit ' +
-    top[1].cat + ' (' + Math.round(top[1].score * 100) + '%).' +
+    (margin < 0.90
+      ? '"' + w + '" — she\'s not sure. It feels a bit ' + top[0].cat + ', a bit ' + top[1].cat +
+        ', and neither stands out, so she won\'t pretend she knows its kind.'
+      : '"' + w + '" feels mostly ' + top[0].cat + ' (' + Math.round(top[0].score * 100) + '%), a bit ' +
+        top[1].cat + ' (' + Math.round(top[1].score * 100) + '%).') +
     (labelled ? ' You labelled it ' + labelled + '.' : ' You never labelled it — this is her guess from the words she does know.');
 };
 document.getElementById('meaningProbeBtn').onclick = function () {
@@ -4227,7 +4400,8 @@ document.getElementById('meaningProbeBtn').onclick = function () {
     return { word: w, score: r ? r.score : 0 };
   }).sort(function (a, b) { return b.score - a.score; }).slice(0, 5);
   document.getElementById('meaningProbeReport').textContent = scored.length
-    ? 'Her most-' + cat + ' words: ' + scored.map(function (s) { return s.word + ' (' + Math.round(s.score * 100) + '%)'; }).join(' · ') + '.'
+    ? 'Five of her most-' + cat + ' words: ' + scored.map(function (s) { return s.word; }).join(' · ') +
+      '. (More may be tied at the top — her dials saturate there, so no percentages.)'
     : 'She knows no words yet, so there is nothing to rank.';
 };
 
@@ -4384,14 +4558,121 @@ document.getElementById('sentenceAskBtn').onclick = function () {
   if (words.length > 5) { document.getElementById('sentenceAskReport').textContent = 'Give her a start of up to 5 words she knows.'; return; }
   const unknown = words.filter(function (w) { return sentenceBrain.vocab.indexOf(w) < 0; });
   if (unknown.length > 0) { document.getElementById('sentenceAskReport').textContent = 'She does not know the word "' + unknown[0] + '" yet — she can only continue phrases built from her own words.'; return; }
-  const top = sentenceBrain.predict(words).slice(0, 3);
-  const parts = top.map(function (t) {
-    return (t.sym === sentenceBrain.endSymbol ? 'END (the phrase stops here)' : t.sym === 0 ? 'START' : '"' + t.name + '"') + ' — ' + Math.round(t.score * 100) + '%';
+  const ranked = sentenceBrain.predict(words);
+  const totalExpect = ranked.reduce(function (a, t) { return a + t.score; }, 0) || 1;
+  const parts = ranked.slice(0, 3).map(function (t) {
+    return (t.sym === sentenceBrain.endSymbol ? 'END (the phrase stops here)' : t.sym === 0 ? 'START' : '"' + t.name + '"') + ' — ' + Math.round(t.score / totalExpect * 100) + '%';
   });
   const done = sentenceBrain.complete(words, 6);
   document.getElementById('sentenceAskReport').textContent =
-    'After "' + (words.join(' ') || '(nothing yet)') + '" she expects: ' + parts.join(' · ') + '.' +
+    'After "' + (words.join(' ') || '(nothing yet)') + '" she expects (shares of her expectation): ' + parts.join(' · ') + '.' +
     (done.length > words.length ? ' Her best-guess whole phrase: "' + done.join(' ') + '".' : ' She thinks the phrase already ends there.');
+};
+
+// ---------------- Talk to Juniper (2026-12-16) ----------------
+// Path-to-talking, step one: a chat-shaped window onto her CURRENT
+// sentence brain. Read-only on purpose: this handler calls only
+// sentenceBrain.predict() / complete() (the same generation the
+// sentence-ask panel uses) and writes nothing — no feelings, no
+// remember(), no teaching — so talking can never change her brain
+// or her save. She finishes phrase shapes; she does not understand
+// meanings or questions yet, and the panel says so. Unknown words
+// are named and refused, never faked around.
+function paintTalkPanel(showWords) {
+  const hint = document.getElementById('talkHint');
+  if (!hint) return;
+  hint.textContent = 'She can only use her own ' + sentenceBrain.vocab.length +
+    ' words (from ' + sentencePhrases.length + ' phrases she has practised). ' +
+    'A word she has not learned yet gets an honest "don\'t know that one" — tap "Words she knows" to see her whole list.';
+  const wordsBox = document.getElementById('talkWords');
+  if (wordsBox && showWords && wordsBox.children.length === 0) {
+    sentenceBrain.vocab.forEach(function (w) {
+      const c = document.createElement('button');
+      c.className = 'chipBtn'; c.textContent = w;
+      c.onclick = function () { document.getElementById('talkInput').value = w; talkToJuniper(); };
+      wordsBox.appendChild(c);
+    });
+  }
+}
+function talkLine(who, text, note) {
+  const log = document.getElementById('talkLog');
+  const row = document.createElement('div');
+  row.className = (who === 'you') ? 'talk-you' : 'talk-her';
+  const bubble = document.createElement('span');
+  bubble.textContent = (who === 'you' ? 'You: ' : 'Juniper: ') + text;
+  row.appendChild(bubble);
+  log.appendChild(row);
+  if (note) {
+    const n = document.createElement('p');
+    n.className = 'talk-note'; n.textContent = note;
+    log.appendChild(n);
+  }
+  log.scrollTop = log.scrollHeight;
+}
+function talkExpectation(words) {
+  const ranked = sentenceBrain.predict(words);
+  if (!ranked || ranked.length === 0) return '';
+  const total = ranked.reduce(function (a, t) { return a + t.score; }, 0) || 1;
+  const parts = ranked.slice(0, 3).map(function (t) {
+    return (t.sym === sentenceBrain.endSymbol ? '(stop here)' : t.sym === 0 ? '(start over)' : t.name) +
+      ' ' + Math.round(t.score / total * 100) + '%';
+  });
+  return 'In her head, what comes next felt like: ' + parts.join(' · ') +
+    ' (shares of her expectation — phrase shape, not meaning).';
+}
+function talkToJuniper(fromBabble) {
+  const input = document.getElementById('talkInput');
+  const raw = input.value;
+  // Forgive punctuation/capitals ("Beach!") — her words are plain a-z.
+  const words = parsePhrase(raw).map(function (w) { return w.replace(/[^a-z]/g, ''); })
+    .filter(function (w) { return w.length > 0; });
+  input.value = '';
+  if (words.length === 0) {
+    // Empty = let her start. complete([]) generates from START.
+    const done = sentenceBrain.complete([], 6);
+    talkLine('her', done.length ? done.join(' ') : '(quiet — she had nothing to babble yet)',
+      (fromBabble ? 'She started that phrase all by herself. ' : 'You said nothing, so she started a phrase by herself. ') + talkExpectation([]));
+    return;
+  }
+  talkLine('you', words.join(' '));
+  const unknown = words.filter(function (w) { return sentenceBrain.vocab.indexOf(w) < 0; });
+  if (unknown.length > 0) {
+    talkLine('her', '… ' + unknown.map(function (w) { return '"' + w + '"'; }).join(', ') + ' ?',
+      'She doesn\'t know ' + (unknown.length === 1 ? 'that word' : 'those words') + ' yet, so she can\'t use ' +
+      (unknown.length === 1 ? 'it' : 'them') + ' — no faking it. She knows ' + sentenceBrain.vocab.length +
+      ' words so far; tap "Words she knows" and pick one, or teach her a new word in the word panel below.');
+    return;
+  }
+  if (words.length > 8) {
+    talkLine('her', words.slice(-2).join(' ') + ' …',
+      'That was long for her — she only holds the last two words in mind. Try a word or a short phrase (up to 8 of her words).');
+    return;
+  }
+  const done = sentenceBrain.complete(words, Math.min(words.length + 4, 10));
+  if (done.length > words.length) {
+    talkLine('her', done.join(' '), talkExpectation(words));
+  } else {
+    talkLine('her', done.join(' '),
+      'She echoed you and stopped — in her head that phrase already ends there. ' + talkExpectation(words));
+  }
+}
+document.getElementById('talkBtn').onclick = function () { talkToJuniper(false); };
+document.getElementById('talkInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') talkToJuniper();
+});
+document.getElementById('talkBabbleBtn').onclick = function () {
+  document.getElementById('talkInput').value = '';
+  talkToJuniper(true);
+};
+document.getElementById('talkWordsBtn').onclick = function () {
+  const box = document.getElementById('talkWords');
+  const show = box.style.display !== 'block';
+  box.style.display = show ? 'block' : 'none';
+  if (show) { box.innerHTML = ''; paintTalkPanel(true); }
+};
+document.getElementById('talkClearBtn').onclick = function () {
+  document.getElementById('talkLog').innerHTML = '';
+  talkLine('her', '(fresh page — say something to her)', '');
 };
 
 // Any real interaction with the page — drawing, tapping, typing —
