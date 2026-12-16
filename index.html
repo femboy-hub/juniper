@@ -3,8 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Baby Brain — an AI you are raising</title>
+<title>Baby Brain v4.9 — Juniper learns to read written words</title>
 <!--
+  BABY BRAIN v4.9 BRIDGE-1 ADOPTED (2026-12-16 16:25 EST,
+  Jakson's tap "Adopt v4.9 bridge-1"). Built from adopted v4.8
+  after the novel-combination gate missed (59.7% four-choice vs
+  >=60%; exact top1 3.5%). Known-word written reading is the
+  claim; unfamiliar-spelling composition is not.
+  Adds one read-only association slice, groundBrain: for each of 8
+  letter positions, font+hand picture-brain hidden judges (32+32)
+  feed a frozen 512->24 projection (gain 0.1) into the meaning
+  brain's 24-judge hub; cosine ranks her closed set of 135 known
+  words. Reading a written word is not knowing the thing.
+  Teach/exam/development chain moves to THIS file (SIZE=28).
+  The 1610/1620 v4.8 practice-only chain was past the picture
+  gate (H 100/98 vs certified 105), so adoption reverts to the
+  adopted 1523 picture/meaning/sentence state plus groundBrain;
+  no lessons were lost (both rounds taught 0 lessons). HAZARD:
+  opening/resaving a v4.9 save through v4.8 or older drops
+  groundBrain. Verification: v4.9-bridge1-adoption-2026-12-16.md.
+  --- adopted base below ---
   BABY BRAIN v4.8 ADOPTED (2026-12-16 15:21 EST, Jakson's tap
   "Adopt 28x28 (merge Talk first)"): v4.7 grid28 + v4.6 Talk panel
   merged (three-way merge on v4.5 base), plus a 2x2 drawing brush so
@@ -519,6 +537,22 @@
   #talkInput { width:min(420px, 82vw); box-sizing:border-box; }
   #talkWords { display:none; margin-top:8px; }
   h1 { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  /* v4.9 bridge-1 reading panel: phone-first, wraps instead of scrolling sideways */
+  #readingPanel, #readingPanel * { box-sizing:border-box; }
+  #readingSlots { display:grid; grid-template-columns:repeat(auto-fit,minmax(64px,1fr)); gap:8px; margin:12px 0; }
+  .readingSlot { background:#fdeef1; border:3px solid #f3c6d3; border-radius:12px; padding:6px; margin:0; min-width:0; color:#3b2d5b; }
+  .readingSlot.selected { border-color:#5bcefa; background:#ffffff; }
+  .readingSlot canvas { display:block; width:100%; aspect-ratio:1/1; background:#ffffff; border-radius:7px; }
+  .readingSlot span { display:block; font-size:12px; margin-top:4px; overflow-wrap:anywhere; }
+  #readingLetters { display:grid; grid-template-columns:repeat(auto-fit,minmax(42px,1fr)); gap:6px; margin:10px 0; }
+  #readingLetters button { margin:0; padding:9px 4px; }
+  .readingControls { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; }
+  .readingControls button { margin:0; }
+  .readingControls select, .readingControls input[type=text] { max-width:100%; font-size:15px; padding:9px; border-radius:10px; border:2px solid #5bcefa; color:#3b2d5b; background:#ffffff; }
+  #readingWordInput { width:min(220px,100%); }
+  #readingReport { background:#fdeef1; border:2px solid #5bcefa; border-radius:12px; padding:10px 12px; min-height:54px; overflow-wrap:anywhere; }
+  #readingReport ol { margin:6px 0 6px 22px; padding:0; }
+  @media (max-width:560px) { body { padding:10px; } .panel { padding:13px; } #readingSlots { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5bcefa">
@@ -547,6 +581,32 @@
   </div>
   <p class="small" id="talkHint">She can only use her own words.</p>
   <div id="talkWords"></div>
+</div>
+
+
+<div class="panel" id="readingPanel">
+  <h2>👀 Read a written word — bridge 1 <span class="small">(v4.9, adopted)</span></h2>
+  <p class="small"><b>What this is:</b> build a word one letter-picture at a time and Juniper tries to read it by matching the seen letters to one of her <b>known 135 words</b>. Reading the written word <b>cat</b> is not knowing what a cat is — that is bridge 2, later. Unfamiliar spellings are weak: her novel-combination test missed its gate (59.7% vs 60%), so treat strange spellings as guesses, not reading.</p>
+  <p class="small" id="readingStats">Reading bridge: checking her save…</p>
+  <div id="readingSlots" aria-label="Written word letter slots"></div>
+  <div class="readingControls">
+    <label class="small" for="readingSource">Letter examples:</label>
+    <select id="readingSource">
+      <option value="font">printed-font lessons</option>
+      <option value="hand">handwriting lessons</option>
+    </select>
+    <button class="soft" id="readingUseDrawingBtn" type="button">Use current drawing</button>
+    <button class="soft" id="readingClearSlotBtn" type="button">Clear selected slot</button>
+    <button class="soft" id="readingClearBtn" type="button">Clear word</button>
+  </div>
+  <p class="small">Tap a slot, then tap a letter to fill it from her own lesson examples. Tap the same letter again for another example. Or draw a letter on the main grid below, select a slot, and press <b>Use current drawing</b>. Fill left-to-right with no gaps.</p>
+  <div id="readingLetters" aria-label="Letter example palette"></div>
+  <div class="readingControls">
+    <input type="text" id="readingWordInput" placeholder="Compose e.g. cat" maxlength="8" autocomplete="off">
+    <button class="soft" id="readingComposeBtn" type="button">Compose from examples</button>
+    <button id="readingReadBtn" type="button">Ask Juniper to read it</button>
+  </div>
+  <div id="readingReport" aria-live="polite"><p class="small" style="margin:0">Her top guesses, their kinds, and how close the race was will show here. Reading is read-only: it does not teach her or change her feelings/save.</p></div>
 </div>
 
 <div class="panel">
@@ -622,6 +682,7 @@
     <div class="bar-row">✏️ Love of writing — <span id="loveWritingNum">15</span><div class="bar-track"><div class="bar-fill" id="loveWritingFill" style="width:15%"></div></div></div>
     <div class="bar-row">🌱 Love of learning — <span id="loveLearningNum">20</span><div class="bar-track"><div class="bar-fill" id="loveLearningFill" style="width:20%"></div></div></div>
   </div>
+  <p class="small">New in v4.9 bridge-1 (ADOPTED 2026-12-16): <b>she can try to read a written word</b> made from letter pictures, matching it to one of her known 135 words and its kind. That is reading the written form, not knowing the thing; unfamiliar spellings are weak. Reading is read-only.</p>
   <p class="small">New in v4.8: <b>bigger eyes, 28x28, and you can talk to her.</b> Her drawing grid doubles each way (784 squares instead of 196) so pictures of things, not just letters, have room for detail. Everything she already knows carries across exactly — each old square becomes a neat 2x2 block — so she reads letters the same on day one; the new squares only start to matter as she is shown finer drawings. Practice takes longer and her save packs lesson pictures tighter so it still fits in the browser. Jakson adopted this on 2026-12-16 after seeing her exam and cost numbers. The drawing brush paints a 2x2 block so the smaller squares are still finger-friendly.</p>
   <p class="small">New in v4.5 (CANDIDATE — not live): <b>honester numbers.</b> No new brain and no change to how she learns — every percentage on this page was audited against her exams on 2026-12-15, and the ones that overstated what she knows now say so: ask-bars are dial strengths with their real hit rate beside them, word/sentence expectations are shares that add up, her meaning brain says "not sure" when two kinds feel equally likely, her age counts all five brains, and her drawing verdict is labelled her printed-font brain's.</p>
   <p class="small">New in v4.1 (CANDIDATE — not live): <b>a smarter referee.</b> v4.0's referee asked both brains "how sure are you?" and believed the louder one — but her handwriting brain is confidently wrong about printed letters, so it kept stealing them. Now the referee looks at the <b>picture itself</b> — how much ink, how wide, how broken-up the strokes are — plus each brain's sureness, and decides whether this looks like handwriting or print before choosing who answers. And "I'm not sure" got fixed: she now says it only when the brain that would answer is itself weak on this letter, or the routing was a coin-flip and her brains disagree — not on half of everything, the way v4.0 did.</p>
@@ -2442,6 +2503,12 @@ let meaningNote = '';            // a note about her meaning side, shown in the 
 let sentenceBrain = new SentenceBrain(); // her fourth brain (v4.4) — what word comes next
 let sentencePhrases = [];        // her phrase lessons: {words:[...], source}
 let sentenceNote = '';           // a note about her sentence side, shown in the sentence panel    // her last answer + the drawing it was about (v1.8) — so a lesson can tell her if she was right
+let groundBrain = null;          // v4.9 adopted bridge-1 slice, or null when absent/corrupt
+let groundNote = '';             // plain note when the reading slice is absent/damaged
+let readingSlots = new Array(8).fill(null); // {pic,label,source} letter pictures being composed
+let readingSelected = 0;
+let readingExampleCursor = {};   // source|letter -> next lesson example index
+let rememberFailed = false;      // browser auto-save quota failure flag (v4.9 save-size guard)
 // =====================================================================
 // === v4.0 CANDIDATE — THE SPECIALIST FRAMEWORK =======================
 // =====================================================================
@@ -2811,8 +2878,8 @@ function paintDetectors() {
 }
 
 function remember() {
-  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases })); } catch (e) { /* file saving still works */ }
-  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel(); paintTalkPanel();
+  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain })); rememberFailed = false; } catch (e) { rememberFailed = true; /* file saving still works; reading panel warns */ }
+  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel(); paintTalkPanel(); paintReadingPanel();
 }
 
 // ---------------- Her feelings, shown (v1.8; plain stats in v2.0) ----------------
@@ -2893,7 +2960,7 @@ function wakeUp() {
     const data = JSON.parse(raw);
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data);
     // Group loves (v3.2): a migrated life gets them seeded once from
     // her real history; a v3.2 life already carries them (no-op).
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
@@ -3981,8 +4048,8 @@ document.getElementById('saveBtn').onclick = function () {
   // and all. If this browser could not hold the save, fall back to a
   // fresh copy of her live mind, like the old download did.
   remember();
-  const saved = localStorage.getItem('babybrain-v1');
-  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases });
+  const saved = rememberFailed ? null : localStorage.getItem('babybrain-v1');
+  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain });
   const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -4010,7 +4077,7 @@ document.getElementById('loadFile').onchange = function (e) {
       }
       brain.loadMind(data.mind);
       examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data);
       brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
       newSinceTrain = 0; newByLabel = {};
       remember();
@@ -4025,6 +4092,7 @@ document.getElementById('newBtn').onclick = function () {
   wordBrain = new WordBrain(); wordWords = []; wordNote = '';
   meaningBrain = new MeaningBrain(); meaningLabels = {}; meaningNote = '';
   sentenceBrain = new SentenceBrain(); sentencePhrases = []; sentenceNote = '';
+  groundBrain = null; groundNote = ''; resetReadingWord();
   handBrain = new Brain(CELLS, HIDDEN); examplesHand = []; refereeCal = null;
   document.getElementById('trainReport').textContent = 'She hasn\'t practiced yet.';
   document.getElementById('verdict').innerHTML = '';
@@ -4569,6 +4637,307 @@ document.getElementById('sentenceAskBtn').onclick = function () {
     (done.length > words.length ? ' Her best-guess whole phrase: "' + done.join(' ') + '".' : ' She thinks the phrase already ends there.');
 };
 
+
+// ---------------- Read a written word — bridge 1 (v4.9 adopted) ----------------
+// One association layer, trained offline with every encoder frozen.
+// For each letter position, BOTH picture specialists look at the same
+// letter picture; their 32+32 hidden judges are concatenated. Eight
+// positions make 512 numbers, scaled by gain 0.1 through a 512->24
+// tanh projection, unit-normalised, then cosine-matched against the
+// meaning brain's hub pattern for each known word. This is exactly
+// the trainer's feature extraction/projection/scoring. Reading is
+// read-only: no learnOne, no feelings, no remember() from reading.
+const GROUND_POSITIONS = 8, GROUND_PER_POSITION = 64, GROUND_HIDDEN = 24;
+function validateGroundBrain(o) {
+  try {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+    if (o.format !== 1 || o.positions !== GROUND_POSITIONS ||
+        o.perPosition !== GROUND_PER_POSITION || o.hiddenCount !== GROUND_HIDDEN) return null;
+    if (typeof o.gain !== 'number' || !isFinite(o.gain) || o.gain <= 0) return null;
+    if (typeof o.temperature !== 'number' || !isFinite(o.temperature) || o.temperature <= 0) return null;
+    if (!Array.isArray(o.words) || o.words.length === 0 || o.words.length > 1000) return null;
+    const seen = {};
+    for (let i = 0; i < o.words.length; i++) {
+      const w = o.words[i];
+      if (typeof w !== 'string' || !/^[a-z]{2,8}$/.test(w) || seen[w]) return null;
+      seen[w] = true;
+    }
+    if (!Array.isArray(o.w) || o.w.length !== GROUND_HIDDEN) return null;
+    for (let r = 0; r < GROUND_HIDDEN; r++) {
+      if (!Array.isArray(o.w[r]) || o.w[r].length !== GROUND_POSITIONS * GROUND_PER_POSITION) return null;
+      for (let c = 0; c < o.w[r].length; c++)
+        if (typeof o.w[r][c] !== 'number' || !isFinite(o.w[r][c])) return null;
+    }
+    // Return a detached, normalised copy so later page code cannot
+    // accidentally mutate the parsed save object (or vice versa).
+    return {
+      format: 1,
+      kind: (typeof o.kind === 'string') ? o.kind : 'written-word-bridge1',
+      positions: GROUND_POSITIONS, perPosition: GROUND_PER_POSITION,
+      hiddenCount: GROUND_HIDDEN, gain: o.gain, temperature: o.temperature,
+      words: o.words.slice(),
+      w: o.w.map(function (row) { return row.slice(); }),
+      rounds: (typeof o.rounds === 'number' && o.rounds >= 0) ? Math.floor(o.rounds) : 0,
+      pairs: (typeof o.pairs === 'number' && o.pairs >= 0) ? Math.floor(o.pairs) : 0,
+      candidate: o.candidate === true,
+      baseSave: (typeof o.baseSave === 'string') ? o.baseSave : '',
+      baseMd5: (typeof o.baseMd5 === 'string') ? o.baseMd5 : '',
+      trainedOn: (typeof o.trainedOn === 'string') ? o.trainedOn : '',
+      claim: (typeof o.claim === 'string') ? o.claim : '',
+      limitation: (typeof o.limitation === 'string') ? o.limitation : '',
+      metrics: (o.metrics && typeof o.metrics === 'object' && !Array.isArray(o.metrics)) ? o.metrics : null
+    };
+  } catch (e) { return null; }
+}
+function loadGroundSide(data) {
+  try {
+    groundNote = '';
+    if (!data || !Object.prototype.hasOwnProperty.call(data, 'groundBrain') || data.groundBrain === null) {
+      groundBrain = null;
+      groundNote = 'No reading bridge is in this save yet, so the reading panel is newborn/absent. Her other brains are untouched.';
+    } else {
+      groundBrain = validateGroundBrain(data.groundBrain);
+      if (!groundBrain) {
+        groundNote = 'Her saved reading bridge was damaged, so it woke up absent/newborn. Her picture, word, meaning and sentence memories are untouched.';
+      }
+    }
+  } catch (e) {
+    groundBrain = null;
+    groundNote = 'Her saved reading bridge could not be read, so it woke up absent/newborn. Her other memories are untouched.';
+  }
+  resetReadingWord();
+  paintReadingPanel();
+}
+function groundLetterVector(pic) {
+  const p = convertPicToCurrent(pic);
+  if (!p || p.length !== CELLS) throw new Error('letter picture is not ' + SIZE + 'x' + SIZE);
+  return brain.think(p).hidden.concat(handBrain.think(p).hidden);
+}
+function groundFeatureVector(pics) {
+  const x = new Array(GROUND_POSITIONS * GROUND_PER_POSITION).fill(0);
+  const n = Math.min(pics.length, GROUND_POSITIONS);
+  for (let pos = 0; pos < n; pos++) {
+    const v = groundLetterVector(pics[pos]);
+    for (let i = 0; i < GROUND_PER_POSITION; i++) x[pos * GROUND_PER_POSITION + i] = v[i];
+  }
+  return x;
+}
+function groundProject(x, len, slice) {
+  const g = slice || groundBrain;
+  if (!g) throw new Error('no reading bridge loaded');
+  const lim = Math.min(len, GROUND_POSITIONS) * GROUND_PER_POSITION;
+  const y = new Array(GROUND_HIDDEN).fill(0);
+  for (let o = 0; o < GROUND_HIDDEN; o++) {
+    let sum = 0; const row = g.w[o];
+    for (let i = 0; i < lim; i++) sum += row[i] * x[i];
+    y[o] = Math.tanh(sum * g.gain);
+  }
+  let norm = 0;
+  for (let o = 0; o < GROUND_HIDDEN; o++) norm += y[o] * y[o];
+  norm = Math.sqrt(norm) || 1;
+  for (let o = 0; o < GROUND_HIDDEN; o++) y[o] /= norm;
+  return y;
+}
+function groundWordHub(word) {
+  const h = meaningBrain.think(meaningBrain.encode(word)).hidden;
+  let norm = 0;
+  for (let i = 0; i < h.length; i++) norm += h[i] * h[i];
+  norm = Math.sqrt(norm) || 1;
+  return h.map(function (v) { return v / norm; });
+}
+let groundHubCache = { meaning: null, rounds: -1, fingerprint: '', wordsKey: '', hubs: null };
+function groundWordHubs(g) {
+  const wordsKey = g.words.join('|');
+  const fingerprint = [meaningBrain.rounds, meaningBrain.w1[0][0],
+    meaningBrain.w1[GROUND_HIDDEN - 1][meaningBrain.inputCount - 1],
+    meaningBrain.w2[0][0], meaningBrain.b1[0]].join('|');
+  if (groundHubCache.meaning !== meaningBrain || groundHubCache.rounds !== meaningBrain.rounds ||
+      groundHubCache.fingerprint !== fingerprint || groundHubCache.wordsKey !== wordsKey) {
+    groundHubCache = {
+      meaning: meaningBrain, rounds: meaningBrain.rounds, fingerprint: fingerprint,
+      wordsKey: wordsKey, hubs: g.words.map(function (word) { return groundWordHub(word); })
+    };
+  }
+  return groundHubCache.hubs;
+}
+function readWrittenWord(pics, slice) {
+  const g = slice || groundBrain;
+  if (!g) return { ok: false, reason: 'absent', guesses: [] };
+  if (!Array.isArray(pics) || pics.length < 2 || pics.length > GROUND_POSITIONS)
+    return { ok: false, reason: 'length', guesses: [] };
+  const x = groundFeatureVector(pics);
+  const y = groundProject(x, pics.length, g);
+  const hubs = groundWordHubs(g);
+  const raw = g.words.map(function (word, wi) {
+    const hub = hubs[wi];
+    let cosine = 0;
+    for (let o = 0; o < GROUND_HIDDEN; o++) cosine += y[o] * hub[o];
+    return { word: word, wi: wi, kind: meaningLabels[word] || 'unknown',
+             cosine: cosine, score: g.temperature * cosine };
+  });
+  const maxScore = Math.max.apply(null, raw.map(function (r) { return r.score; }));
+  let denom = 0;
+  raw.forEach(function (r) { r.share = Math.exp(r.score - maxScore); denom += r.share; });
+  raw.forEach(function (r) { r.share /= denom; });
+  raw.sort(function (a, b) { return b.cosine - a.cosine; });
+  return {
+    ok: true, length: pics.length, guesses: raw,
+    margin: raw.length > 1 ? raw[0].cosine - raw[1].cosine : raw[0].cosine,
+    feature: x, projection: y
+  };
+}
+function resetReadingWord() {
+  readingSlots = new Array(GROUND_POSITIONS).fill(null);
+  readingSelected = 0;
+  readingExampleCursor = {};
+  const report = document.getElementById('readingReport');
+  if (report) report.innerHTML = '<p class="small" style="margin:0">Her top guesses, their kinds, and how close the race was will show here. Reading is read-only: it does not teach her or change her feelings/save.</p>';
+}
+function readingLessonPool(source, letter) {
+  const book = (source === 'hand') ? examplesHand : examples;
+  return book.filter(function (ex) { return ex.label === letter; });
+}
+function fillReadingSlotFromExample(letter) {
+  const sourceEl = document.getElementById('readingSource');
+  const source = sourceEl ? sourceEl.value : 'font';
+  const pool = readingLessonPool(source, letter);
+  const report = document.getElementById('readingReport');
+  if (!pool.length) {
+    if (report) report.innerHTML = '<p class="small" style="margin:0">She has no ' + (source === 'hand' ? 'handwriting' : 'printed-font') + ' lesson example for <b>' + letter + '</b> in this save.</p>';
+    return;
+  }
+  const key = source + '|' + letter;
+  const idx = (readingExampleCursor[key] || 0) % pool.length;
+  readingExampleCursor[key] = idx + 1;
+  readingSlots[readingSelected] = {
+    pic: pool[idx].pic.slice(), label: letter, source: source, exampleIndex: idx
+  };
+  if (readingSelected < GROUND_POSITIONS - 1) readingSelected++;
+  paintReadingPanel();
+}
+function paintReadingSlot(canvas, slot) {
+  const ctx = canvas.getContext('2d');
+  const cell = canvas.width / SIZE;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!slot) return;
+  ctx.fillStyle = '#3b2d5b';
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++)
+    if (slot.pic[y * SIZE + x] === 1) ctx.fillRect(x * cell, y * cell, Math.ceil(cell), Math.ceil(cell));
+}
+function paintReadingPanel() {
+  const stats = document.getElementById('readingStats');
+  const slotsEl = document.getElementById('readingSlots');
+  const lettersEl = document.getElementById('readingLetters');
+  if (!stats || !slotsEl || !lettersEl) return;
+  if (groundBrain) {
+    stats.textContent = 'Reading bridge loaded: ' + groundBrain.words.length +
+      ' known words · ' + groundBrain.pairs + ' pairing compositions · ' +
+      groundBrain.rounds + ' projection updates. Closed set only; unfamiliar spellings are weak.';
+  } else {
+    stats.textContent = groundNote || 'No reading bridge is loaded in this save.';
+  }
+  if (rememberFailed) stats.textContent += ' Warning: this browser could not auto-save her whole brain (storage full) — download her brain file to keep this exact save.';
+  slotsEl.innerHTML = '';
+  readingSlots.forEach(function (slot, i) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'readingSlot' + (i === readingSelected ? ' selected' : '');
+    b.title = 'Select letter slot ' + (i + 1);
+    const c = document.createElement('canvas'); c.width = 112; c.height = 112;
+    paintReadingSlot(c, slot);
+    const label = document.createElement('span');
+    label.textContent = (i + 1) + (slot ? ' · ' + slot.label + ' · ' + slot.source : ' · empty');
+    b.appendChild(c); b.appendChild(label);
+    b.onclick = function () { readingSelected = i; paintReadingPanel(); };
+    slotsEl.appendChild(b);
+  });
+  if (!lettersEl.children.length) {
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (letter) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'soft'; b.textContent = letter;
+      b.title = 'Fill selected slot with a ' + letter + ' lesson example';
+      b.onclick = function () { fillReadingSlotFromExample(letter); };
+      lettersEl.appendChild(b);
+    });
+  }
+}
+function readingPicsFromSlots() {
+  let last = -1;
+  readingSlots.forEach(function (slot, i) { if (slot) last = i; });
+  if (last < 0) return { error: 'The word is empty. Fill at least two letter slots first.' };
+  const pics = [];
+  for (let i = 0; i <= last; i++) {
+    if (!readingSlots[i]) return { error: 'There is a gap in slot ' + (i + 1) + '. Fill the word left-to-right with no gaps, or clear the letters after the gap.' };
+    pics.push(readingSlots[i].pic);
+  }
+  if (pics.length < 2) return { error: 'One letter is not a word she can read yet. Fill at least two slots.' };
+  return { pics: pics };
+}
+function askJuniperToRead() {
+  const report = document.getElementById('readingReport');
+  if (!groundBrain) {
+    report.innerHTML = '<p class="small" style="margin:0"><b>She cannot read written words in this save yet.</b> ' +
+      (groundNote || 'No reading bridge is loaded.') + '</p>';
+    return;
+  }
+  const built = readingPicsFromSlots();
+  if (built.error) {
+    report.innerHTML = '<p class="small" style="margin:0">' + built.error + '</p>';
+    return;
+  }
+  const result = readWrittenWord(built.pics);
+  const top = result.guesses.slice(0, 5);
+  const strength = top[0].cosine >= 0.75 ? 'a strong match' :
+                   top[0].cosine >= 0.55 ? 'a fair match' :
+                   top[0].cosine >= 0.35 ? 'a weak match' : 'very unsure';
+  let html = '<p style="margin:0"><b>She reads it as “' + top[0].word + '”</b> (' + top[0].kind + ') — ' + strength +
+    '. Match ' + top[0].cosine.toFixed(3) + ', margin over second +' + result.margin.toFixed(3) +
+    '. The percentages are shares among her ' + groundBrain.words.length + ' known words, not a promise she is right.</p><ol>';
+  top.forEach(function (g) {
+    html += '<li><b>' + g.word + '</b> · ' + g.kind + ' · match ' + g.cosine.toFixed(3) +
+      ' · share ' + Math.round(g.share * 100) + '%</li>';
+  });
+  html += '</ol><p class="small" style="margin:0">Closed set: she must pick one of her known words, even for an unfamiliar spelling. Reading the written form is not knowing the thing.</p>';
+  report.innerHTML = html;
+}
+document.getElementById('readingUseDrawingBtn').onclick = function () {
+  const report = document.getElementById('readingReport');
+  if (drawing.every(function (v) { return v === 0; })) {
+    report.innerHTML = '<p class="small" style="margin:0">The main drawing grid is empty. Draw a letter there first, then use it here.</p>';
+    return;
+  }
+  readingSlots[readingSelected] = { pic: centredDrawing(), label: 'drawn', source: 'drawing' };
+  if (readingSelected < GROUND_POSITIONS - 1) readingSelected++;
+  paintReadingPanel();
+};
+document.getElementById('readingClearSlotBtn').onclick = function () {
+  readingSlots[readingSelected] = null; paintReadingPanel();
+};
+document.getElementById('readingClearBtn').onclick = function () {
+  resetReadingWord(); paintReadingPanel();
+};
+document.getElementById('readingComposeBtn').onclick = function () {
+  const input = document.getElementById('readingWordInput');
+  const word = (input.value || '').trim().toLowerCase();
+  const report = document.getElementById('readingReport');
+  if (!/^[a-z]{2,8}$/.test(word)) {
+    report.innerHTML = '<p class="small" style="margin:0">Type 2–8 plain letters to compose from her examples.</p>';
+    return;
+  }
+  resetReadingWord();
+  for (let i = 0; i < word.length; i++) {
+    readingSelected = i;
+    fillReadingSlotFromExample(word[i].toUpperCase());
+    if (!readingSlots[i]) return;
+  }
+  readingSelected = Math.min(word.length, GROUND_POSITIONS - 1);
+  paintReadingPanel();
+};
+document.getElementById('readingReadBtn').onclick = askJuniperToRead;
+document.getElementById('readingWordInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') document.getElementById('readingComposeBtn').onclick();
+});
+
 // ---------------- Talk to Juniper (2026-12-16) ----------------
 // Path-to-talking, step one: a chat-shaped window onto her CURRENT
 // sentence brain. Read-only on purpose: this handler calls only
@@ -4722,7 +5091,7 @@ function seedFromHostedSave() {
     if (!isNewbornLife()) return; // she gained a life while it loaded
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-    loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data);
+    loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data);
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
     newSinceTrain = 0; newByLabel = {};
     remember();
