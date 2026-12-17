@@ -3,8 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Baby Brain v4.9 — Juniper learns to read written words</title>
+<title>Baby Brain v5.0 — Juniper bridge-2 thing-drawing capture</title>
 <!--
+  BABY BRAIN v5.0 BRIDGE-2 CAPTURE ADOPTED (2026-12-16 20:27 EST,
+  Jakson's tap "Adopt v5.0 bridge-2 capture"). Built from adopted
+  v4.9 (35b99ad3...); teach/exam/development chain moves to THIS
+  file (SIZE=28). Capture only: the drawing session can start now,
+  but nothing is taught from drawings yet.
+  Adds ONLY a thing-drawing capture panel + thingExamples sibling
+  slice: 12 known things x 6 drawings by Jakson (sitting 1 = #1-#3,
+  sitting 2 = #4-#6, shuffled prompts; #1-#4 train, #5-#6 held-out
+  exam). No association training yet, no brain/feeling change;
+  groundBrain preserved untouched. Reserved exam-only things are
+  never prompted. HAZARD: opening/resaving a save that holds
+  thingExamples through v4.9 or older drops the drawings.
+  Verification: v5.0-bridge2-capture-adoption-2026-12-16.md.
+  --- adopted base below ---
   BABY BRAIN v4.9 BRIDGE-1 ADOPTED (2026-12-16 16:25 EST,
   Jakson's tap "Adopt v4.9 bridge-1"). Built from adopted v4.8
   after the novel-combination gate missed (59.7% four-choice vs
@@ -553,6 +567,14 @@
   #readingReport { background:#fdeef1; border:2px solid #5bcefa; border-radius:12px; padding:10px 12px; min-height:54px; overflow-wrap:anywhere; }
   #readingReport ol { margin:6px 0 6px 22px; padding:0; }
   @media (max-width:560px) { body { padding:10px; } .panel { padding:13px; } #readingSlots { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  /* v5.0 adopted bridge-2 capture panel: phone-first, wraps instead of scrolling sideways */
+  #thingPanel, #thingPanel * { box-sizing:border-box; }
+  #thingGrid { display:block; width:min(308px,90vw); height:auto; aspect-ratio:1/1; margin:8px auto; background:#ffffff; border:3px solid #5bcefa; border-radius:10px; touch-action:none; cursor:pointer; }
+  #thingPrompt { font-size:22px; font-weight:bold; text-align:center; color:#3b2d5b; margin:10px 0 2px 0; overflow-wrap:anywhere; }
+  .thingControls { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; margin:8px 0; }
+  .thingControls button { margin:0; }
+  #thingCounts { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:6px; margin:10px 0; }
+  .thingCount { background:#fdeef1; border:2px solid #f3c6d3; border-radius:10px; padding:6px; font-size:13px; color:#3b2d5b; text-align:center; overflow-wrap:anywhere; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5bcefa">
@@ -607,6 +629,29 @@
     <button id="readingReadBtn" type="button">Ask Juniper to read it</button>
   </div>
   <div id="readingReport" aria-live="polite"><p class="small" style="margin:0">Her top guesses, their kinds, and how close the race was will show here. Reading is read-only: it does not teach her or change her feelings/save.</p></div>
+</div>
+
+<div class="panel" id="thingPanel">
+  <h2>🎨 Draw a thing for her — bridge 2 capture <span class="small">(v5.0, adopted)</span></h2>
+  <p class="small"><b>What this is:</b> Juniper can try to read the written word <b>cat</b>, but she has never seen a drawn cat. This panel collects <b>your</b> drawings of 12 things she already knows as words — 6 drawings of each, 72 total, in two sittings. Nothing is taught yet: the drawings are just saved, exactly as drawn, so a later step can try to connect drawn thing → word honestly. Drawings #1–#4 of each thing will be her lessons; #5–#6 are held back as an exam she has never seen, so no re-drawing an exam one to make it prettier.</p>
+  <p class="small"><b>Please do NOT draw these yet:</b> rabbit, frog, duck, bear, grape, lemon, peach, bread, star, rainbow, mountain, island. Those are saved for a later exam — if you draw them now, they stop being unseen.</p>
+  <p class="small">Simple is right — stick-figure-plus. Vary them: big and small, left and right, facing either way. No letters or words inside the drawing. The panel never shows your earlier drawing of the same thing, on purpose.</p>
+  <p class="small" id="thingStats">Thing drawings: checking her save…</p>
+  <div id="thingCounts" aria-label="Drawings collected per thing"></div>
+  <p id="thingPrompt">Press a sitting button when you are ready.</p>
+  <canvas id="thingGrid" width="308" height="308"></canvas>
+  <div class="thingControls">
+    <button id="thingStart1Btn" type="button">Start sitting 1 (drawings #1–#3)</button>
+    <button id="thingStart2Btn" type="button">Start sitting 2 (drawings #4–#6)</button>
+  </div>
+  <div class="thingControls">
+    <button id="thingSaveBtn" type="button">Save this drawing, next one</button>
+    <button class="soft" id="thingClearBtn" type="button">Clear</button>
+    <button class="soft" id="thingUndoBtn" type="button">Undo last lesson drawing</button>
+    <button class="soft" id="thingStopBtn" type="button">Stop for now</button>
+  </div>
+  <p class="small" id="thingMsg" aria-live="polite">Stopping is fine — what you have drawn stays saved, and starting again picks up only what is missing. Exam drawings (#5–#6) cannot be undone once saved.</p>
+  <p class="small"><b>Careful:</b> these drawings live in her save. Opening and re-saving that save through the older v4.9 page (or anything older) would drop them, the same way older pages drop her reading bridge. Export her save file after a sitting to keep a copy.</p>
 </div>
 
 <div class="panel">
@@ -682,6 +727,7 @@
     <div class="bar-row">✏️ Love of writing — <span id="loveWritingNum">15</span><div class="bar-track"><div class="bar-fill" id="loveWritingFill" style="width:15%"></div></div></div>
     <div class="bar-row">🌱 Love of learning — <span id="loveLearningNum">20</span><div class="bar-track"><div class="bar-fill" id="loveLearningFill" style="width:20%"></div></div></div>
   </div>
+  <p class="small">New in v5.0 bridge-2 capture (ADOPTED 2026-12-16): <b>Jakson can draw things for her.</b> A capture panel collects his drawings of 12 known things (6 each, two sittings, #5–#6 held back as an unseen exam) into a new save slice. Nothing is taught from them yet and no brain changes — collecting his drawings first is what makes the later drawn-thing-to-word test honest.</p>
   <p class="small">New in v4.9 bridge-1 (ADOPTED 2026-12-16): <b>she can try to read a written word</b> made from letter pictures, matching it to one of her known 135 words and its kind. That is reading the written form, not knowing the thing; unfamiliar spellings are weak. Reading is read-only.</p>
   <p class="small">New in v4.8: <b>bigger eyes, 28x28, and you can talk to her.</b> Her drawing grid doubles each way (784 squares instead of 196) so pictures of things, not just letters, have room for detail. Everything she already knows carries across exactly — each old square becomes a neat 2x2 block — so she reads letters the same on day one; the new squares only start to matter as she is shown finer drawings. Practice takes longer and her save packs lesson pictures tighter so it still fits in the browser. Jakson adopted this on 2026-12-16 after seeing her exam and cost numbers. The drawing brush paints a 2x2 block so the smaller squares are still finger-friendly.</p>
   <p class="small">New in v4.5 (CANDIDATE — not live): <b>honester numbers.</b> No new brain and no change to how she learns — every percentage on this page was audited against her exams on 2026-12-15, and the ones that overstated what she knows now say so: ask-bars are dial strengths with their real hit rate beside them, word/sentence expectations are shares that add up, her meaning brain says "not sure" when two kinds feel equally likely, her age counts all five brains, and her drawing verdict is labelled her printed-font brain's.</p>
@@ -2509,6 +2555,13 @@ let readingSlots = new Array(8).fill(null); // {pic,label,source} letter picture
 let readingSelected = 0;
 let readingExampleCursor = {};   // source|letter -> next lesson example index
 let rememberFailed = false;      // browser auto-save quota failure flag (v4.9 save-size guard)
+let thingExamples = [];          // v5.0 adopted bridge-2 capture slice: Jakson's thing drawings
+let thingNote = '';              // plain note when the thing slice is absent/damaged
+let thingRawPreserved = null;    // corrupt thing slice kept verbatim so autosave cannot erase drawings
+let thingSession = null;         // {sitting, queue:[{word,n}], idx} while a drawing sitting runs
+let thingDrawing = new Array(CELLS).fill(0); // the thing canvas, separate from the letter grid
+const THING_WORDS = ['cat', 'dog', 'fish', 'bird', 'apple', 'banana', 'cake', 'egg', 'tree', 'flower', 'sun', 'moon'];
+const THING_RESERVED = ['rabbit', 'frog', 'duck', 'bear', 'grape', 'lemon', 'peach', 'bread', 'star', 'rainbow', 'mountain', 'island']; // exam-only, never prompted
 // =====================================================================
 // === v4.0 CANDIDATE — THE SPECIALIST FRAMEWORK =======================
 // =====================================================================
@@ -2878,8 +2931,8 @@ function paintDetectors() {
 }
 
 function remember() {
-  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain })); rememberFailed = false; } catch (e) { rememberFailed = true; /* file saving still works; reading panel warns */ }
-  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel(); paintTalkPanel(); paintReadingPanel();
+  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain, thingExamples: thingExamplesForSave() })); rememberFailed = false; } catch (e) { rememberFailed = true; /* file saving still works; reading panel warns */ }
+  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel(); paintTalkPanel(); paintReadingPanel(); paintThingPanel();
 }
 
 // ---------------- Her feelings, shown (v1.8; plain stats in v2.0) ----------------
@@ -2960,7 +3013,7 @@ function wakeUp() {
     const data = JSON.parse(raw);
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data);
     // Group loves (v3.2): a migrated life gets them seeded once from
     // her real history; a v3.2 life already carries them (no-op).
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
@@ -4049,7 +4102,7 @@ document.getElementById('saveBtn').onclick = function () {
   // fresh copy of her live mind, like the old download did.
   remember();
   const saved = rememberFailed ? null : localStorage.getItem('babybrain-v1');
-  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain });
+  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain, thingExamples: thingExamplesForSave() });
   const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -4077,7 +4130,7 @@ document.getElementById('loadFile').onchange = function (e) {
       }
       brain.loadMind(data.mind);
       examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data);
       brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
       newSinceTrain = 0; newByLabel = {};
       remember();
@@ -4093,6 +4146,7 @@ document.getElementById('newBtn').onclick = function () {
   meaningBrain = new MeaningBrain(); meaningLabels = {}; meaningNote = '';
   sentenceBrain = new SentenceBrain(); sentencePhrases = []; sentenceNote = '';
   groundBrain = null; groundNote = ''; resetReadingWord();
+  thingExamples = []; thingNote = ''; thingRawPreserved = null; thingSession = null; thingDrawing = new Array(CELLS).fill(0); paintThingGrid();
   handBrain = new Brain(CELLS, HIDDEN); examplesHand = []; refereeCal = null;
   document.getElementById('trainReport').textContent = 'She hasn\'t practiced yet.';
   document.getElementById('verdict').innerHTML = '';
@@ -4938,6 +4992,262 @@ document.getElementById('readingWordInput').addEventListener('keydown', function
   if (e.key === 'Enter') document.getElementById('readingComposeBtn').onclick();
 });
 
+
+// ---------------- Draw a thing — bridge 2 capture (v5.0 adopted) ----------------
+// Capture only: Jakson's drawings of 12 known things, stored packed like
+// lesson pics in a thingExamples sibling slice. No association training,
+// no teaching, no feelings — the drawn-thing -> word layer is a later
+// gated step after the drawings exist (bridge2-drawing-session-prep).
+// Split is by order drawn, fixed in advance: #1-#4 train, #5-#6 held-out
+// exam. Reserved exam-only things are never prompted here.
+function validateThingExamples(o) {
+  try {
+    if (!Array.isArray(o) || o.length > 500) return null;
+    const seen = {}, out = [];
+    for (let i = 0; i < o.length; i++) {
+      const ex = o[i];
+      if (!ex || typeof ex !== 'object' || Array.isArray(ex)) return null;
+      if (typeof ex.word !== 'string' || !/^[a-z]{2,12}$/.test(ex.word)) return null;
+      if (ex.split !== 'train' && ex.split !== 'exam' && ex.split !== 'exam-unseen') return null;
+      if (typeof ex.n !== 'number' || Math.floor(ex.n) !== ex.n || ex.n < 1 || ex.n > 6) return null;
+      if (typeof ex.sitting !== 'number' || Math.floor(ex.sitting) !== ex.sitting || ex.sitting < 1 || ex.sitting > 9) return null;
+      if (ex.date !== undefined && (typeof ex.date !== 'string' || ex.date.length > 40)) return null;
+      // split must match the fixed order rule for the 12 training things
+      if (ex.split === 'train' && ex.n > 4) return null;
+      if (ex.split === 'exam' && ex.n < 5) return null;
+      let grid = null;
+      if (typeof ex.grid === 'string') {
+        // packed 28x28 pic: 98 bytes -> 132 base64 chars ending in one '='
+        if (!/^[A-Za-z0-9+/]{131}=$/.test(ex.grid)) return null;
+        grid = ex.grid;
+      } else if (Array.isArray(ex.grid) && ex.grid.length === CELLS &&
+                 ex.grid.every(function (v) { return v === 0 || v === 1; })) {
+        grid = packPic(ex.grid);
+      } else return null;
+      const key = ex.split + '|' + ex.word + '|' + ex.n;
+      if (ex.split !== 'exam-unseen') { if (seen[key]) return null; seen[key] = true; }
+      out.push({ word: ex.word, grid: grid, split: ex.split, n: ex.n,
+                 sitting: ex.sitting, date: (typeof ex.date === 'string') ? ex.date : '' });
+    }
+    return out;
+  } catch (e) { return null; }
+}
+function thingExamplesForSave() {
+  // A corrupt slice is written back verbatim: autosave must never be the
+  // thing that erases Jakson's drawings. Fixing/exporting comes first.
+  return thingRawPreserved !== null ? thingRawPreserved : thingExamples;
+}
+function loadThingSide(data) {
+  try {
+    thingNote = ''; thingRawPreserved = null; thingSession = null;
+    thingDrawing = new Array(CELLS).fill(0);
+    if (!data || !Object.prototype.hasOwnProperty.call(data, 'thingExamples') || data.thingExamples === null) {
+      thingExamples = [];
+      thingNote = 'No thing drawings are in this save yet. Her other brains are untouched.';
+    } else {
+      const valid = validateThingExamples(data.thingExamples);
+      if (valid) {
+        thingExamples = valid;
+      } else {
+        thingExamples = [];
+        thingRawPreserved = data.thingExamples;
+        thingNote = 'Her saved thing drawings could not be read, so the capture panel is paused and the damaged slice is being kept exactly as-is in her save (nothing overwritten). Export her save file before anything else; her other memories are untouched.';
+      }
+    }
+  } catch (e) {
+    thingExamples = []; thingRawPreserved = null;
+    thingNote = 'Her saved thing drawings could not be read. Her other memories are untouched.';
+  }
+  paintThingGrid();
+  paintThingPanel();
+}
+function thingHas(word, n) {
+  return thingExamples.some(function (ex) { return ex.word === word && ex.n === n && ex.split !== 'exam-unseen'; });
+}
+function thingTotals() {
+  const t = { total: thingExamples.length, train: 0, exam: 0 };
+  thingExamples.forEach(function (ex) { if (ex.split === 'train') t.train++; else if (ex.split === 'exam') t.exam++; });
+  return t;
+}
+function thingSay(text) { document.getElementById('thingMsg').textContent = text; }
+function startThingSession(sitting) {
+  if (thingRawPreserved !== null) {
+    thingSay('The saved thing drawings are damaged and being preserved as-is, so a sitting cannot start. Export her save file first.');
+    return -1;
+  }
+  if (sitting === 2) {
+    const missingFirst = THING_WORDS.some(function (w) { return !(thingHas(w, 1) && thingHas(w, 2) && thingHas(w, 3)); });
+    if (missingFirst) {
+      thingSay('Sitting 2 is drawings #4–#6, so sitting 1 (#1–#3 of every thing) needs finishing first — the order is what makes #5–#6 an honest exam.');
+      return -1;
+    }
+  }
+  const ns = sitting === 1 ? [1, 2, 3] : [4, 5, 6];
+  const queue = [];
+  THING_WORDS.forEach(function (w) {
+    ns.forEach(function (n) { if (!thingHas(w, n)) queue.push({ word: w, n: n }); });
+  });
+  if (!queue.length) {
+    thingSession = null;
+    thingSay('Sitting ' + sitting + ' is already complete — every drawing for it is saved.');
+    paintThingPanel();
+    return 0;
+  }
+  // Shuffled prompts: never six of a thing in a row from a warming-up hand.
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = queue[i]; queue[i] = queue[j]; queue[j] = tmp;
+  }
+  thingSession = { sitting: sitting, queue: queue, idx: 0 };
+  thingDrawing = new Array(CELLS).fill(0);
+  paintThingGrid();
+  thingSay('Sitting ' + sitting + ': ' + queue.length + ' drawing' + (queue.length === 1 ? '' : 's') +
+    ' to go. Simple is right, vary size and position, no letters inside the drawing.');
+  paintThingPanel();
+  return queue.length;
+}
+function currentThingPrompt() {
+  if (!thingSession || thingSession.idx >= thingSession.queue.length) return null;
+  return thingSession.queue[thingSession.idx];
+}
+function saveThingDrawing() {
+  const prompt = currentThingPrompt();
+  if (!prompt) { thingSay('No sitting is running — press a sitting button first.'); return false; }
+  let ink = 0;
+  for (let i = 0; i < CELLS; i++) if (thingDrawing[i] === 1) ink++;
+  if (ink < 12) {
+    thingSay('That is nearly blank, so it was not saved. Draw the ' + prompt.word + ' first — even a stick-figure version counts.');
+    return false;
+  }
+  const grid = packPic(thingDrawing);
+  const duplicate = thingExamples.some(function (ex) { return ex.word === prompt.word && ex.grid === grid; });
+  if (duplicate) {
+    thingSay('That is pixel-for-pixel a ' + prompt.word + ' you already drew, so it was not saved twice. Draw it a different way — bigger, smaller, moved, facing the other way.');
+    return false;
+  }
+  thingExamples.push({
+    word: prompt.word, grid: grid,
+    split: prompt.n <= 4 ? 'train' : 'exam',
+    n: prompt.n, sitting: thingSession.sitting,
+    date: new Date().toISOString()
+  });
+  thingSession.idx++;
+  thingDrawing = new Array(CELLS).fill(0);
+  paintThingGrid();
+  const left = thingSession.queue.length - thingSession.idx;
+  if (left <= 0) {
+    const sitting = thingSession.sitting;
+    thingSession = null;
+    thingSay('Sitting ' + sitting + ' complete. Export her save file to keep a copy of the drawings.');
+  } else {
+    thingSay('Saved. ' + left + ' to go in this sitting.');
+  }
+  remember();
+  return true;
+}
+function undoThingDrawing() {
+  if (!thingExamples.length) { thingSay('No thing drawings saved yet, so there is nothing to undo.'); return false; }
+  const last = thingExamples[thingExamples.length - 1];
+  if (last.split !== 'train') {
+    thingSay('That last one is a held-back exam drawing (#' + last.n + '), and exam drawings cannot be undone or re-drawn — an ugly exam drawing is data, not a defect.');
+    return false;
+  }
+  thingExamples.pop();
+  if (thingSession && last.sitting === thingSession.sitting && !thingHas(last.word, last.n)) {
+    thingSession.queue.splice(thingSession.idx, 0, { word: last.word, n: last.n });
+  }
+  thingSay('Undid the last lesson drawing (' + last.word + ' #' + last.n + ').');
+  remember();
+  return true;
+}
+const thingGridC = document.getElementById('thingGrid');
+const thingCtx = thingGridC.getContext('2d');
+function paintThingGrid() {
+  const cell = thingGridC.width / SIZE;
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    thingCtx.fillStyle = thingDrawing[y * SIZE + x] === 1 ? '#3b2d5b' : '#ffffff';
+    thingCtx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+  }
+  thingCtx.strokeStyle = '#f3c6d3';
+  for (let i = 0; i <= SIZE; i++) {
+    thingCtx.beginPath(); thingCtx.moveTo(i * cell, 0); thingCtx.lineTo(i * cell, thingGridC.height); thingCtx.stroke();
+    thingCtx.beginPath(); thingCtx.moveTo(0, i * cell); thingCtx.lineTo(thingGridC.width, i * cell); thingCtx.stroke();
+  }
+}
+let thingPaintValue = null;
+function thingCellFromEvent(e) {
+  const r = thingGridC.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * SIZE);
+  const y = Math.floor((e.clientY - r.top) / r.height * SIZE);
+  if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return -1;
+  return y * SIZE + x;
+}
+function paintThingBrush(c) {
+  const x = c % SIZE, y = Math.floor(c / SIZE);
+  for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+    const xx = x + dx, yy = y + dy;
+    if (xx < SIZE && yy < SIZE) thingDrawing[yy * SIZE + xx] = thingPaintValue;
+  }
+}
+thingGridC.addEventListener('pointerdown', function (e) {
+  const c = thingCellFromEvent(e); if (c < 0) return;
+  thingPaintValue = thingDrawing[c] === 1 ? 0 : 1;
+  paintThingBrush(c); paintThingGrid(); e.preventDefault();
+});
+thingGridC.addEventListener('pointermove', function (e) {
+  if (thingPaintValue === null) return;
+  const c = thingCellFromEvent(e); if (c < 0) return;
+  paintThingBrush(c); paintThingGrid();
+});
+window.addEventListener('pointerup', function () { thingPaintValue = null; });
+function paintThingPanel() {
+  const stats = document.getElementById('thingStats');
+  const counts = document.getElementById('thingCounts');
+  const promptEl = document.getElementById('thingPrompt');
+  if (!stats || !counts || !promptEl) return;
+  const t = thingTotals();
+  stats.textContent = thingRawPreserved !== null
+    ? thingNote
+    : 'Thing drawings saved: ' + t.total + ' of 72 (' + t.train + ' lesson, ' + t.exam +
+      ' held-back exam).' + (thingNote ? ' ' + thingNote : '');
+  counts.innerHTML = '';
+  THING_WORDS.forEach(function (w) {
+    let c = 0;
+    for (let n = 1; n <= 6; n++) if (thingHas(w, n)) c++;
+    const d = document.createElement('div');
+    d.className = 'thingCount';
+    d.textContent = w + ' · ' + c + '/6';
+    counts.appendChild(d);
+  });
+  const prompt = currentThingPrompt();
+  if (prompt) {
+    promptEl.textContent = 'Draw: ' + prompt.word + '  (drawing #' + prompt.n + ' of 6 · ' +
+      (thingSession.queue.length - thingSession.idx) + ' left in sitting ' + thingSession.sitting + ')';
+  } else if (t.total >= 72) {
+    promptEl.textContent = 'All 72 drawings collected. The next step — teaching her from them — is a separate, gated one.';
+  } else {
+    promptEl.textContent = 'Press a sitting button when you are ready.';
+  }
+}
+document.getElementById('thingStart1Btn').onclick = function () { startThingSession(1); };
+document.getElementById('thingStart2Btn').onclick = function () { startThingSession(2); };
+document.getElementById('thingSaveBtn').onclick = function () { saveThingDrawing(); };
+document.getElementById('thingClearBtn').onclick = function () {
+  thingDrawing = new Array(CELLS).fill(0); paintThingGrid();
+};
+document.getElementById('thingUndoBtn').onclick = function () { undoThingDrawing(); };
+document.getElementById('thingStopBtn').onclick = function () {
+  if (thingSession) {
+    thingSession = null;
+    thingDrawing = new Array(CELLS).fill(0);
+    paintThingGrid();
+    thingSay('Stopped. Everything drawn so far stays saved; starting again queues only what is missing.');
+    paintThingPanel();
+  } else {
+    thingSay('No sitting is running.');
+  }
+};
+
 // ---------------- Talk to Juniper (2026-12-16) ----------------
 // Path-to-talking, step one: a chat-shaped window onto her CURRENT
 // sentence brain. Read-only on purpose: this handler calls only
@@ -5091,7 +5401,7 @@ function seedFromHostedSave() {
     if (!isNewbornLife()) return; // she gained a life while it loaded
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-    loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data);
+    loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data);
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
     newSinceTrain = 0; newByLabel = {};
     remember();
