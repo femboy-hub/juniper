@@ -3,8 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Baby Brain v5.0 — Juniper bridge-2 thing-drawing capture</title>
+<title>Baby Brain v5.1 — Juniper what/where question specialist</title>
 <!--
+  BABY BRAIN v5.1 Q&A SPECIALIST ADOPTED (2026-12-17 05:26 EST,
+  Jakson's tap "Adopt v5.1 Q&A candidate"). Built from adopted
+  v5.0 (393e5cee...); teach/exam/development chain moves to THIS
+  file (SIZE=28). Hosted deployment follows adoption. Adds ONLY a separate
+  question specialist: a context-4 SentenceBrain (vocab her 135
+  words + what/where, 32 judges) in a qaBrain sibling slice,
+  trained deterministically on the 90-phrase bridging book
+  (400 epochs @0.20) exactly as dry-run arm W4
+  (qa-stage3-widecontext-dryrun-2026-12-17.md: held-out transfer
+  11/16, sealed 6/6). Her live sentence brain stays context 2,
+  bit-identical; the specialist is invoked ONLY on the exact
+  two-word shape [what|where, subject] and answers with one
+  predicted word — it never free-generates. Legacy saves load
+  with the specialist absent; a corrupt qaBrain slice is
+  preserved verbatim and the panel pauses, other brains
+  untouched. groundBrain + thingExamples preserved exactly.
+  HAZARD: opening/resaving a v5.1 save through v5.0 or
+  older drops qaBrain (older hazards unchanged).
+  --- adopted base below ---
   BABY BRAIN v5.0 BRIDGE-2 CAPTURE ADOPTED (2026-12-16 20:27 EST,
   Jakson's tap "Adopt v5.0 bridge-2 capture"). Built from adopted
   v4.9 (35b99ad3...); teach/exam/development chain moves to THIS
@@ -574,6 +593,10 @@
   .thingControls { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; margin:8px 0; }
   .thingControls button { margin:0; }
   #thingCounts { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:6px; margin:10px 0; }
+  /* v5.1 candidate Q&A specialist panel: phone-first, wraps */
+  #qaPanel, #qaPanel * { box-sizing:border-box; }
+  #qaInput { width:min(420px, 82vw); box-sizing:border-box; }
+  #qaReport { background:#fdeef1; border:2px solid #5bcefa; border-radius:12px; padding:10px 12px; min-height:54px; overflow-wrap:anywhere; margin-top:10px; }
   .thingCount { background:#fdeef1; border:2px solid #f3c6d3; border-radius:10px; padding:6px; font-size:13px; color:#3b2d5b; text-align:center; overflow-wrap:anywhere; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -592,7 +615,7 @@
 
 <div class="panel" id="talkPanel">
   <h2>💬 Talk to Juniper</h2>
-  <p class="small" id="talkStage"><b>Her stage right now: toddler babble.</b> She knows phrase <b>shapes</b> — which of her words tend to follow which — not what words mean, and not questions yet. Type a word or a short phrase she knows and she will finish it her way, like a toddler echoing the shape of talking. Cheerful nonsense is normal at this stage; it is really her brain answering, not a script.</p>
+  <p class="small" id="talkStage"><b>Her stage right now: toddler babble, plus first questions (v5.1, adopted).</b> She knows phrase <b>shapes</b> — which of her words tend to follow which — not what words mean. Type a word or a short phrase she knows and she will finish it her way. Or ask in her toddler question shape, <b>what cat</b> or <b>where frog</b>, and her separate question specialist answers with one word — on held-out questions like those she got 11 of 16 right, so she is sometimes wrong. Cheerful nonsense is normal at this stage; it is really her brain answering, not a script.</p>
   <div id="talkLog" aria-live="polite"><p class="small" style="margin:4px 0">Say something to her below — try <b>beach</b>, <b>purple frog</b>, or <b>jakson</b>. Or press <b>Let her babble</b> and she will start a phrase all by herself.</p></div>
   <div>
     <input type="text" id="talkInput" placeholder="Type to her, e.g. happy cat" autocomplete="off">
@@ -605,6 +628,19 @@
   <div id="talkWords"></div>
 </div>
 
+
+<div class="panel" id="qaPanel">
+  <h2>❓ Ask Juniper a question <span class="small">(v5.1, adopted)</span></h2>
+  <p class="small"><b>What this is:</b> a separate little question brain, taught facts like <b>cat sleep home</b> and questions like <b>what cat → sleep</b>, <b>where cat → home</b>. Ask in that exact toddler shape — <b>what</b> or <b>where</b>, then one word she knows — and she answers with one word. On questions about subjects she was only taught facts for (never asked), she got <b>11 of 16</b> right, plus 6 of 6 on a sealed set — real, but not reliable yet, and subjects she was never taught a fact about are guesses at the kind of word. Asking is read-only: it teaches her nothing and changes no feelings.</p>
+  <p class="small" id="qaStats">Question specialist: checking her save…</p>
+  <div>
+    <input type="text" id="qaInput" placeholder="e.g. what cat  ·  where frog" autocomplete="off">
+    <button id="qaAskBtn" type="button">Ask her</button>
+    <button class="soft" id="qaExWhatBtn" type="button">what cat</button>
+    <button class="soft" id="qaExWhereBtn" type="button">where frog</button>
+  </div>
+  <div id="qaReport" aria-live="polite"><p class="small" style="margin:0">Her one-word answer, and what else felt likely in her head, will show here. You can also ask the same way in Talk above.</p></div>
+</div>
 
 <div class="panel" id="readingPanel">
   <h2>👀 Read a written word — bridge 1 <span class="small">(v4.9, adopted)</span></h2>
@@ -2164,12 +2200,16 @@ class MeaningBrain {
 // and silently scramble her weights.
 // =====================================================================
 const SENTENCE_CONTEXT = 2, SENTENCE_HIDDEN = 32;
+const QA_CONTEXT = 4; // v5.1 candidate: question specialist holds 4 words of context
 
 class SentenceBrain {
-  constructor(vocab) {
+  // v5.1 candidate: context/hidden parameterised for the question
+  // specialist; defaults are her live sentence brain exactly
+  // (context 2, 32 judges), so live seeding is bit-identical.
+  constructor(vocab, context, hiddenCount) {
     this.vocab = Array.isArray(vocab) ? vocab.slice() : [];
-    this.context = SENTENCE_CONTEXT;
-    this.hiddenCount = SENTENCE_HIDDEN;
+    this.context = (typeof context === 'number' && Math.floor(context) === context && context >= 1 && context <= 8) ? context : SENTENCE_CONTEXT;
+    this.hiddenCount = (typeof hiddenCount === 'number' && Math.floor(hiddenCount) === hiddenCount && hiddenCount >= 1 && hiddenCount <= 128) ? hiddenCount : SENTENCE_HIDDEN;
     this.rounds = 0;        // sentence practice rounds in her life
     this.lastScore = null;  // her score at her last sentence practice
     this.bestScore = null;  // her best-ever sentence practice score
@@ -2425,7 +2465,7 @@ class SentenceBrain {
   loadSentence(o) {
     try {
       if (!o || typeof o !== 'object') return false;
-      if (o.context !== SENTENCE_CONTEXT || o.hiddenCount !== SENTENCE_HIDDEN) return false;
+      if (o.context !== this.context || o.hiddenCount !== this.hiddenCount) return false; // v5.1: each brain accepts only its own shape (live context 2 rejects the specialist's context 4, and vice versa)
       if (!Array.isArray(o.vocab)) return false;
       const seen = {};
       for (let i = 0; i < o.vocab.length; i++) {
@@ -2433,7 +2473,7 @@ class SentenceBrain {
         if (typeof w !== 'string' || !/^[a-z]{2,8}$/.test(w) || seen[w]) return false;
         seen[w] = true;
       }
-      const symbols = o.vocab.length + 2, inputs = symbols * SENTENCE_CONTEXT;
+      const symbols = o.vocab.length + 2, inputs = symbols * this.context;
       const num = function (v) { return typeof v === 'number' && isFinite(v); };
       const mat = function (m, rows, cols) {
         if (!Array.isArray(m) || m.length !== rows) return false;
@@ -2448,8 +2488,8 @@ class SentenceBrain {
         for (let i = 0; i < n; i++) if (!num(v[i])) return false;
         return true;
       };
-      if (!mat(o.w1, SENTENCE_HIDDEN, inputs) || !vec(o.b1, SENTENCE_HIDDEN)) return false;
-      if (!mat(o.w2, symbols, SENTENCE_HIDDEN) || !vec(o.b2, symbols)) return false;
+      if (!mat(o.w1, this.hiddenCount, inputs) || !vec(o.b1, this.hiddenCount)) return false;
+      if (!mat(o.w2, symbols, this.hiddenCount) || !vec(o.b2, symbols)) return false;
       this.vocab = o.vocab.slice();
       this.w1 = o.w1; this.b1 = o.b1; this.w2 = o.w2; this.b2 = o.b2;
       this.rounds = (typeof o.rounds === 'number' && o.rounds >= 0) ? Math.floor(o.rounds) : 0;
@@ -2558,6 +2598,9 @@ let rememberFailed = false;      // browser auto-save quota failure flag (v4.9 s
 let thingExamples = [];          // v5.0 adopted bridge-2 capture slice: Jakson's thing drawings
 let thingNote = '';              // plain note when the thing slice is absent/damaged
 let thingRawPreserved = null;    // corrupt thing slice kept verbatim so autosave cannot erase drawings
+let qaBrain = null;              // v5.1 candidate question specialist (context 4), or null when absent/corrupt
+let qaNote = '';                 // plain note when the specialist slice is absent/damaged
+let qaRawPreserved = null;       // corrupt qaBrain slice kept verbatim so autosave cannot erase it
 let thingSession = null;         // {sitting, queue:[{word,n}], idx} while a drawing sitting runs
 let thingDrawing = new Array(CELLS).fill(0); // the thing canvas, separate from the letter grid
 const THING_WORDS = ['cat', 'dog', 'fish', 'bird', 'apple', 'banana', 'cake', 'egg', 'tree', 'flower', 'sun', 'moon'];
@@ -2931,8 +2974,8 @@ function paintDetectors() {
 }
 
 function remember() {
-  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain, thingExamples: thingExamplesForSave() })); rememberFailed = false; } catch (e) { rememberFailed = true; /* file saving still works; reading panel warns */ }
-  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel(); paintTalkPanel(); paintReadingPanel(); paintThingPanel();
+  try { localStorage.setItem('babybrain-v1', JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain, thingExamples: thingExamplesForSave(), qaBrain: qaBrainForSave() })); rememberFailed = false; } catch (e) { rememberFailed = true; /* file saving still works; reading panel warns */ }
+  vitals(); paintDetectors(); paintFeelings(); paintWordPanel(); paintMeaningPanel(); paintSentencePanel(); paintTalkPanel(); paintReadingPanel(); paintThingPanel(); paintQaPanel();
 }
 
 // ---------------- Her feelings, shown (v1.8; plain stats in v2.0) ----------------
@@ -3013,7 +3056,7 @@ function wakeUp() {
     const data = JSON.parse(raw);
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data); loadQaSide(data);
     // Group loves (v3.2): a migrated life gets them seeded once from
     // her real history; a v3.2 life already carries them (no-op).
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
@@ -4102,7 +4145,7 @@ document.getElementById('saveBtn').onclick = function () {
   // fresh copy of her live mind, like the old download did.
   remember();
   const saved = rememberFailed ? null : localStorage.getItem('babybrain-v1');
-  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain, thingExamples: thingExamplesForSave() });
+  const text = saved || JSON.stringify({ mind: brain.saveMind(), examples: packExamplesForSave(examples), handMind: handBrain.saveMind(), examplesHand: packExamplesForSave(examplesHand), refereeCal: refereeCal, wordBrain: wordBrain.saveWord(), wordWords: wordWords, meaningBrain: meaningBrain.saveMeaning(), meaningLabels: meaningLabels, sentenceBrain: sentenceBrain.saveSentence(), sentencePhrases: sentencePhrases, groundBrain: groundBrain, thingExamples: thingExamplesForSave(), qaBrain: qaBrainForSave() });
   const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -4130,7 +4173,7 @@ document.getElementById('loadFile').onchange = function (e) {
       }
       brain.loadMind(data.mind);
       examples = convertExamplesToCurrent(data.examples || []);
-      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data);
+      loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data); loadQaSide(data);
       brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
       newSinceTrain = 0; newByLabel = {};
       remember();
@@ -4146,7 +4189,8 @@ document.getElementById('newBtn').onclick = function () {
   meaningBrain = new MeaningBrain(); meaningLabels = {}; meaningNote = '';
   sentenceBrain = new SentenceBrain(); sentencePhrases = []; sentenceNote = '';
   groundBrain = null; groundNote = ''; resetReadingWord();
-  thingExamples = []; thingNote = ''; thingRawPreserved = null; thingSession = null; thingDrawing = new Array(CELLS).fill(0); paintThingGrid();
+  thingExamples = []; thingNote = ''; thingRawPreserved = null;
+  qaBrain = null; qaNote = ''; qaRawPreserved = null; thingSession = null; thingDrawing = new Array(CELLS).fill(0); paintThingGrid();
   handBrain = new Brain(CELLS, HIDDEN); examplesHand = []; refereeCal = null;
   document.getElementById('trainReport').textContent = 'She hasn\'t practiced yet.';
   document.getElementById('verdict').innerHTML = '';
@@ -5248,6 +5292,113 @@ document.getElementById('thingStopBtn').onclick = function () {
   }
 };
 
+// ---------------- Ask Juniper — question specialist (v5.1 candidate) ----------------
+// A separate context-4 SentenceBrain in a qaBrain sibling slice,
+// taught facts (cat sleep home) + toddler questions (what cat ->
+// sleep, where cat -> home) on the 90-phrase bridging book. It is
+// invoked ONLY on the exact two-word shape [what|where, subject]
+// and answers with ONE predicted word — never complete(), whose
+// empty start begins with "what" and would free-generate. Asking
+// is read-only: no feelings, no remember(), no teaching. Her live
+// sentence brain (context 2) is never read or written here.
+const QA_SUBJECTS = ['cat','dog','fish','bird','duck','frog','bear','wolf','dragon','tiger','panda','snake','rabbit','turtle','monkey','juniper','jakson','aspen','mother','father','sister','brother','baby','teacher','doctor','friend','artist','cousin']; // the 28 subjects she was taught facts about
+function qaBrainForSave() {
+  // A corrupt slice is written back verbatim (thingExamples rule):
+  // autosave must never be the thing that erases it.
+  if (qaRawPreserved !== null) return qaRawPreserved;
+  return qaBrain ? qaBrain.saveSentence() : null;
+}
+function loadQaSide(data) {
+  try {
+    qaNote = ''; qaRawPreserved = null; qaBrain = null;
+    if (!data || !Object.prototype.hasOwnProperty.call(data, 'qaBrain') || data.qaBrain === null) {
+      qaNote = 'No question specialist is in this save yet, so she cannot answer what/where questions — her other brains are untouched.';
+    } else {
+      const spec = new SentenceBrain([], QA_CONTEXT, SENTENCE_HIDDEN);
+      if (spec.loadSentence(data.qaBrain) &&
+          spec.vocab.indexOf('what') >= 0 && spec.vocab.indexOf('where') >= 0) {
+        qaBrain = spec; // vocab frozen as saved — never syncVocab'd
+      } else {
+        qaRawPreserved = data.qaBrain;
+        qaNote = 'Her saved question specialist could not be read, so questions are paused and the damaged slice is being kept exactly as-is in her save (nothing overwritten). Export her save file before anything else; her other memories are untouched.';
+      }
+    }
+  } catch (e) {
+    qaBrain = null; qaRawPreserved = null;
+    qaNote = 'Her saved question specialist could not be read. Her other memories are untouched.';
+  }
+  paintQaPanel();
+}
+function isQaQuestion(words) {
+  return Array.isArray(words) && words.length === 2 &&
+    (words[0] === 'what' || words[0] === 'where') &&
+    /^[a-z]{2,8}$/.test(words[1]);
+}
+// One-word answer, or null when the specialist is absent/paused or
+// does not know the subject word. Never generates past the answer.
+function qaAnswer(words) {
+  if (!qaBrain || !isQaQuestion(words)) return null;
+  if (qaBrain.vocab.indexOf(words[1]) < 0) {
+    return { text: '… "' + words[1] + '" ?',
+      note: 'She does not know the word "' + words[1] + '" yet, so she cannot answer about it — no faking it.' };
+  }
+  const ranked = qaBrain.predict(words);
+  if (!ranked || ranked.length === 0) return null;
+  const top = ranked[0];
+  const total = ranked.reduce(function (a, r) { return a + r.score; }, 0) || 1;
+  const parts = ranked.slice(0, 3).map(function (r) {
+    return (r.sym === qaBrain.endSymbol ? '(stop here)' : r.sym === 0 ? '(start over)' : r.name) +
+      ' ' + Math.round(r.score / total * 100) + '%';
+  });
+  const knownFact = QA_SUBJECTS.indexOf(words[1]) >= 0;
+  if (top.sym === qaBrain.endSymbol || top.sym === 0 || top.name === 'what' || top.name === 'where') {
+    return { text: words[1] + ' … ?',
+      note: 'Her question specialist had no answer word for that — in her head it felt like: ' + parts.join(' · ') + '.' };
+  }
+  return { text: words[1] + ' ' + top.name,
+    note: 'From her question specialist (one word, not a sentence yet). In her head: ' + parts.join(' · ') +
+      ' (shares of her expectation). ' + (knownFact
+        ? 'She was taught a fact about ' + words[1] + '; on held-out questions she got 11 of 16 right, so she is sometimes wrong.'
+        : 'She was never taught a fact about ' + words[1] + ', so that is a guess at the kind of word, not knowledge.') };
+}
+function paintQaPanel() {
+  const stats = document.getElementById('qaStats');
+  if (!stats) return;
+  stats.textContent = qaBrain
+    ? 'Question specialist: awake — ' + qaBrain.vocab.length + ' words (her ' +
+      (qaBrain.vocab.length - 2) + ' + what/where), holds ' + qaBrain.context +
+      ' words of context, ' + qaBrain.rounds + ' practice rounds on her fact/question book. ' +
+      'Facts taught about ' + QA_SUBJECTS.length + ' subjects.'
+    : 'Question specialist: ' + (qaNote || 'not in this save yet.');
+}
+function askQaPanel() {
+  const input = document.getElementById('qaInput');
+  const report = document.getElementById('qaReport');
+  const words = parsePhrase(input.value).map(function (w) { return w.replace(/[^a-z]/g, ''); })
+    .filter(function (w) { return w.length > 0; });
+  input.value = '';
+  if (!isQaQuestion(words)) {
+    report.textContent = 'Ask in her toddler shape: "what" or "where", then one word she knows — like "what cat" or "where frog". Longer questions are beyond her right now; nothing was taught.';
+    return;
+  }
+  const qa = qaAnswer(words);
+  if (!qa) {
+    report.textContent = qaNote || 'Her question specialist is not in this save yet, so she cannot answer questions — her other brains are untouched.';
+    return;
+  }
+  report.textContent = 'You asked "' + words.join(' ') + '" — Juniper: "' + qa.text + '". ' + qa.note;
+}
+document.getElementById('qaAskBtn').onclick = function () { askQaPanel(); };
+document.getElementById('qaInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') askQaPanel();
+});
+document.getElementById('qaExWhatBtn').onclick = function () {
+  document.getElementById('qaInput').value = 'what cat'; askQaPanel();
+};
+document.getElementById('qaExWhereBtn').onclick = function () {
+  document.getElementById('qaInput').value = 'where frog'; askQaPanel();
+};
+
 // ---------------- Talk to Juniper (2026-12-16) ----------------
 // Path-to-talking, step one: a chat-shaped window onto her CURRENT
 // sentence brain. Read-only on purpose: this handler calls only
@@ -5262,6 +5413,7 @@ function paintTalkPanel(showWords) {
   if (!hint) return;
   hint.textContent = 'She can only use her own ' + sentenceBrain.vocab.length +
     ' words (from ' + sentencePhrases.length + ' phrases she has practised). ' +
+    'Try a phrase start like "purple frog", or a toddler question: "what cat" / "where frog". ' +
     'A word she has not learned yet gets an honest "don\'t know that one" — tap "Words she knows" to see her whole list.';
   const wordsBox = document.getElementById('talkWords');
   if (wordsBox && showWords && wordsBox.children.length === 0) {
@@ -5314,6 +5466,15 @@ function talkToJuniper(fromBabble) {
     return;
   }
   talkLine('you', words.join(' '));
+  // v5.1 candidate router: ONLY the exact [what|where, subject]
+  // shape goes to the question specialist (one predicted word,
+  // never free generation). Everything else keeps live Talk.
+  if (isQaQuestion(words)) {
+    const qa = qaAnswer(words);
+    if (qa) { talkLine('her', qa.text, qa.note); return; }
+    talkLine('her', '… ?', qaNote || 'Her question specialist is not in this save yet, so she cannot answer questions — phrase babble still works.');
+    return;
+  }
   const unknown = words.filter(function (w) { return sentenceBrain.vocab.indexOf(w) < 0; });
   if (unknown.length > 0) {
     talkLine('her', '… ' + unknown.map(function (w) { return '"' + w + '"'; }).join(', ') + ' ?',
@@ -5401,7 +5562,7 @@ function seedFromHostedSave() {
     if (!isNewbornLife()) return; // she gained a life while it loaded
     brain.loadMind(data.mind);
     examples = convertExamplesToCurrent(data.examples || []);
-    loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data);
+    loadWordSide(data); loadMeaningSide(data); loadSentenceSide(data); loadMultiSide(data); loadGroundSide(data); loadThingSide(data); loadQaSide(data);
     brain.deriveGroupLoves(examples, wordBrain, wordTeachList());
     newSinceTrain = 0; newByLabel = {};
     remember();
