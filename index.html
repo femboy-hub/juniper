@@ -3,8 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Baby Brain v5.2 — Juniper be-sentence finisher</title>
+<title>Baby Brain v5.3 — Juniper remembers one word (Q&amp;A stage-4, adopted)</title>
 <!--
+  BABY BRAIN v5.3 Q&A STAGE-4 ADOPTED (2026-12-18 13:16 EST,
+  Jakson's tap "Adopt v5.3 Q&A stage-4"). Built from adopted
+  v5.2 (751170ba...); teach/exam/development chain moves to THIS
+  file (SIZE=28). Hosted deployment follows adoption.
+  Adopted save is the adopted v5.2 save BYTE-IDENTICAL
+  (bc937924...) — this is a PAGE-ONLY change: no new save slice, no
+  save-size change, remember/export/import code untouched.
+  Adds ONLY a Talk-panel session topic ("scaffold memory"): the
+  page holds ONE word from your chat, in memory only — never
+  localStorage, never saved; reloading clears it. The word is set
+  only from words YOU typed on a turn she successfully handled:
+  a [what|where, fact-subject] question she answered, a completed
+  statement (all words known, at most 8) containing a fact subject
+  (last one typed wins), or a [subject, is] start her be
+  specialist finished. Bare "what"/"where" and "what it"/"where
+  it" are then answered by her question specialist ABOUT the held
+  word, and the reply names that word. Honest label, also shown
+  in the panel: the page holds one word and her question brain
+  answers — this is NOT conversation memory and she does NOT
+  understand "it" as a pronoun. Router order in a Talk turn:
+  pronoun follow-up FIRST (the only multi-route turns), then full
+  question, then bare question, then be start (only when her be
+  specialist is present), then completed-statement capture, then
+  the existing unknown/over-long handling, unchanged. If her
+  question specialist is absent/corrupt, questions capture
+  nothing and follow-ups give the honest no-answer; if her be
+  specialist is absent/corrupt, the be interplay is inert and
+  [subject, is] keeps the plain unknown-word handling.
+  HAZARD unchanged from v5.2: opening/resaving a v5.3 save through
+  v5.1 or older drops beBrain (v5.0 also drops qaBrain).
+  --- adopted base below ---
   BABY BRAIN v5.2 BE-LINK ROUTED SPECIALIST ADOPTED (2026-12-17
   19:13 EST, Jakson's tap "Adopt v5.2 be-link"). Built from
   adopted v5.1 (10baf5b1...); teach/exam/development chain moves
@@ -645,14 +676,16 @@
 
 <div class="panel" id="talkPanel">
   <h2>💬 Talk to Juniper</h2>
-  <p class="small" id="talkStage"><b>Her stage right now: toddler babble, first questions, and first be-sentences (v5.2, adopted).</b> She knows phrase <b>shapes</b> — which of her words tend to follow which — not what words mean. Type a word or a short phrase she knows and she will finish it her way. Ask in her toddler question shape, <b>what cat</b> or <b>where frog</b>, and her question specialist answers with one word (11 of 16 held-out right, sometimes wrong). Or start a be-sentence — <b>cat is</b>, <b>you are</b> — and her separate be specialist finishes it with one word, like <b>cat is house</b>; she only finishes those when you start them, she does not say them on her own yet, and her favourite endings repeat. Cheerful nonsense is normal at this stage; it is really her brain answering, not a script.</p>
+  <p class="small" id="talkStage"><b>Her stage right now: toddler babble, first questions, and first be-sentences, and holding one word from your chat (v5.3, adopted).</b> She knows phrase <b>shapes</b> — which of her words tend to follow which — not what words mean. Type a word or a short phrase she knows and she will finish it her way. Ask in her toddler question shape, <b>what cat</b> or <b>where frog</b>, and her question specialist answers with one word (11 of 16 held-out right, sometimes wrong). Or start a be-sentence — <b>cat is</b>, <b>you are</b> — and her separate be specialist finishes it with one word, like <b>cat is house</b>; she only finishes those when you start them, she does not say them on her own yet, and her favourite endings repeat. Cheerful nonsense is normal at this stage; it is really her brain answering, not a script. <b>New in v5.3:</b> when you ask her about one of her fact words, say a short line with one in it, or start a be-sentence, the line under the chat shows the <b>one word she is holding</b> — then a bare <b>what</b> / <b>where</b>, or <b>what it</b> / <b>where it</b>, asks about that word. Honest label: the page holds the word and her question brain answers — scaffold memory, not conversation memory, and she does not understand “it” as a pronoun.</p>
   <div id="talkLog" aria-live="polite"><p class="small" style="margin:4px 0">Say something to her below — try <b>beach</b>, <b>purple frog</b>, or <b>jakson</b>. Or press <b>Let her babble</b> and she will start a phrase all by herself.</p></div>
+  <p class="small" id="topicLine">She is not holding any word yet.</p>
   <div>
     <input type="text" id="talkInput" placeholder="Type to her, e.g. happy cat" autocomplete="off">
     <button id="talkBtn">Say it to her</button>
     <button class="soft" id="talkBabbleBtn">Let her babble</button>
     <button class="soft" id="talkWordsBtn">Words she knows</button>
     <button class="soft" id="talkClearBtn">Clear chat</button>
+    <button class="soft" id="topicClearBtn">Forget the word she is holding</button>
   </div>
   <p class="small" id="talkHint">She can only use her own words.</p>
   <div id="talkWords"></div>
@@ -5555,6 +5588,52 @@ document.getElementById('beExYouBtn').onclick = function () {
   document.getElementById('beInput').value = 'you are'; askBePanel();
 };
 
+// ---------------- Talk topic — Q&A stage-4 candidate (v5.3, unadopted) ----------------
+// One in-memory word (talkTopic) held by the PAGE, not by any brain.
+// Set only from words YOU typed on a turn she successfully handled:
+// a fact-subject question she answered, a completed statement
+// containing a fact subject, or a be-sentence start she finished.
+// Never saved, never written to localStorage; reloading the page
+// clears it, and so does the topicClearBtn button. Honest label:
+// scaffold memory — the page holds one word and her question
+// specialist answers about it; it is NOT conversation memory and
+// she does NOT understand "it" as a pronoun.
+let talkTopic = null;
+function paintTopicLine() {
+  const line = document.getElementById('topicLine');
+  if (!line) return;
+  line.textContent = talkTopic
+    ? 'She is holding the word "' + talkTopic + '" from your chat — a bare "what" / "where", or "what it" / "where it", asks about "' + talkTopic + '", and her answer names it. (Scaffold memory: this page holds one word for her — not conversation memory, not pronoun understanding. It is never saved; reloading clears it.)'
+    : 'She is not holding any word yet — ask her about one of her fact words (like "what cat"), say a short line with one in it, or start a be-sentence ("cat is"), and the word she holds will show here. (Scaffold memory: this page holds one word for her — not conversation memory, not pronoun understanding. It is never saved; reloading clears it.)';
+}
+function setTalkTopic(word) {
+  talkTopic = word || null;
+  paintTopicLine();
+}
+// Exactly [what|where, it] — checked FIRST in the Talk router: these
+// are the only two turns that also match the question shape.
+function isPronounFollowup(words) {
+  return Array.isArray(words) && words.length === 2 &&
+    (words[0] === 'what' || words[0] === 'where') && words[1] === 'it';
+}
+function isBareQuestion(words) {
+  return Array.isArray(words) && words.length === 1 &&
+    (words[0] === 'what' || words[0] === 'where');
+}
+// Her answer about the held word, or null when there is no held word
+// or her question specialist cannot answer. The note names the word
+// she answered for — never a silent mismatch.
+function topicFollowupAnswer(qword) {
+  if (!talkTopic) return null;
+  const qa = qaAnswer([qword, talkTopic]);
+  if (!qa) return null;
+  return { text: qa.text,
+    note: qa.note + ' (That answer is about "' + talkTopic + '", the word she is holding from your chat.)' };
+}
+document.getElementById('topicClearBtn').onclick = function () {
+  setTalkTopic(null);
+};
+
 // ---------------- Talk to Juniper (2026-12-16) ----------------
 // Path-to-talking, step one: a chat-shaped window onto her CURRENT
 // sentence brain. Read-only on purpose: this handler calls only
@@ -5565,6 +5644,7 @@ document.getElementById('beExYouBtn').onclick = function () {
 // meanings or questions yet, and the panel says so. Unknown words
 // are named and refused, never faked around.
 function paintTalkPanel(showWords) {
+  paintTopicLine();
   const hint = document.getElementById('talkHint');
   if (!hint) return;
   hint.textContent = 'She can only use her own ' + sentenceBrain.vocab.length +
@@ -5622,22 +5702,66 @@ function talkToJuniper(fromBabble) {
     return;
   }
   talkLine('you', words.join(' '));
-  // v5.1 candidate router: ONLY the exact [what|where, subject]
-  // shape goes to the question specialist (one predicted word,
-  // never free generation). Everything else keeps live Talk.
+  // v5.3 candidate router (Q&A stage-4), in pinned order:
+  // (1) pronoun follow-up [what|where, it] FIRST — the only two
+  // multi-route turns; (2) full question; (3) bare [what]/[where];
+  // (4) be start; (5) completed-statement capture; (6) the existing
+  // unknown/over-long handling below, unchanged. Capture happens
+  // only on successfully handled turns and reads only the words
+  // YOU typed — her generated words never capture.
+  if (isPronounFollowup(words)) {
+    if (!talkTopic) {
+      talkLine('her', '… ?',
+        'She is not holding a word from your chat yet, so "it" has nothing to point at — ask her about something first, like "what cat". (The page holds one word for her; that is scaffold memory, not pronoun understanding.)');
+      return;
+    }
+    const pqa = topicFollowupAnswer(words[0]);
+    if (pqa) { talkLine('her', pqa.text, pqa.note); return; }
+    talkLine('her', '… ?', qaNote || 'Her question specialist is not in this save yet, so she cannot answer about "' + talkTopic + '" — phrase babble still works.');
+    return;
+  }
+  // v5.1 router: ONLY the exact [what|where, subject] shape goes to
+  // the question specialist (one predicted word, never free
+  // generation). Everything else keeps live Talk.
   if (isQaQuestion(words)) {
     const qa = qaAnswer(words);
-    if (qa) { talkLine('her', qa.text, qa.note); return; }
+    if (qa) {
+      talkLine('her', qa.text, qa.note);
+      // Stage-4 capture: a successfully answered question about one
+      // of her 28 fact subjects sets the held word — typed word only.
+      const aw = qa.text.split(' ');
+      if (aw.length === 2 && QA_SUBJECTS.indexOf(words[1]) >= 0) setTalkTopic(words[1]);
+      return;
+    }
     talkLine('her', '… ?', qaNote || 'Her question specialist is not in this save yet, so she cannot answer questions — phrase babble still works.');
     return;
   }
-  // v5.2 candidate router: ONLY the exact [subject, is] /
-  // [pronoun, are] shapes go to the be specialist (one greedy
-  // complement word, never free generation). Everything else —
-  // single "cat" included — keeps live Talk exactly.
+  if (isBareQuestion(words)) {
+    if (!talkTopic) {
+      talkLine('her', '… ?',
+        'She is not holding a word from your chat yet, so a bare "' + words[0] + '" has nothing to be about — ask her about something first, like "what cat".');
+      return;
+    }
+    const bqa = topicFollowupAnswer(words[0]);
+    if (bqa) { talkLine('her', bqa.text, bqa.note); return; }
+    talkLine('her', '… ?', qaNote || 'Her question specialist is not in this save yet, so she cannot answer about "' + talkTopic + '" — phrase babble still works.');
+    return;
+  }
+  // v5.2 router: ONLY the exact [subject, is] / [pronoun, are]
+  // shapes go to the be specialist (one greedy complement word,
+  // never free generation). Everything else — single "cat"
+  // included — keeps live Talk exactly.
   if (isBeStart(words)) {
     const be = beFinish(words);
-    if (be) { talkLine('her', be.text, be.note); return; }
+    if (be) {
+      talkLine('her', be.text, be.note);
+      // Stage-4 capture: a finished [subject, is] start sets the
+      // held word to the subject YOU typed. Pronoun starts capture
+      // nothing, and her generated finishing word never captures.
+      const bp = be.text.split(' ');
+      if (bp.length === 3 && bp[2] !== '…' && BE_SUBJECTS.indexOf(words[0]) >= 0) setTalkTopic(words[0]);
+      return;
+    }
     talkLine('her', '… ?', beNote || 'Her be specialist is not in this save yet, so she cannot finish be-sentences — phrase babble still works.');
     return;
   }
@@ -5654,6 +5778,12 @@ function talkToJuniper(fromBabble) {
       'That was long for her — she only holds the last two words in mind. Try a word or a short phrase (up to 8 of her words).');
     return;
   }
+  // Stage-4 capture: a completed statement (all words known, at
+  // most 8) containing one of her fact subjects sets the held word
+  // to the LAST fact subject you typed. Only your typed words are
+  // read — the completion she is about to generate never captures.
+  const typedSubs = words.filter(function (w) { return QA_SUBJECTS.indexOf(w) >= 0; });
+  if (typedSubs.length > 0) setTalkTopic(typedSubs[typedSubs.length - 1]);
   const done = sentenceBrain.complete(words, Math.min(words.length + 4, 10));
   if (done.length > words.length) {
     talkLine('her', done.join(' '), talkExpectation(words));
